@@ -21,8 +21,13 @@ SCHEMAS: dict[str, tuple[str, str]] = {
     "microstructure.csv": ("measurement_id specimen_id stage surface_prep quantity value_min value_median value_max unit method status notes", "value_min value_median value_max"),
     "images.csv": ("image_id sha256 specimen_id stage instrument detector voltage_kV hfw_um magnification_x surface_prep summary", "voltage_kV hfw_um magnification_x"),
     "predictions.csv": ("prediction_id specimen_id stage magnetic_alignment temperature_C quantity pred_mean pred_sd pred_p05 pred_p95 unit model_description model_version_or_commit declared_assumptions predicted_at_utc outcome_status", "temperature_C pred_mean pred_sd pred_p05 pred_p95"),
+    "sps_kinetics.csv": ("specimen_id label log_duration_s heating_rate_C_per_min dwell_T_median_C dwell_duration_s compaction_onset_t_s compaction_onset_T_C compaction_jump_mm compaction_duration_s initial_30s_cooling_rate_C_per_min temp_channel_status disp_channel_status pressure_channel_present notes", "log_duration_s heating_rate_C_per_min dwell_T_median_C dwell_duration_s compaction_onset_t_s compaction_onset_T_C compaction_jump_mm compaction_duration_s initial_30s_cooling_rate_C_per_min"),
+    "curves/dg11_3_300k_descending.csv": ("point_index measurement_id specimen_id temperature_K H_applied_kOe moment_emu moment_se_emu H_internal_kOe J_T", "point_index temperature_K H_applied_kOe moment_emu moment_se_emu H_internal_kOe J_T"),
 }
 REPLICATE_TYPES = {"single_measurement", "same_piece_repeat", "same_piece_stage_pair", "same_body_section", "same_prep_body", "independent_prep", "unconfirmed"}
+SPS_TEMP_STATUS = {"ocr_minor_flips", "ocr_dwell_flips", "ocr_dwell_and_cooling_flips", "absent_duplicated"}
+SPS_DISP_STATUS = {"ocr_filtered", "ocr_filtered_zero_step"}
+SPS_TEMP_COLS = ("heating_rate_C_per_min", "dwell_T_median_C", "dwell_duration_s", "compaction_onset_T_C", "initial_30s_cooling_rate_C_per_min")
 PRED_UNITS = {"Br_T": "T", "Hci_kA_m": "kA/m", "BHmax_MGOe": "MGOe"}
 PRED_MODELS = {"Direct empirical SPS model", "Structure-linked micromagnetic model"}
 DEMAG_POS_RE = re.compile(r"\b(?:demag\w*[- ]corrected|demag\w*\s+correction\s+applied|internal[- ]field\s+corrected)\b", re.I)
@@ -62,7 +67,7 @@ def _is_demag_corrected(demag_n: float | None, notes: str) -> bool:
 
 
 def test_schemas_keys_and_joins() -> None:
-    assert {p.name for p in DATA_DIR.glob("*.csv")} == set(SCHEMAS)
+    assert {p.relative_to(DATA_DIR).as_posix() for p in DATA_DIR.rglob("*.csv")} == set(SCHEMAS)
     tables: dict[str, list[dict[str, str]]] = {}
     for name, (cols_s, num_s) in SCHEMAS.items():
         cols, (header, rows) = cols_s.split(), _read_csv(name)
@@ -73,7 +78,7 @@ def test_schemas_keys_and_joins() -> None:
         tables[name] = rows
     specs = {r["specimen_id"]: r for r in tables["specimens.csv"]}
     assert all(r["specimen_id"] in specs for c in SCHEMAS if c != "specimens.csv" for r in tables[c])
-    assert all(r["label"] == specs[r["specimen_id"]]["label"] for r in tables["density.csv"])
+    assert all(r["label"] == specs[r["specimen_id"]]["label"] for c in ("density.csv", "sps_kinetics.csv") for r in tables[c])
     assert all(r["magnetic_alignment"] == specs[r["specimen_id"]]["magnetic_alignment"] for c in ("magnetics.csv", "predictions.csv") for r in tables[c])
     hashes = [r["sha256"] for r in tables["images.csv"]]
     assert all(re.fullmatch(r"[0-9a-f]{64}", h) for h in hashes) and len(hashes) == len(set(hashes))
@@ -155,6 +160,50 @@ def test_predictions_contract() -> None:
     assert all(grid[("S-850-01", m, q, t)] == grid[("S-850-02", m, q, t)] for m in PRED_MODELS for q in PRED_UNITS for t in temps)
     assert _is_demag_corrected(0.36, "demagnetization-corrected from applied field") and _is_demag_corrected(0.36, "Internal field corrected with N=0.36")
     assert not any(_is_demag_corrected(0.36, s) for s in ("Internal field was not calculated.", "Correction to internal field pending; values reported against applied field.", "Demagnetization factor recorded for geometry only; loop uses applied field", "Not yet demagnetization-corrected.", "Demagnetization-corrected values pending.", "Internal field corrected for Br only. Hci reported in applied field."))
+
+
+def _crossing(xs: list[float], ys: list[float]) -> float:
+    hits = [y0 + (y1 - y0) * (-x0) / (x1 - x0) for x0, x1, y0, y1 in zip(xs, xs[1:], ys, ys[1:]) if x0 >= 0 > x1]
+    assert len(hits) == 1
+    return hits[0]
+
+
+def test_curves_and_sps_kinetics() -> None:
+    mags, specs = {r["measurement_id"]: r for r in _read_csv("magnetics.csv")[1]}, {r["specimen_id"]: r for r in _read_csv("specimens.csv")[1]}
+    curve, mag = _read_csv("curves/dg11_3_300k_descending.csv")[1], mags["M-HIST-DG11-3"]
+    rho, n_d, t_mag, mass_mg = _req_f(mag["density_g_cm3"]), _req_f(mag["demag_N"]), _req_f(mag["temperature_K"]), 30.98
+    assert "30.98 mg" in mag["notes"] and "data/curves/dg11_3_300k_descending.csv" in mag["notes"] and len(curve) == 1799 and [r["point_index"] for r in curve] == [str(i) for i in range(1, 1800)]
+    pts = []
+    for r in curve:
+        assert r["measurement_id"] == "M-HIST-DG11-3" and r["specimen_id"] == mag["specimen_id"]
+        t_k, ha, m, se, hi, jt = (_req_f(r[c]) for c in ("temperature_K", "H_applied_kOe", "moment_emu", "moment_se_emu", "H_internal_kOe", "J_T"))
+        assert abs(t_k - t_mag) < 0.5 and se > 0 and abs(jt - 0.4 * math.pi * m * rho / mass_mg) < 2e-6 and abs(hi - (ha - 10.0 * n_d * jt)) < 3e-6
+        pts.append((ha, hi, m, jt))
+    h_app, h_int, mom, j_t = (list(col) for col in zip(*pts))
+    assert all(a > b for seq in (h_app, h_int, mom, j_t) for a, b in zip(seq, seq[1:]))
+    assert abs(h_app[0] - _req_f(mag["field_max_kOe"])) < 0.02 and abs(h_app[-1] - _req_f(mag["field_min_kOe"])) < 0.02
+    br, hci = _crossing(h_int, j_t), -_crossing(j_t, h_int)
+    bhmax = max(-h * (h + 10.0 * j) for h, j in zip(h_int, j_t) if h <= 0 and h + 10.0 * j >= 0)
+    assert (m_br := re.search(r"interpolated Br=([0-9.]+) T", mag["notes"])) is not None and abs(br - float(m_br.group(1))) < 5e-4
+    assert abs(br - _req_f(mag["Br_T"])) < 0.003 and abs(hci - _req_f(mag["Hci_kOe"])) < 0.01 and abs(bhmax - _req_f(mag["BHmax_MGOe"])) < 0.01
+    sps = _read_csv("sps_kinetics.csv")[1]
+    assert [r["specimen_id"] for r in sps] == ["S-750-01", "S-750-02", "S-750-03", "S-800-01", "S-800-02", "S-800-03"]
+    assert {r["specimen_id"] for r in sps if r["disp_channel_status"] == "ocr_filtered_zero_step"} == {"S-750-01", "S-750-02", "S-800-02"}
+    assert {r["specimen_id"]: r["temp_channel_status"] for r in sps} == {"S-750-01": "ocr_minor_flips", "S-750-02": "ocr_dwell_and_cooling_flips", "S-750-03": "absent_duplicated", "S-800-01": "ocr_dwell_and_cooling_flips", "S-800-02": "ocr_dwell_flips", "S-800-03": "ocr_dwell_and_cooling_flips"}
+    for r in sps:
+        sid, spec = r["specimen_id"], specs[r["specimen_id"]]
+        assert r["temp_channel_status"] in SPS_TEMP_STATUS and r["disp_channel_status"] in SPS_DISP_STATUS and r["pressure_channel_present"] == "false" and r["notes"].strip() and all(re.fullmatch(r"\d+", r[c]) for c in ("log_duration_s", "compaction_onset_t_s", "compaction_duration_s"))
+        dur, t_on, jump, c_dur = (_req_f(r[c]) for c in ("log_duration_s", "compaction_onset_t_s", "compaction_jump_mm", "compaction_duration_s"))
+        m_j = re.search(r"compaction jump \+([0-9.]+) mm", spec["notes"])
+        assert dur > t_on + c_dur > 4000 and 0.5 < jump < 2.0 and 5 <= c_dur <= 60 and ((m_j is not None and abs(jump - float(m_j.group(1))) < 1e-6) if sid in {"S-750-03", "S-800-02"} else m_j is None)
+        if r["temp_channel_status"] == "absent_duplicated":
+            assert sid == "S-750-03" and all(r[c] == "" for c in SPS_TEMP_COLS)
+        else:
+            assert sid != "S-750-03" and re.fullmatch(r"\d+", r["dwell_duration_s"])
+            heat, dwell_t, dwell_d, on_t, cool = (_req_f(r[c]) for c in SPS_TEMP_COLS)
+            assert abs(heat - _req_f(spec["sps_heating_rate_C_per_min"])) < 1.0 and abs(dwell_t - _req_f(spec["sps_T_peak_C"])) < 5.0 and abs(dwell_d - 60.0 * _req_f(spec["sps_dwell_min"])) <= 30.0
+            m_c = re.search(r"initial 30 s cooling ~([0-9.]+) C/min", spec["notes"])
+            assert dwell_t - 20.0 < on_t <= dwell_t + 2.0 and 100.0 < cool < 260.0 and ((m_c is not None and round(cool) == int(m_c.group(1))) if sid != "S-800-02" else m_c is None)
 
 
 def test_public_release_hygiene() -> None:
