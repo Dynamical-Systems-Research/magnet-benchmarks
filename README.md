@@ -8,17 +8,16 @@ High-temperature electric motors typically add dysprosium or terbium to keep neo
 
 ## What Is Included
 
-- **Experimental data** in `data/` covering 15 isotropic sintered NdFeB specimens, 1 ball-milled powder feedstock, density measurements, room-temperature magnetic tests, microstructure notes, and a microscopy metadata catalog (SHA-256 checksums and detector settings; raw image pixels are archived separately). All numeric columns contain plain numbers or empty values so tables load directly in Python, and every child table joins cleanly on `specimen_id`.
+- **Experimental data** in `data/` covering 15 isotropic sintered NdFeB specimens, 1 ball-milled powder feedstock, density measurements, room-temperature magnetic tests, microstructure notes, a microscopy metadata catalog (SHA-256 checksums and detector settings; raw image pixels are archived separately), and pre-registered predictions in `data/predictions.csv`. All numeric columns contain plain numbers or empty values so tables load directly in Python, and every child table joins cleanly on `specimen_id`.
 - **Reference curve model** in `magnet_benchmarks/` providing a `numpy`-only model of how aligned heavy-rare-earth-free NdFeB magnets demagnetize across temperature, opposing fields, field angles, and thin-part surface grinding.
-- **Automated tests** in `tests/` checking physical monotonicity, thermal return behavior, and curve contracts.
-
-Experimental specimens (`#1` through `#9`, historical `Sample A` through `Sample E`, `DG11-3`, and the ball-milled powder aliquot) were produced and characterized in collaboration with Rensselaer Polytechnic Institute (`Dr. Jie Lian`, `Ziyi Wu`, and `Nick Fox`).
+- **Automated tests** in `tests/` checking physical monotonicity, thermal return behavior, curve contracts, CSV schemas, foreign-key joins, and public-release cleanliness.
 
 ## Important Data Notes
 
 - **Isotropic lab samples vs aligned motor magnets.** All sintered specimens currently in `data/` are isotropic NdFeB coupons (unaligned grains, up to `0.81 T` remanence at `~300 K`). The Python model simulates aligned motor-grade magnets (`1.3` to `1.45 T`), which require grain alignment during pressing or hot deformation.
-- **Failed runs and unmeasured fields are explicit.** Specimen `#9` (sintered from ball-milled fine powder at `850 C`) oxidized and decomposed into alpha-Fe. High-density runs (`#8` reached `7.58 g/cm3`, `99.0%` theoretical density after `900 C` annealing) sit alongside it so models can be tested against real synthesis limits. Quantitative polished/EBSD grain sizes are not yet measured for `#1` through `#8` because fracture-SEM surfaces are excluded from stereology.
-- **Upcoming elevated-temperature loops.** We are targeting December measurements on isotropic coupons `#7` and `#8` at `20`, `90`, and `105 C`, and will append those measured loops directly to `data/` as they arrive, with aligned elevated-temperature curves to follow.
+- **Replicate grouping and batch provenance.** `data/specimens.csv` records `powder_lot_id`, `preparation_group`, and `preparation_link_status`, leaving unconfirmed group and lot IDs blank; filter to `preparation_link_status = confirmed` before grouping by preparation so unrelated runs are never merged. `data/density.csv` and `data/magnetics.csv` add `piece_id` and `replicate_type`, separating `#8`'s confirmed same-fragment Archimedes density pair (`S-850-02-frag-archimedes`) from historical `Sample E` entries (`E_1`, `E_2`, `E_3` in notes, `replicate_type = unconfirmed`).
+- **Failed runs and unmeasured fields are explicit.** `data/specimens.csv` carries machine-readable `failure_mode` and `failure_root_cause` fields (blank for non-failed runs). Specimen `#9` (`S-850-03`, sintered from refined ball-milled powder at `850 C`) carries `failure_mode = oxidation_alpha_fe` and `failure_root_cause = unconfirmed`, joining on `specimen_id` to failed blank rows in `data/density.csv` and `data/magnetics.csv`. High-density runs (`#8` reached `7.58 g/cm3`, `99.0%` theoretical density after `900 C` annealing) sit alongside it so models can be tested against real synthesis limits. Quantitative polished/EBSD grain sizes are not yet measured for `#1` through `#8` because fracture-SEM surfaces are excluded from stereology.
+- **Pre-registered forecasts.** `data/predictions.csv` stores timestamped forecasts from submitted external models separate from `magnet_benchmarks/curves.py`. The table currently holds prospective isotropic magnetic forecasts for `#7` and `#8` at `20`, `90`, and `105 C` from two competing models (direct empirical and structure-linked micromagnetic), and measured loops will be appended to `data/` as they arrive.
 
 ## Benchmark Operating Regime and Open Questions
 
@@ -70,4 +69,4 @@ print(round(c20.metrics["jr_T"], 4), round(c105.metrics["hk90_kOe"], 2), round(l
 
 ## License
 
-Apache License 2.0 ([`LICENSE`](LICENSE)). Experimental data in `data/` is shared openly with attribution to Rensselaer Polytechnic Institute and Dynamical Systems.
+Apache License 2.0 ([`LICENSE`](LICENSE)).
