@@ -8,7 +8,7 @@ High-temperature electric motors typically add dysprosium or terbium to keep neo
 
 ## What Is Included
 
-- **Experimental data** in `data/` stored as plain-numeric CSV tables that join cleanly on `specimen_id` (see [`data/README.md`](data/README.md) for join and loading rules)
+- **Experimental data** in `data/` stored as plain-numeric CSV tables that join cleanly on `specimen_id` (see [`data/README.md`](data/README.md) for table guide and notes)
 
 | File | Rows | Contents |
 |---|---|---|
