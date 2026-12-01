@@ -76,6 +76,12 @@ def _is_internal_field_eligible(row: dict[str, str]) -> bool:
     return fb == "internal_direct" and (n_d is None or 0.0 < n_d < 1.0)
 
 
+def _is_prediction_eligible(row: dict[str, str], quantity: str) -> bool:
+    if _is_internal_field_eligible(row):
+        return True
+    return quantity == "Hci_kA_m" and row["field_basis"] == "applied"
+
+
 def _validate_curve_contract(header: list[str], rows: list[dict[str, str]], mags: dict[str, dict[str, str]]) -> None:
     assert header[: len(CURVE_CORE_COLS)] == list(CURVE_CORE_COLS), f"Bad curve core columns: {header}"
     opt_cols = header[len(CURVE_CORE_COLS) :]
@@ -183,13 +189,15 @@ def test_replicates_and_failure_modes() -> None:
     d_map, m_map = {r["measurement_id"]: r for r in dens}, {r["measurement_id"]: r for r in mags}
     assert d_map["D-850-02-AS"]["piece_id"] == d_map["D-850-02-A900"]["piece_id"] != "" and {d_map["D-850-02-AS"]["replicate_type"], d_map["D-850-02-A900"]["replicate_type"]} == {"same_piece_stage_pair"} and {d_map["D-850-02-AS"]["pairing"], d_map["D-850-02-A900"]["pairing"]} == {"paired_same_fragment"}
     assert all(m_map[k]["piece_id"] == "" and m_map[k]["replicate_type"] == "unconfirmed" and tag in m_map[k]["notes"] for k, tag in (("M-HIST-E-01", "E_1"), ("M-HIST-E-02", "E_2"), ("M-HIST-E-03", "E_3")))
-    assert (m_map["M-HIST-DG11-3"]["piece_id"], m_map["M-HIST-DG11-3"]["replicate_type"]) == ("DG11-3-center-cube", "unconfirmed") and next((r["failure_mode"], r["failure_root_cause"]) for r in specs if r["specimen_id"] == "S-850-03") == ("oxidation_alpha_fe", "unconfirmed")
+    assert (m_map["M-HIST-DG11-3"]["piece_id"], m_map["M-HIST-DG11-3"]["stage"], m_map["M-HIST-DG11-3"]["replicate_type"]) == ("DG11-3-center-cube", "as_sintered", "unconfirmed")
+    assert all(_req_f(m_map[k]["temperature_K"]) == 293.15 and "PFM" in m_map[k]["instrument"] for k in ("M-HIST-E-900", "M-HIST-E-900-520"))
+    assert next((r["failure_mode"], r["failure_root_cause"]) for r in specs if r["specimen_id"] == "S-850-03") == ("oxidation_alpha_fe", "unconfirmed")
 
 
 def test_predictions_contract() -> None:
     spec_status = {r["specimen_id"]: r["status"] for r in _read_csv("specimens.csv")[1]}
-    measured_mags = [(m, _req_f(m["temperature_K"]) - 273.15, _is_internal_field_eligible(m)) for m in _read_csv("magnetics.csv")[1] if m["status"] == "measured"]
-    assert all(t_m > -273.15 for _, t_m, _ in measured_mags)
+    measured_mags = [(m, _req_f(m["temperature_K"]) - 273.15) for m in _read_csv("magnetics.csv")[1] if m["status"] == "measured"]
+    assert all(t_m > -273.15 for _, t_m in measured_mags)
     grid, versions = {}, {}
     for r in _read_csv("predictions.csv")[1]:
         q, ts = r["quantity"], r["predicted_at_utc"]
@@ -200,15 +208,17 @@ def test_predictions_contract() -> None:
         assert -273.15 < t_c < 400 and sd_v > 0 and 0 <= p05 < p95 and mean_v > 0 and (not (r["magnetic_alignment"] == "isotropic" and q == "Br_T") or (mean_v < 1.0 and p95 < 1.1))
         assert (key := (r["specimen_id"], r["model_description"], q, t_c)) not in grid
         grid[key] = (mean_v, sd_v, p05, p95)
-        # All forecasts in data/predictions.csv target internal-field properties; gate directly on structured field_basis.
-        obs = [v for m, t_m, has_internal in measured_mags if has_internal and m["specimen_id"] == r["specimen_id"] and m["stage"] == r["stage"] and (v := _f(m[q])) is not None
-               and ((15 <= t_m <= 28) if abs(t_c - 20) < 1e-6 else abs(t_m - t_c) <= 5)]  # room temp incl. 300 K
+        # Br_T and BHmax_MGOe require internal field; Hci_kA_m (M = 0) also scores on applied field.
+        obs = [v for m, t_m in measured_mags if _is_prediction_eligible(m, q) and m["specimen_id"] == r["specimen_id"] and m["stage"] == r["stage"] and (v := _f(m[q])) is not None
+               and abs(t_m - t_c) <= 5]
         assert (not spec_status[r["specimen_id"]].startswith("failed_") and not obs) if r["outcome_status"] == "pending_measurement" else (obs and all(p05 <= v <= p95 for v in obs) == (r["outcome_status"] == "resolved_in_90pct_interval"))
     specs_pair, temps = ("S-850-01", "S-850-02"), (20.0, 90.0, 105.0)
     assert set(grid) == {(s, m, q, t) for s in specs_pair for m in PRED_MODELS for q in PRED_UNITS for t in temps}
     assert all(grid[(s, m, q, 20.0)][0] > grid[(s, m, q, 90.0)][0] > grid[(s, m, q, 105.0)][0] for s in specs_pair for m in PRED_MODELS for q in PRED_UNITS)
     assert all(grid[("S-850-01", m, q, t)] == grid[("S-850-02", m, q, t)] for m in PRED_MODELS for q in PRED_UNITS for t in temps)
     assert _is_internal_field_eligible({"field_basis": "internal_demag_corrected", "demag_N": "0.36"}) and _is_internal_field_eligible({"field_basis": "internal_direct", "demag_N": ""})
+    assert _is_prediction_eligible({"field_basis": "applied", "demag_N": ""}, "Hci_kA_m")
+    assert not any(_is_prediction_eligible({"field_basis": "applied", "demag_N": ""}, q) for q in ("Br_T", "BHmax_MGOe"))
     assert not any(_is_internal_field_eligible({"field_basis": fb, "demag_N": nd}) for fb, nd in (
         ("internal_demag_corrected", ""), ("internal_demag_corrected", "0"), ("internal_demag_corrected", "1"), ("internal_direct", "0"), ("internal_direct", "1"), ("applied", "0.36"), ("unspecified", "0.36"), ("", "")))
 
