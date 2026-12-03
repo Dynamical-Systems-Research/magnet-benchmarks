@@ -133,6 +133,10 @@ class MicrostructureState:
     ha_temp_exponent_override: float | None = None
     # Optional machining/coating transfer layers (populated for finished parts)
     damaged_skin_fraction: float = 0.0
+    # Scales the machined skin Kronmueller nucleation factor alpha_k
+    # (alpha_skin = skin_hcj_factor * alpha_bulk) before subtracting
+    # N_eff * J_s / mu_0, so elevated-temperature skin switching fields drop
+    # faster than bulk H_cj and can cross zero.
     skin_hcj_factor: float = 0.50
     coating_volume_fraction: float = 0.0
     orientation_scatter_deg: float = 0.0
@@ -728,7 +732,12 @@ class AlignedCurveModel:
         T_C: float,
         H_perp_A_m: np.ndarray | float = 0.0,
     ) -> np.ndarray:
-        """Irreversible switched volume fraction f_sw in [0, 1] along major descending branch."""
+        """Irreversible switched volume fraction f_sw in [0, 1] along major descending branch.
+
+        Combines bulk and damaged skin as uncoupled parallel volume fractions
+        ``(1 - f_skin) * f_bulk + f_skin * f_skin_sw`` without surface-to-bulk
+        cascade coupling.
+        """
         scalar = np.ndim(H_parallel_A_m) == 0 and np.ndim(H_perp_A_m) == 0
         H_par, H_perp = np.broadcast_arrays(
             np.asarray(H_parallel_A_m, dtype=float),
@@ -801,6 +810,11 @@ class AlignedCurveModel:
 
         Captures both reversible thermal recovery (J_s(T_return)/J_s(T_hot)) and frozen
         permanent demagnetization of any grain class switched during the hot excursion.
+
+        Bulk and damaged skin are modeled as uncoupled parallel volume fractions
+        ``(1 - f_skin) * f_bulk + f_skin * f_skin_sw`` with antiparallel return
+        ``(1 - 2 * f_eff)``. Surface reversal cascades are not coupled into intact
+        bulk grains and multi-domain closure relaxation on cooldown is not included.
         """
         scalar = (
             np.ndim(H_parallel_A_m) == 0
@@ -872,10 +886,21 @@ class AlignedCurveModel:
         reversal_H_perp_A_m: float = 0.0,
         curve_id: str | None = None,
     ) -> MaterialCurveRecord:
-        """Emit a serialized Record-1 MaterialCurveRecord for one (T, branch, obliquity)."""
+        """Emit a serialized Record-1 MaterialCurveRecord for one (T, branch, obliquity).
+
+        Descending oblique rays sweep ``H_parallel_A_m`` from 0 to
+        ``-H_max_mag_A_m`` with ``H_perp = |H_parallel| * tan(obliquity_deg)``
+        at fixed field angle, so total field magnitude grows as
+        ``|H_parallel| / cos(obliquity_deg)``.
+        """
         if branch not in VALID_BRANCHES:
             raise ValueError(f"Unsupported branch: {branch!r}")
-        obliq_rad = math.radians(float(obliquity_deg))
+        obliq_deg = float(obliquity_deg)
+        if not math.isfinite(obliq_deg) or obliq_deg < 0.0 or obliq_deg >= 90.0:
+            raise ValueError("obliquity_deg must be finite and in [0, 90)")
+        if obliq_deg == 0.0:
+            obliq_deg = 0.0
+        obliq_rad = math.radians(obliq_deg)
 
         if H_max_mag_A_m is None:
             # Automatically span well past H_cj at T_C so H_cj and H_k90 are always bracketed
@@ -890,11 +915,11 @@ class AlignedCurveModel:
         if branch == "descending":
             H_mag = np.linspace(0.0, float(H_max_mag_A_m), int(n_points))
             H_par = -H_mag
-            H_perp = H_mag * math.tan(obliq_rad) if obliquity_deg > 0.0 else np.zeros_like(H_par)
+            H_perp = H_mag * math.tan(obliq_rad) if obliq_deg > 0.0 else np.zeros_like(H_par)
             J_arr = self.J_descending(H_par, T_C, H_perp)
             rev_val = None
             extra_meta: dict[str, Any] = {
-                "obliquity_deg": float(obliquity_deg),
+                "obliquity_deg": obliq_deg,
                 "pinning_fraction": float(self.state.pinning_fraction),
                 "microstructure": self.state.to_dict(),
             }
@@ -905,7 +930,7 @@ class AlignedCurveModel:
             J_arr = self.J_recoil(H_par, T_C, float(reversal_H_A_m), float(reversal_H_perp_A_m))
             rev_val = float(reversal_H_A_m)
             extra_meta = {
-                "obliquity_deg": float(obliquity_deg),
+                "obliquity_deg": obliq_deg,
                 "reversal_H_perp_A_m": float(reversal_H_perp_A_m),
                 "microstructure": self.state.to_dict(),
             }
@@ -940,7 +965,7 @@ class AlignedCurveModel:
                 "process_stage": self.process_stage,
                 "T_C": round(float(T_C), 3),
                 "branch": branch,
-                "obliquity_deg": round(float(obliquity_deg), 3),
+                "obliquity_deg": round(obliq_deg, 3),
                 "reversal_H_A_m": round(float(rev_val), 3) if rev_val is not None else None,
                 "reversal_H_perp_A_m": round(abs(float(reversal_H_perp_A_m)), 3) if rev_val is not None else None,
                 "return_from_T_C": round(float(exc_T), 3) if branch == "return" else None,
@@ -995,6 +1020,8 @@ def transfer_parent_block_to_part(
     Explicitly accounts for post-coating volume displacement, machining-damaged
     low-coercivity surface skin (which softens H_k90/H_cj on thin parts), and
     piece-to-piece orientation scatter while preserving lot_id and joint_draw_id.
+    Models damaged skin as an uncoupled parallel surface fraction without
+    cascade coupling into bulk or cooldown closure relaxation.
     """
     if thickness_m <= 0.0:
         raise ValueError("thickness_m must be positive")
