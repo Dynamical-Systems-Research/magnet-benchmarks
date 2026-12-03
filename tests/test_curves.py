@@ -532,5 +532,27 @@ def test_truncated_descending_and_return_records_raise_out_of_range() -> None:
         assert math.isfinite(res_tol["rescored_return_delta"])
 
 
+@pytest.mark.parametrize("bad_obliquity", [-1.0, 90.0, 120.0, math.nan, math.inf, -math.inf])
+def test_emit_curve_record_rejects_invalid_obliquity_deg(bad_obliquity: float) -> None:
+    """Out-of-range or non-finite obliquity_deg raises ValueError in emit_curve_record."""
+    model = AlignedCurveModel(PRESET_MICROSTRUCTURES["virgin_n42_baseline"])
+    with pytest.raises(ValueError, match=r"obliquity_deg must be finite and in \[0, 90\)"):
+        model.emit_curve_record(105.0, obliquity_deg=bad_obliquity)
 
+
+def test_oblique_ray_parameterization_and_damaged_skin_return_continuity() -> None:
+    """Verify fixed-angle oblique ray convention and 2.0 mm damaged-skin return-loss baseline."""
+    n42 = AlignedCurveModel(PRESET_MICROSTRUCTURES["virgin_n42_baseline"])
+    ray_20 = n42.emit_curve_record(105.0, obliquity_deg=20.0, H_max_mag_A_m=800_000.0, n_points=161)
+    expected_j = float(n42.J_descending(-400_000.0, 105.0, 400_000.0 * math.tan(math.radians(20.0))))
+    assert float(ray_20.evaluate_J(-400_000.0)) == pytest.approx(expected_j, abs=1e-6)
+
+    n48h = AlignedCurveModel(PRESET_MICROSTRUCTURES["virgin_n48h_gb_engineered"])
+    p10 = transfer_parent_block_to_part(n48h, thickness_m=0.002, damaged_skin_m=10.0e-6)
+    p20 = transfer_parent_block_to_part(n48h, thickness_m=0.002, damaged_skin_m=20.0e-6)
+    loss_10 = p10.irreversible_loss_fraction(-400_000.0, 105.0, 150_000.0, reference_T_C=20.0)
+    loss_20 = p20.irreversible_loss_fraction(-400_000.0, 105.0, 150_000.0, reference_T_C=20.0)
+    assert loss_10 == pytest.approx(0.022094, abs=1e-5)
+    assert loss_20 == pytest.approx(0.044188, abs=1e-5)
+    assert loss_20 == pytest.approx(2.0 * loss_10, rel=1e-4)
 

@@ -34,12 +34,14 @@ High-temperature electric motors typically add dysprosium or terbium to keep neo
 
 ## Benchmark Operating Regime and Open Questions
 
-To evaluate thin heavy-rare-earth-free magnets under realistic wide-gap coreless motor duty rather than room-temperature ratings alone, we use an independent thin-segment benchmark sweep covering flat axial magnets (`1.5 to 3.0 mm` thick) at low permeance coefficients (`0.5 to 1.0`), corresponding to opposing axial fields around `-350 to -550 kA/m` (`-4.4 to -6.9 kOe`), corner field angles up to `15 to 30 degrees`, and added reverse field from winding current under `50 kA/m`. Baseline reference is heavy-rare-earth-free `N42` (`1.31 T`, `12.7 kOe` bulk at `20 C` in `virgin_n42_baseline`), evaluated at `90` and `105 C`, with next-generation screening at `120 C`.
+Thin permanent magnets (`1.5 to 3.0 mm`) in high-efficiency motors and actuators experience correlated axial and transverse demagnetizing fields at elevated temperature (`90 to 150 C`), not room-temperature axial fields alone. Combining worst-case axial field magnitudes with worst-case field angles independently inflates the total driving field as `1 / cos(angle)`, so realistic evaluation uses paired internal `(H_parallel, H_perp)` operating points (typically low obliquity under `10 degrees` in the interior and `15 to 25 degrees` near corners).
+
+As an illustrative `2.0 mm` wide-gap benchmark at `90 to 105 C` against heavy-rare-earth-free `N42` (`virgin_n42_baseline`, `1.31 T` and `12.7 kOe` bulk at `20 C`), typical open-circuit internal fields sit near `(-350 to -400, <50) kA/m` in the interior and around `(-400, +150) kA/m` (about `20 degrees`) at corners, with stator reaction adding under `50 kA/m` reverse in coreless designs and higher reverse loads in iron-cored actuators.
 
 Two open questions guide active work
 
-1. **Hot stability in heavy-rare-earth-free NdFeB (`90 to 105 C`).** On `1.5 to 3.0 mm` thin magnets under `-350 to -550 kA/m` and `0 to 30 degree` field angles, how strongly do grain-size uniformity, grain-boundary isolation, and a `10 to 20 um` grinding-damaged surface layer shift the hot knee and permanent return loss? In the built-in presets on a `2.0 mm` slice, `virgin_n52_high_br` drops to a `105 C` axial knee (zero transverse field) of `278 kA/m`, whereas `virgin_n48h_gb_engineered` holds a `105 C` axial knee of `672 kA/m` (`10 um` skin) to `666 kA/m` (`20 um` skin). Under a `105 C` excursion at `-450 kA/m` axial and `50 kA/m` transverse, `virgin_n52_high_br` suffers severe permanent loss, while doubling the damaged layer on `virgin_n48h_gb_engineered` from `10` to `20 um` doubles modeled permanent return loss from `2.2%` to `4.4%`.
-2. **Higher-temperature screening (`120 C`).** Against that same wide-gap load line, which 1 or 2 non-heavy-rare-earth boride or `Y-Fe-Co` candidates target `1.25 to 1.35 T` finished-magnet remanence at `20 C` (roughly `1.45 to 1.60 T` intrinsic saturation polarization depending on texture and density), maximize working polarization `J` at `120 C` under `-400 to -550 kA/m` with under `1%` permanent return loss at `20 C`, and remain practical via powder metallurgy or arc melting?
+1. **Microstructure and machined-surface limits in heavy-rare-earth-free NdFeB (`90 to 105 C`).** Across realistic oblique operating points, how strongly do grain-size uniformity, grain-boundary isolation, and a `10 to 20 um` grinding-damaged surface layer shift the hot knee and permanent return loss? On a `2.0 mm` slice in the built-in presets, `virgin_n52_high_br` drops to a `105 C` axial knee of `278 kA/m` and suffers severe reversal under `(-400, +150) kA/m`, whereas `virgin_n48h_gb_engineered` holds a `672 kA/m` axial knee (`10 um` skin) to `666 kA/m` (`20 um` skin) while doubling modeled permanent cold-return loss from `2.2%` to `4.4%`. Because `curves.py` treats bulk and damaged skin as uncoupled parallel fractions with full antiparallel reversal, whether reversal in a `10 to 20 um` ground layer stays localized, relaxes on cooldown, or cascades into intact bulk grains remains an open modeling and experimental question.
+2. **Alternative rare-earth-lean and rare-earth-free magnets (`105 to 120 C` and above).** Which candidate phases (such as `Sm-Fe-N`, `ThMn12`-type `Y-Fe-Co`, or transition-metal borides) sustain high working polarization (`>= 1.1 T`) with under `1%` permanent cold-return loss under realistic `15 to 25 degree` oblique fields while remaining consolidatable into dense aligned magnets via powder metallurgy, spark plasma sintering, or rapid solidification?
 
 ## Quick Start
 
@@ -50,7 +52,7 @@ pip install -e ".[dev]"
 pytest
 ```
 
-Evaluate a `2.0 mm` machined magnet through a `105 C` excursion at `-400 kA/m` axial and `50 kA/m` transverse field
+Evaluate a `2.0 mm` machined magnet through a `105 C` oblique excursion (`-400 kA/m` axial and `+150 kA/m` transverse, about `20.6 degrees`)
 
 ```python
 from magnet_benchmarks import (
@@ -74,7 +76,7 @@ j_ret = part.J_return(
     20.0,
     excursion_T_C=105.0,
     excursion_H_parallel_A_m=-400_000.0,
-    excursion_H_perp_A_m=50_000.0,
+    excursion_H_perp_A_m=150_000.0,
 )
 loss_pct = 100.0 * (1.0 - j_ret / part.J_descending(0.0, 20.0))
 print(round(c20.metrics["jr_T"], 4), round(c105.metrics["hk90_kOe"], 2), round(loss_pct, 3))
