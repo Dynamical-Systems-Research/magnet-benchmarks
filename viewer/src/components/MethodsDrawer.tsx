@@ -22,12 +22,6 @@ function linkify(text: string) {
   );
 }
 
-/** "modeled_design_prior" -> "Modeled design prior". */
-export function evidenceLabel(id: string): string {
-  const words = id.replace(/_/g, " ").trim();
-  return words.charAt(0).toUpperCase() + words.slice(1);
-}
-
 /**
  * Display-only typography for manifest definitions: a symbol subscript written
  * as "H_perp" or "J_r" renders as H with a "perp" subscript. The manifest text
@@ -56,12 +50,37 @@ function packageLabel(key: string): string {
   return key.replace(/_/g, " ");
 }
 
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 export function MethodsDrawer({ bundle, onClose }: MethodsDrawerProps) {
   const m = bundle.manifest;
   const closeRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLElement>(null);
   useEffect(() => {
     closeRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+  }, []);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        onClose();
+        return;
+      }
+      // aria-modal: Tab and Shift+Tab cycle inside the dialog and never reach the page behind it.
+      const dialog = dialogRef.current;
+      if (e.key !== "Tab" || !dialog) return;
+      const items = Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE));
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement;
+      if (e.shiftKey && (active === first || !dialog.contains(active))) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (active === last || !dialog.contains(active))) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
@@ -88,12 +107,12 @@ export function MethodsDrawer({ bundle, onClose }: MethodsDrawerProps) {
     refs.push(["Phase current peak (drive input)", `${fmt(Math.min(...peaks), 2)} to ${fmt(Math.max(...peaks), 2)} A across keyframes`]);
   }
   if (q99.length > 0) {
-    refs.push(["2D peak reverse q99 per keyframe", `${fmt(Math.min(...q99), 0)} to ${fmt(Math.max(...q99), 0)} kA/m`]);
+    refs.push(["2D peak reverse, 99th pct, per keyframe", `${fmt(Math.min(...q99), 0)} to ${fmt(Math.max(...q99), 0)} kA/m`]);
   }
   if (m.fault_comparison) {
     const f = m.fault_comparison;
     refs.push([
-      "2D fault peak reverse q99",
+      "2D fault peak reverse, 99th pct",
       `${fmt(f.published_peak_frame_q99_kAm, 0)} kA/m peak frame, ${fmt(f.published_material_envelope_q99_kAm, 0)} kA/m material envelope (3D FEM peak ${fmt(f.peak_3d_q99_kAm, 0)} kA/m)`,
     ]);
   }
@@ -107,6 +126,7 @@ export function MethodsDrawer({ bundle, onClose }: MethodsDrawerProps) {
   return (
     <div className="mmv-drawer-backdrop" onClick={onClose}>
       <aside
+        ref={dialogRef}
         className="mmv-drawer"
         role="dialog"
         aria-modal="true"
@@ -125,13 +145,11 @@ export function MethodsDrawer({ bundle, onClose }: MethodsDrawerProps) {
           </button>
         </header>
         <section className="mmv-drawer__section mmv-evidence">
-          <span className="mmv-tag">MODELED DESIGN PRIOR</span>
+          <span className="mmv-tag">MODELED 3D FIELD</span>
           <p>
-            Evidence class: {evidenceLabel(m.evidence_class)}. Every surface value, state summary and streamline in this
-            viewer is a modeled output of a 3D DOLFINx finite-element solve with the material curves from the public
-            curves module
-            {refs.length > 0 ? ", except the published 2D reference values listed separately below" : ""}. None of it is a
-            measured lot curve. The equal-torque I²R figure is winding copper loss only at equal shaft torque, not total
+            Every surface value, state summary and streamline in this viewer comes from a three-dimensional
+            finite-element model using modeled material curves, not measured lot data
+            {refs.length > 0 ? ", except the published 2D reference values listed separately below" : ""}. The equal-torque I²R figure is winding copper loss only at equal shaft torque, not total
             motor or system efficiency.
           </p>
         </section>

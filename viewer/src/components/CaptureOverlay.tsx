@@ -42,7 +42,7 @@ export function CaptureOverlay({ bundle, story, reading, probeLabel, surfaceMax 
         <div className="mmv-cap-hud__state">Finished part / {s.label}</div>
         <Indicator label="3D volume min knee margin" margin={s.min_margin_kAm} size="lg" />
         <div className="mmv-cap-rows">
-          <Row label="Air-gap B1" value={fmt(s.B1_gap_T, 3)} unit="T" note="Fundamental" />
+          <Row label="Air-gap B1" value={fmt(s.B1_gap_T, 3)} unit="T" note="Torque field" />
           <Row
             label="Volume below knee"
             value={fmt(s.vol_frac_demag_pct, 1)}

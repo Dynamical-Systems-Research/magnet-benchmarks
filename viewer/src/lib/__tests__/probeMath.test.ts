@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { isI2rReference } from "../../components/ProbeHud";
+import { loadBundleFromDisk } from "./fixtures";
 import {
   barycentric,
   clampBarycentric,
@@ -297,6 +299,17 @@ describe("capture storyboard", () => {
 });
 
 describe("formatting", () => {
+  it("labels only the exact I²R reference state as baseline, not other zero-delta states", () => {
+    const { states } = loadBundleFromDisk("thin_arc_axial");
+    const reference = states.n52_catalog__finished__2;
+    expect(reference.summary.i2r_winding_heat_delta_pct).toBe(0);
+    expect(isI2rReference(reference)).toBe(true);
+    for (const key of ["n49m_hree_free__finished__2", "n52_catalog__bulk__2", "n52_catalog__finished__1"]) {
+      const state = states[key];
+      expect(isI2rReference({ ...state, summary: { ...state.summary, i2r_winding_heat_delta_pct: 0 } })).toBe(false);
+    }
+  });
+
   it("uses a typographic minus and adaptive percentage precision", () => {
     expect(fmtSigned(-60.7)).toBe("−60.7");
     expect(fmtSigned(111.36)).toBe("+111.4");

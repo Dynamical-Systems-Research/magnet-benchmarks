@@ -68,7 +68,7 @@ FOLD_PROBE = """
 """
 
 # GL80 rows that used to clip below the fold must all be present.
-GL80_REQUIRED_ROWS = ("Phase current peak", "Peak reverse q99 (3D / 2D)", "Equal-torque mass ledger")
+GL80_REQUIRED_ROWS = ("Phase current peak", "Peak reverse, 99th pct (3D / 2D)", "Equal-torque mass ledger")
 
 # Raw code identifiers must never reach visible chrome text.
 SNAKE_TOKENS = ("H_rev", "H_perp", "f_sw", "modeled_design_prior", "Hk90(T", "rotor_back_iron", "stator_shell")
