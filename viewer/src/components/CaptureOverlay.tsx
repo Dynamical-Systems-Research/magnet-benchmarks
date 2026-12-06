@@ -4,7 +4,7 @@ import type { ProbeReading } from "../lib/probeMath";
 import { buildActs, excursionPhrase, type StoryFrame } from "../lib/storyboard";
 import type { DecodedBundle } from "../lib/types";
 import { ColorBar } from "./ColorBar";
-import { Indicator, Row } from "./ProbeHud";
+import { Indicator, isI2rReference, Row } from "./ProbeHud";
 
 export interface CaptureOverlayProps {
   bundle: DecodedBundle;
@@ -20,7 +20,9 @@ export interface CaptureOverlayProps {
  */
 export function CaptureOverlay({ bundle, story, reading, probeLabel, surfaceMax }: CaptureOverlayProps) {
   const m = bundle.manifest;
-  const s = bundle.states[story.state].summary;
+  const state = bundle.states[story.state];
+  const s = state.summary;
+  const isBaseline = isI2rReference(state);
   const gradeId = story.segment.grade;
   const acts = useMemo(() => buildActs(m), [m]);
   const lastFrame = m.frames.length - 1;
@@ -53,8 +55,8 @@ export function CaptureOverlay({ bundle, story, reading, probeLabel, surfaceMax 
           <Row label="Mean magnet temperature" value={fmt(s.temp_mean_C, 0)} unit="°C" />
           <Row
             label="Equal-torque I²R heat Δ"
-            value={fmtPctAdaptive(s.i2r_winding_heat_delta_pct)}
-            note={`Copper only, vs ${i2rReferenceShort(s.i2r_reference_label)}`}
+            value={isBaseline ? "Baseline (0%)" : fmtPctAdaptive(s.i2r_winding_heat_delta_pct)}
+            note={isBaseline ? `Copper only, ${i2rReferenceShort(s.i2r_reference_label).replace(/^N\d+[A-Z]*\s*/i, "")}` : `Copper only, vs ${i2rReferenceShort(s.i2r_reference_label)}`}
             tone={s.i2r_winding_heat_delta_pct < 0 ? "good" : s.i2r_winding_heat_delta_pct > 0 ? "bad" : undefined}
           />
         </div>
