@@ -624,23 +624,24 @@ class AlignedCurveModel:
         self._f_skin = float(np.clip(st.damaged_skin_fraction, 0.0, 0.6))
         self._skin_factor = float(np.clip(st.skin_hcj_factor, 0.0, 1.0))
 
-    def intrinsic_params_at_T(self, T_C: float) -> dict[str, float]:
+    def intrinsic_params_at_T(self, T_C: float | np.ndarray) -> dict[str, Any]:
         """Return temperature-dependent intrinsic J_s(T), H_A(T), J_r_ideal(T), and mu_rec(T)."""
         st = self.state
-        T_K = float(T_C) + 273.15
+        T_C = float(T_C) if np.ndim(T_C) == 0 else np.asarray(T_C, dtype=float)
+        T_K = T_C + 273.15
         Tc = st.tc_K()
-        rJ = float(
+        rJ = (
             kuzmin_js(T_K, 1.0, Tc=Tc, s=st.kuzmin_s, p=st.kuzmin_p)
             / kuzmin_js(293.15, 1.0, Tc=Tc, s=st.kuzmin_s, p=st.kuzmin_p)
         )
         Js_T = st.js_20c_T() * rJ
         p_ha = st.ha_temp_exponent()
-        rHA = max(rJ ** p_ha, 0.02)
+        rHA = np.maximum(rJ ** p_ha, 0.02)
         HA_T_Tesla = st.ha_20c_T() * rHA
         HA_T_A_m = HA_T_Tesla / MU0
         # Extra GB-phase thermal nucleation softening
         gb_soft_rate = st.gb_thermal_softening_per_K * (1.0 + 1.5 * (1.0 - st.gb_continuity) + 0.8 * st.j_gb)
-        alpha_T_mult = float(np.clip(1.0 - gb_soft_rate * (T_C - 20.0), 0.55, 1.15))
+        alpha_T_mult = np.clip(1.0 - gb_soft_rate * (T_C - 20.0), 0.55, 1.15)
 
         # Ideal saturation remanence before self-demagnetization of zero-coercivity grains
         jr_ideal = (
@@ -652,11 +653,11 @@ class AlignedCurveModel:
             * st.piece_jr_factor
         )
         # Reversible recoil permeability from misaligned grain rotation + intragranular susceptibility
-        chi_rot = (Js_T / max(HA_T_Tesla, 0.1)) * st.density_rel * (1.0 - st.gb_phase_fraction) * self._sin2_mean
-        chi_base = 0.022 * (st.ha_20c_T() / max(HA_T_Tesla, 0.1)) * rJ
+        chi_rot = (Js_T / np.maximum(HA_T_Tesla, 0.1)) * st.density_rel * (1.0 - st.gb_phase_fraction) * self._sin2_mean
+        chi_base = 0.022 * (st.ha_20c_T() / np.maximum(HA_T_Tesla, 0.1)) * rJ
         mu_rec = 1.0 + (chi_rot + chi_base) * self._active_vol_frac
         return {
-            "T_C": float(T_C),
+            "T_C": T_C,
             "rJ": rJ,
             "rHA": rHA,
             "Js_T": Js_T,
@@ -692,7 +693,7 @@ class AlignedCurveModel:
         self,
         H_parallel_A_m: np.ndarray,
         H_perp_A_m: np.ndarray,
-        T_C: float,
+        T_C: float | np.ndarray,
         *,
         skin: bool = False,
     ) -> np.ndarray:
@@ -706,15 +707,17 @@ class AlignedCurveModel:
         # purely transverse field only switches if H_tot > H_sw(pi/2).
         obliq = np.where(H_tot > 1.0, np.arctan2(H_perp_abs, np.maximum(H_opp, 1e-3)), 0.0)
 
-        prm = self.intrinsic_params_at_T(T_C)
+        # Separate cell and grain axes for a spatially varying temperature.
+        temperature = np.asarray(T_C).reshape(-1, 1) if np.ndim(T_C) else T_C
+        prm = self.intrinsic_params_at_T(temperature)
         alpha_k = self._alpha_bulk_k * prm["alpha_T_mult"]
         if skin:
             alpha_k = alpha_k * self._skin_factor
         H_sw_0 = alpha_k * prm["HA_T_A_m"] - self._neff_k * (prm["Js_T"] / MU0)  # (G,)
         psi_eff = np.sqrt(obliq[:, None] ** 2 + self._theta_grain_k[None, :] ** 2)  # (N, G)
         f_ang = angular_switching_factor(psi_eff, self.state.pinning_fraction)
-        H_sw = H_sw_0[None, :] * f_ang  # (N, G)
-        dH_th = max(0.012 * float(np.median(np.maximum(H_sw_0, 0.0))), 4000.0)
+        H_sw = H_sw_0 * f_ang  # (N, G)
+        dH_th = np.maximum(0.012 * np.median(np.maximum(H_sw_0, 0.0), axis=-1, keepdims=True), 4000.0)
 
         # Effective driving field magnitude (zero when H_par >= 0 and H_perp == 0)
         drive = np.where((H_par < 0.0) | (H_perp_abs > 1.0), H_tot, -1e9)
@@ -722,14 +725,14 @@ class AlignedCurveModel:
         # Ensure clean zero switching at zero applied field unless H_sw <= 0 (intrinsic self-demag)
         zero_mask = (H_par >= 0.0) & (H_perp_abs <= 1.0)
         if np.any(zero_mask):
-            self_demag = _sigmoid_stable((-H_sw_0[None, :]) / dH_th)
+            self_demag = _sigmoid_stable((-H_sw_0) / dH_th)
             probs = np.where(zero_mask[:, None], self_demag, probs)
         return probs
 
     def switched_fraction(
         self,
         H_parallel_A_m: np.ndarray | float,
-        T_C: float,
+        T_C: float | np.ndarray,
         H_perp_A_m: np.ndarray | float = 0.0,
     ) -> np.ndarray:
         """Irreversible switched volume fraction f_sw in [0, 1] along major descending branch.
@@ -738,11 +741,13 @@ class AlignedCurveModel:
         ``(1 - f_skin) * f_bulk + f_skin * f_skin_sw`` without surface-to-bulk
         cascade coupling.
         """
-        scalar = np.ndim(H_parallel_A_m) == 0 and np.ndim(H_perp_A_m) == 0
+        scalar = np.ndim(H_parallel_A_m) == 0 and np.ndim(H_perp_A_m) == 0 and np.ndim(T_C) == 0
         H_par, H_perp = np.broadcast_arrays(
             np.asarray(H_parallel_A_m, dtype=float),
             np.asarray(H_perp_A_m, dtype=float),
         )
+        if np.ndim(T_C):
+            H_par, H_perp, T_C = np.broadcast_arrays(H_par, H_perp, T_C)
         shape = H_par.shape
         hp = H_par.ravel()
         ht = H_perp.ravel()
@@ -761,11 +766,11 @@ class AlignedCurveModel:
     def J_descending(
         self,
         H_parallel_A_m: np.ndarray | float,
-        T_C: float,
+        T_C: float | np.ndarray,
         H_perp_A_m: np.ndarray | float = 0.0,
     ) -> np.ndarray:
         """Intrinsic parallel polarization J_parallel (T) on the descending 2nd-quadrant curve."""
-        scalar = np.ndim(H_parallel_A_m) == 0 and np.ndim(H_perp_A_m) == 0
+        scalar = np.ndim(H_parallel_A_m) == 0 and np.ndim(H_perp_A_m) == 0 and np.ndim(T_C) == 0
         H_par, H_perp = np.broadcast_arrays(
             np.asarray(H_parallel_A_m, dtype=float),
             np.asarray(H_perp_A_m, dtype=float),
@@ -774,7 +779,7 @@ class AlignedCurveModel:
         f_sw = self.switched_fraction(H_par, T_C, H_perp)
         # Transverse field slightly tilts the unswitched magnetization away from the easy axis
         H_perp_abs = np.abs(H_perp)
-        tilt_cos = 1.0 / np.sqrt(1.0 + (H_perp_abs / max(prm["HA_T_A_m"], 1.0)) ** 2)
+        tilt_cos = 1.0 / np.sqrt(1.0 + (H_perp_abs / np.maximum(prm["HA_T_A_m"], 1.0)) ** 2)
         J_val = prm["jr_ideal_T"] * tilt_cos * (1.0 - 2.0 * f_sw) + MU0 * (prm["mu_rec"] - 1.0) * H_par
         return float(J_val) if scalar else J_val
 
@@ -796,28 +801,20 @@ class AlignedCurveModel:
         J_val = np.minimum(J_rec, J_desc)
         return float(J_val) if scalar else J_val
 
-    def J_return(
+    def switched_fraction_after_excursion(
         self,
         H_parallel_A_m: np.ndarray | float,
-        T_return_C: float,
+        T_return_C: float | np.ndarray,
         *,
-        excursion_T_C: float,
+        excursion_T_C: float | np.ndarray,
         excursion_H_parallel_A_m: np.ndarray | float,
         excursion_H_perp_A_m: np.ndarray | float = 0.0,
         return_H_perp_A_m: np.ndarray | float = 0.0,
     ) -> np.ndarray:
-        """Retained intrinsic polarization at T_return_C after a hot excursion (grain-by-grain memory).
-
-        Captures both reversible thermal recovery (J_s(T_return)/J_s(T_hot)) and frozen
-        permanent demagnetization of any grain class switched during the hot excursion.
-
-        Bulk and damaged skin are modeled as uncoupled parallel volume fractions
-        ``(1 - f_skin) * f_bulk + f_skin * f_skin_sw`` with antiparallel return
-        ``(1 - 2 * f_eff)``. Surface reversal cascades are not coupled into intact
-        bulk grains and multi-domain closure relaxation on cooldown is not included.
-        """
+        """Grain-wise retained switched fraction after a hot excursion, including the return field."""
         scalar = (
-            np.ndim(H_parallel_A_m) == 0
+            np.ndim(T_return_C) == 0 and np.ndim(excursion_T_C) == 0
+            and np.ndim(H_parallel_A_m) == 0
             and np.ndim(excursion_H_parallel_A_m) == 0
             and np.ndim(excursion_H_perp_A_m) == 0
             and np.ndim(return_H_perp_A_m) == 0
@@ -828,6 +825,10 @@ class AlignedCurveModel:
             np.asarray(excursion_H_parallel_A_m, dtype=float),
             np.asarray(excursion_H_perp_A_m, dtype=float),
         )
+        if np.ndim(T_return_C) or np.ndim(excursion_T_C):
+            H_par, H_ret_perp, H_exc_par, H_exc_perp, T_return_C, excursion_T_C = np.broadcast_arrays(
+                H_par, H_ret_perp, H_exc_par, H_exc_perp, T_return_C, excursion_T_C
+            )
         shape = H_par.shape
         hp = H_par.ravel()
         ht = H_ret_perp.ravel()
@@ -845,11 +846,39 @@ class AlignedCurveModel:
         else:
             f_eff = f_bulk
 
-        prm = self.intrinsic_params_at_T(T_return_C)
-        tilt_cos = 1.0 / np.sqrt(1.0 + (np.abs(ht) / max(prm["HA_T_A_m"], 1.0)) ** 2)
-        J_val = prm["jr_ideal_T"] * tilt_cos * (1.0 - 2.0 * np.clip(f_eff, 0.0, 1.0)) + MU0 * (prm["mu_rec"] - 1.0) * hp
-        out = J_val.reshape(shape)
+        out = np.clip(f_eff, 0.0, 1.0).reshape(shape)
         return float(out) if scalar else out
+
+    def J_return(
+        self,
+        H_parallel_A_m: np.ndarray | float,
+        T_return_C: float | np.ndarray,
+        *,
+        excursion_T_C: float | np.ndarray,
+        excursion_H_parallel_A_m: np.ndarray | float,
+        excursion_H_perp_A_m: np.ndarray | float = 0.0,
+        return_H_perp_A_m: np.ndarray | float = 0.0,
+    ) -> np.ndarray:
+        """Retained intrinsic polarization at T_return_C after a hot excursion (grain-by-grain memory).
+
+        Captures both reversible thermal recovery (J_s(T_return)/J_s(T_hot)) and frozen
+        permanent demagnetization of any grain class switched during the hot excursion.
+
+        Bulk and damaged skin are modeled as uncoupled parallel volume fractions
+        ``(1 - f_skin) * f_bulk + f_skin * f_skin_sw`` with antiparallel return
+        ``(1 - 2 * f_eff)``. Surface reversal cascades are not coupled into intact
+        bulk grains and multi-domain closure relaxation on cooldown is not included.
+        """
+        f_sw = self.switched_fraction_after_excursion(
+            H_parallel_A_m, T_return_C, excursion_T_C=excursion_T_C,
+            excursion_H_parallel_A_m=excursion_H_parallel_A_m,
+            excursion_H_perp_A_m=excursion_H_perp_A_m, return_H_perp_A_m=return_H_perp_A_m,
+        )
+        prm = self.intrinsic_params_at_T(T_return_C)
+        tilt = 1.0 / np.sqrt(1.0 + (np.abs(return_H_perp_A_m) / np.maximum(prm["HA_T_A_m"], 1.0)) ** 2)
+        out = (prm["jr_ideal_T"] * tilt * (1.0 - 2.0 * f_sw)
+               + MU0 * (prm["mu_rec"] - 1.0) * np.asarray(H_parallel_A_m))
+        return float(out) if np.ndim(out) == 0 else out
 
     def irreversible_loss_fraction(
         self,
@@ -872,6 +901,13 @@ class AlignedCurveModel:
             return np.zeros_like(J_ret) if np.ndim(J_ret) else 0.0
         loss = np.clip((J_init - J_ret) / J_init, 0.0, 2.0)
         return float(loss) if np.ndim(loss) == 0 else loss
+
+    def descending_field_limit_A_m(self, T_C: float | np.ndarray) -> float | np.ndarray:
+        """Default axial extent of a descending Record-1 sweep, including batched temperatures."""
+        prm = self.intrinsic_params_at_T(T_C)
+        estimate = (np.median(self._alpha_bulk_k) * prm["alpha_T_mult"] * prm["HA_T_A_m"]
+                    - np.median(self._neff_k) * (prm["Js_T"] / MU0))
+        return np.maximum(1.45 * np.maximum(estimate, 2.0e5), 4.0e5)
 
     def emit_curve_record(
         self,
@@ -903,14 +939,7 @@ class AlignedCurveModel:
         obliq_rad = math.radians(obliq_deg)
 
         if H_max_mag_A_m is None:
-            # Automatically span well past H_cj at T_C so H_cj and H_k90 are always bracketed
-            prm = self.intrinsic_params_at_T(T_C)
-            est_hcj = max(
-                float(np.median(self._alpha_bulk_k)) * prm["alpha_T_mult"] * prm["HA_T_A_m"]
-                - float(np.median(self._neff_k)) * (prm["Js_T"] / MU0),
-                2.0e5,
-            )
-            H_max_mag_A_m = max(1.45 * est_hcj, 4.0e5)
+            H_max_mag_A_m = self.descending_field_limit_A_m(T_C)
 
         if branch == "descending":
             H_mag = np.linspace(0.0, float(H_max_mag_A_m), int(n_points))

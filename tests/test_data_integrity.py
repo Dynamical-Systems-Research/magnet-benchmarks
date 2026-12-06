@@ -10,6 +10,7 @@ import re
 import subprocess
 
 from magnet_benchmarks.curves import KOE_TO_A_M, MU0, VALID_BRANCHES, compute_curve_metrics
+from viewer_pipeline.firewall import HYGIENE_PATTERNS
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
 DATA_DIR = REPO_ROOT / "data"
@@ -36,13 +37,6 @@ SPS_PANEL_IDS = {"S-750-01", "S-750-02", "S-750-03", "S-800-01", "S-800-02", "S-
 SPS_TEMP_COLS = ("heating_rate_C_per_min", "dwell_T_median_C", "dwell_duration_s", "compaction_onset_T_C", "initial_30s_cooling_rate_C_per_min")
 PRED_UNITS = {"Br_T": "T", "Hci_kA_m": "kA/m", "BHmax_MGOe": "MGOe"}
 PRED_MODELS = {"Direct empirical SPS model", "Structure-linked micromagnetic model"}
-HYGIENE_PATTERNS = (
-    ("local_path", r"(?:/h" + r"ome/|/U" + r"sers/|/w" + r"orkspace/|C:\\U" + r"sers\\)"),
-    ("gmail_hex_id", r"\b1[6-9a-fA-F][0-9a-fA-F]{14}\b"),
-    ("email", r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"),
-    ("currency", r"\$\d"),
-    ("em_dash", chr(0x2014)),
-)
 
 
 def _read_csv(name: str) -> tuple[list[str], list[dict[str, str]]]:

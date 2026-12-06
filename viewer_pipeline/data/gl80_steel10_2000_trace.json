@@ -1,0 +1,135 @@
+{
+  "source": "https://dynamicalsystems.ai/lab-notebook/001",
+  "case": "steel10_2000_n8",
+  "sha256_trace": "544c6d4471cf15747f1f0e63bfb4580fa44af43ff89353bbd3a1c822bfd46b66",
+  "dt_s": 1.4880952380952381e-05,
+  "geometry_si": {
+    "rotor": "outer",
+    "ns": 36,
+    "poles": 42,
+    "sym": 3,
+    "stack": 0.01,
+    "r_gap_stator": 0.0403,
+    "gap": 0.0007,
+    "lm": 0.001,
+    "back": 0.001,
+    "tooth_len": 0.008296,
+    "tip": 0.0005,
+    "yoke": 0.002504,
+    "tooth_frac": 0.35714285714285715,
+    "shoe_frac": 0.6428571428571429,
+    "pole_arc": 0.8333333333333334,
+    "ncol_per_base": 8
+  },
+  "turns": 25,
+  "rpm": 2000.0,
+  "R_phase_ohm": 0.8938685605107551,
+  "material_envelope_q99_kAm": 669.9709941263045,
+  "field_convention": "Positive reverse-field magnitude at the published lower percentile of signed parallel field (H_reverse_q01_kA_per_m).",
+  "frames": [
+    {
+      "sample": 0,
+      "time_ms": 0.0,
+      "shift": 0.0,
+      "ampere_turns_abc": [
+        158.4857433908741,
+        158.48574340012593,
+        -316.971486791
+      ],
+      "phase_peak_current_A": 12.678859471640001,
+      "torque_Nm": -3.0693300553052674,
+      "H_reverse_q99_kAm": 608.058277164287
+    },
+    {
+      "sample": 9,
+      "time_ms": 0.13392857142857142,
+      "shift": 9.0,
+      "ampere_turns_abc": [
+        72.4721148689767,
+        -2.7947098581338725,
+        -69.67740501084283
+      ],
+      "phase_peak_current_A": 2.898884594759068,
+      "torque_Nm": -0.3403867074039167,
+      "H_reverse_q99_kAm": 565.2129883353946
+    },
+    {
+      "sample": 24,
+      "time_ms": 0.35714285714285715,
+      "shift": 24.0,
+      "ampere_turns_abc": [
+        209.09037101833036,
+        -281.9509147213741,
+        72.86054370304373
+      ],
+      "phase_peak_current_A": 11.278036588854963,
+      "torque_Nm": 2.753683848388296,
+      "H_reverse_q99_kAm": 592.8837019613155
+    },
+    {
+      "sample": 40,
+      "time_ms": 0.5952380952380953,
+      "shift": 40.0,
+      "ampere_turns_abc": [
+        418.6403242554759,
+        -307.94387079055747,
+        -110.69645346491842
+      ],
+      "phase_peak_current_A": 16.745612970219035,
+      "torque_Nm": 2.8459601655850157,
+      "H_reverse_q99_kAm": 649.1393103785645
+    },
+    {
+      "sample": 47,
+      "time_ms": 0.6994047619047619,
+      "shift": 47.0,
+      "ampere_turns_abc": [
+        448.85196959178563,
+        -224.09868066519076,
+        -224.75328892659488
+      ],
+      "phase_peak_current_A": 17.954078783671424,
+      "torque_Nm": 2.2866700044647317,
+      "H_reverse_q99_kAm": 669.3768275922773
+    },
+    {
+      "sample": 57,
+      "time_ms": 0.8482142857142857,
+      "shift": 57.0,
+      "ampere_turns_abc": [
+        396.30926664113616,
+        -45.3557982861059,
+        -350.9534683550303
+      ],
+      "phase_peak_current_A": 15.852370665645447,
+      "torque_Nm": 1.3288558075665555,
+      "H_reverse_q99_kAm": 638.4371493510959
+    },
+    {
+      "sample": 95,
+      "time_ms": 1.413690476190476,
+      "shift": 95.0,
+      "ampere_turns_abc": [
+        -248.62187485723427,
+        211.24646777490548,
+        37.37540708232879
+      ],
+      "phase_peak_current_A": 9.944874994289371,
+      "torque_Nm": 0.5056564264077765,
+      "H_reverse_q99_kAm": 558.6166323115283
+    },
+    {
+      "sample": 192,
+      "time_ms": 2.857142857142857,
+      "shift": 192.0,
+      "ampere_turns_abc": [
+        -298.4047260436749,
+        198.76747817870523,
+        99.63724786496965
+      ],
+      "phase_peak_current_A": 11.936189041746996,
+      "torque_Nm": 0.9297096175556425,
+      "H_reverse_q99_kAm": 577.4997118475787
+    }
+  ]
+}

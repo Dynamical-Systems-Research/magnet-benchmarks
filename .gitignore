@@ -5,3 +5,9 @@ __pycache__/
 dist/
 build/
 .venv/
+node_modules/
+.viewer-build-*/
+viewer/dist/
+viewer/media/
+viewer/qa_screenshots/
+viewer/node_modules/
