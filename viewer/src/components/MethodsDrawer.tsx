@@ -152,6 +152,11 @@ export function MethodsDrawer({ bundle, onClose }: MethodsDrawerProps) {
             {refs.length > 0 ? ", except the published 2D reference values listed separately below" : ""}. The equal-torque I²R figure is winding copper loss only at equal shaft torque, not total
             motor or system efficiency.
           </p>
+          <p>
+            Finished-part states smear the ground skin evenly across every face, which overstates grinding loss on
+            unsegmented parts under normal load. Read absolute B1 alongside Loss after cooling, since it compares
+            each condition&apos;s own 20&nbsp;°C start and return B1 rather than bulk B1 or the hot frame on screen.
+          </p>
         </section>
         {refs.length > 0 && (
           <section className="mmv-drawer__section">

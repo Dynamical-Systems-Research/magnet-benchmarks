@@ -1,6 +1,6 @@
 # Motor-Magnet Viewer
 
-Interactive 3D viewer and 10 second social loop for the public Lab Notebook 001 bundles in `public/bundles/`. Every value on screen is a modeled design prior (3D DOLFINx FEM with `magnet_benchmarks.curves`), never a measured lot curve.
+Interactive 3D viewer and 10 second social loop for the public Lab Notebook 001 bundles in `public/bundles/`. Every value on screen is a modeled design prior (3D DOLFINx FEM with `magnet_benchmarks.curves`), never a measured lot curve. Finished-part bundles smear the skin transfer uniformly across all faces, which overstates grinding loss on unsegmented parts under normal load compared with 2D Maxwell FEM that resolves pole and side faces separately, and cold-return loss compares each condition's own `20 C` start and return `B1` rather than bulk `B1` or the hot frame shown on screen.
 
 ## Commands
 
@@ -34,7 +34,7 @@ FFMPEG_BIN=/path/to/ffmpeg python3 scripts/capture_media.py --video   # media/ M
 
 ## Porting to a Next.js page
 
-Copy `src/lib`, `src/components` and `src/styles/viewer.css`, then render the component from a client boundary with a sized parent:
+Copy `src/lib`, `src/components` and `src/styles/viewer.css`, then render the component from a client boundary with a sized parent.
 
 ```tsx
 "use client";
@@ -55,6 +55,6 @@ Serve the bundle directories under the same base URL. The viewer polls for `gl80
 ## Capture hooks (`?capture=1`)
 
 - `window.__viewerReady` resolves `true` after the bundle, fonts and first frame are ready, and rejects (with the reason in `window.__viewerError`) if loading or the first frame fails, so a capture never hangs.
-- `window.__setViewerFrame(i)` renders frame `i` (0 to 599) synchronously: one exact solved state (no cross-state blending, so mesh, field lines, probe pin and HUD always agree), cutaway, camera orbit, streamline pulse phase `i / 60`, HUD, triad and scale bar.
+- `window.__setViewerFrame(i)` synchronously renders frame `i` (0 to 599) with one exact solved state (no cross-state blending, so mesh, field lines, probe pin and HUD always agree), cutaway, camera orbit, streamline pulse phase `i / 60`, HUD, triad and scale bar.
 - Margin shading is Taubin-smoothed for display only (each vertex clamped to its 1-ring range, so a safe state can never show a false 0 kA/m contour). Probes, presets and every readout use the exact bundle arrays.
 - Act captions and every temperature in the overlay are derived from `manifest.json` frames and state summaries, and the capture probe prints the manifest preset snapshot verbatim.

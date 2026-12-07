@@ -739,7 +739,11 @@ class AlignedCurveModel:
 
         Combines bulk and damaged skin as uncoupled parallel volume fractions
         ``(1 - f_skin) * f_bulk + f_skin * f_skin_sw`` without surface-to-bulk
-        cascade coupling.
+        cascade coupling. Evaluating both at the same H_parallel assumes
+        tangential-field (H_t) continuity on cut side faces parallel to
+        magnetization rather than normal-flux (B_n) continuity on pole faces.
+        This overstates unsegmented pole-face skin loss under positive load flux
+        relative to 2D Maxwell FEM enforcing normal-flux continuity.
         """
         scalar = np.ndim(H_parallel_A_m) == 0 and np.ndim(H_perp_A_m) == 0 and np.ndim(T_C) == 0
         H_par, H_perp = np.broadcast_arrays(
@@ -868,6 +872,10 @@ class AlignedCurveModel:
         ``(1 - f_skin) * f_bulk + f_skin * f_skin_sw`` with antiparallel return
         ``(1 - 2 * f_eff)``. Surface reversal cascades are not coupled into intact
         bulk grains and multi-domain closure relaxation on cooldown is not included.
+        Applying uniform H_parallel across all faces represents H_t continuity
+        on cut side faces rather than B_n continuity on pole faces and overstates
+        unsegmented pole-face skin loss under positive load flux relative to
+        B_n-continuous 2D Maxwell FEM.
         """
         f_sw = self.switched_fraction_after_excursion(
             H_parallel_A_m, T_return_C, excursion_T_C=excursion_T_C,
@@ -888,7 +896,13 @@ class AlignedCurveModel:
         *,
         reference_T_C: float = 20.0,
     ) -> np.ndarray:
-        """Permanent fractional remanence loss at reference_T_C after hot excursion."""
+        """Permanent fractional remanence loss at reference_T_C after hot excursion.
+
+        The denominator ``J_init = J_descending(0.0, reference_T_C, 0.0)`` is
+        the part's own zero-field remanence, including any cold self-reversed
+        skin fraction. Report absolute flux or total magnetic moment alongside
+        relative loss.
+        """
         J_init = float(self.J_descending(0.0, reference_T_C, 0.0))
         J_ret = self.J_return(
             0.0,
@@ -1050,14 +1064,17 @@ def transfer_parent_block_to_part(
     low-coercivity surface skin (which softens H_k90/H_cj on thin parts), and
     piece-to-piece orientation scatter while preserving lot_id and joint_draw_id.
     Models damaged skin as an uncoupled parallel surface fraction without
-    cascade coupling into bulk or cooldown closure relaxation.
+    cascade coupling into bulk or cooldown closure relaxation. Applying one
+    H_parallel to bulk and skin represents H_t-continuous cut side faces rather
+    than B_n-continuous pole faces and overstates unsegmented pole-face skin loss
+    under positive load flux relative to B_n-continuous 2D Maxwell FEM.
     """
     if thickness_m <= 0.0:
         raise ValueError("thickness_m must be positive")
     if surface_area_m2 is not None and volume_m3 is not None and volume_m3 > 0.0:
         surf_to_vol = float(surface_area_m2) / float(volume_m3)
     else:
-        # Thin-plate approximation (2 major faces + ~15% perimeter contribution)
+        # Thin-plate approximation (2 major faces + 7.5% perimeter contribution)
         surf_to_vol = 2.15 / float(thickness_m)
 
     f_coat = float(np.clip(coating_thickness_m * surf_to_vol, 0.0, 0.45)) if coating_included_in_dims else 0.0
