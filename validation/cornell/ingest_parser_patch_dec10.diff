@@ -1,0 +1,37 @@
+diff --git a/scripts/ingest_cornell_mpms3.py b/scripts/ingest_cornell_mpms3.py
+index b08c8cc..9be86d5 100644
+--- a/scripts/ingest_cornell_mpms3.py
++++ b/scripts/ingest_cornell_mpms3.py
+@@ -121,6 +121,8 @@ def parse_qd_mpms3_dat(path: Path, mass_mg_override: Optional[float] = None) ->
+     h_idx = find_col(["magnetic field (oe)", "field (oe)", "h_oe", "h_app_oe", "field"])
+     m_idx = find_col(["moment (emu)", "dc moment", "vsm moment", "m_emu", "moment"])
+     t_idx = find_col(["temperature (k)", "temp (k)", "temperature"])
++    ms_idx = find_col(["measure status (code)"])
++    sq_idx = find_col(["squid status (code)"])
+     if h_idx is None or m_idx is None:
+         raise ValueError(f"Could not locate field/moment columns in {path}: {col_names}")
+ 
+@@ -128,6 +130,9 @@ def parse_qd_mpms3_dat(path: Path, mass_mg_override: Optional[float] = None) ->
+     for row in reader:
+         if len(row) <= max(h_idx, m_idx):
+             continue
++        if ms_idx is not None and sq_idx is not None and len(row) > max(ms_idx, sq_idx):
++            if row[ms_idx].strip() != "1" or row[sq_idx].strip() != "0":
++                continue
+         try:
+             hv, mv = float(row[h_idx]), float(row[m_idx])
+         except ValueError:
+@@ -155,10 +160,9 @@ def parse_qd_mpms3_dat(path: Path, mass_mg_override: Optional[float] = None) ->
+ 
+ 
+ def extract_descending_branch(h_kOe: np.ndarray, m_kG: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+-    i_max = int(np.argmax(h_kOe))
+-    tail = h_kOe[i_max:]
+-    if len(tail) >= 5 and np.min(tail) < -1.0:
+-        i_min = i_max + int(np.argmin(tail))
++    i_min = int(np.argmin(h_kOe))
++    i_max = int(np.argmax(h_kOe[: i_min + 1])) if i_min >= 4 else int(np.argmax(h_kOe))
++    if i_min > i_max and (i_min - i_max) >= 4 and float(h_kOe[i_min]) < -1.0:
+         h_b, m_b = h_kOe[i_max : i_min + 1], m_kG[i_max : i_min + 1]
+     else:
+         dh = np.diff(h_kOe, prepend=h_kOe[0] + 1.0)

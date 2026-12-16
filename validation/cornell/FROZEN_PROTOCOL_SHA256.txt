@@ -1,0 +1,6 @@
+# Pre-measurement frozen SHA-256 digests recorded before Cornell MPMS-3 acquisition on 2026-12-10
+# Reverse-applying ingest_parser_patch_dec10.diff to the executed parser reproduces f0f414e9da38...
+# Checking out tag pre-cornell-freeze-20261128 reproduces data/predictions.csv digest 9225e85c05a9...
+f0f414e9da38bc295bc3ec8c5e8c6fc3e7805180fb4931d784f07602ff550acb  ingest_cornell_mpms3.py (pre-patch frozen)
+41dce313a423f1358a7a64824d6b72fdc05375cfb9091cc74278a7b79945dee3  PRE_REGISTERED_VERDICT_TEMPLATES.md
+9225e85c05a981e2542ff6c31d89996b62473325f4a050d46174894ad4cea7af  data/predictions.csv (at tag pre-cornell-freeze-20261128)

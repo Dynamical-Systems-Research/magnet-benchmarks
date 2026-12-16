@@ -4,7 +4,7 @@
 
 Open experimental records, a standalone Python demagnetization model, and a 3D finite-element viewer for heavy-rare-earth-free permanent magnets.
 
-High-temperature electric motors typically rely on dysprosium or terbium to keep neodymium magnets from demagnetizing under heat and reverse field. This repository pairs live experimental measurements from Dynamical Systems' sintered NdFeB laboratory campaign at Rensselaer Polytechnic Institute with physics models and 3D motor benchmarks so researchers and motor engineers can inspect real data and evaluate grain-structure, surface-damage, and alloy tradeoffs directly.
+High-temperature electric motors typically rely on dysprosium or terbium to keep neodymium magnets from demagnetizing under heat and reverse field. This repository pairs experimental measurements from our joint heavy-rare-earth-free sintered NdFeB campaign with Rensselaer Polytechnic Institute (Jie Lian's group) and independent magnetometry at the Cornell Center for Materials Research with physics models, pre-registered forecasts, and 3D motor benchmarks.
 
 [Lab Notebook](https://dynamicalsystems.ai/lab-notebook) ·
 [Lab Notebook 001](https://dynamicalsystems.ai/lab-notebook/001) ·
@@ -14,7 +14,8 @@ High-temperature electric motors typically rely on dysprosium or terbium to keep
 
 | Path | Contents | Guide |
 |---|---|---|
-| `data/` | Plain-numeric CSV records of isotropic sintered NdFeB coupons (`specimens`, `density`, `magnetics`, `curves`, `sps_kinetics`, `microstructure`, `images`, and pre-registered `predictions`) | [`data/README.md`](data/README.md) |
+| `data/` | Plain-numeric CSV records of isotropic sintered NdFeB coupons (`specimens`, `density`, `magnetics`, `curves`, `sps_kinetics`, `microstructure`, `images`, resolved `predictions`) plus raw Cornell MPMS-3 `.dat` files under `data/raw/cornell_mpms3/` | [`data/README.md`](data/README.md) |
+| `validation/` | Pre-registered Cornell scoring protocol, parser diff, scorecard, and December 2026 simulation tables backing the preprint | [`validation/README.md`](validation/README.md) |
 | `magnet_benchmarks/` | `numpy`-only aligned NdFeB demagnetization model across temperature, paired `(H_parallel, H_perp)` fields, and grinding-skin transfer | [`magnet_benchmarks/curves.py`](magnet_benchmarks/curves.py) |
 | `viewer_pipeline/` | 3D nonlinear DOLFINx Maxwell FEM pipeline (`thin_arc_solver`, `gl80_solver`, bundle builder, and public-release firewall) | [`viewer_pipeline/build_bundles.py`](viewer_pipeline/build_bundles.py) |
 | `viewer/` | Interactive Three.js 3D motor-magnet viewer and public benchmark bundles | [`viewer/README.md`](viewer/README.md) |
@@ -22,7 +23,7 @@ High-temperature electric motors typically rely on dysprosium or terbium to keep
 
 ## Key Boundaries
 
-- **Measured coupons vs modeled motor grades.** All sintered specimens in `data/` are isotropic laboratory coupons (`Br <= 0.81 T` at `293` to `300 K`), including failed synthesis runs and timestamped prospective forecasts (`data/predictions.csv`). The Python and 3D FEM models simulate aligned motor-grade magnets (`1.3` to `1.45 T`). Detailed table schemas, field-basis rules, and provenance notes live in [`data/README.md`](data/README.md).
+- **Measured coupons vs modeled motor grades.** All sintered specimens in `data/` are isotropic laboratory coupons (`Br <= 0.81 T` at `293` to `300 K`), including failed synthesis runs, timestamped prospective forecasts (`data/predictions.csv`, frozen at tag `pre-cornell-freeze-20261128` prior to Cornell acquisition), and resolved blind multi-temperature MPMS-3 measurements (`293`, `363`, and `378 K`). The Python and 3D FEM models simulate aligned motor-grade magnets (`1.3` to `1.45 T`). Detailed table schemas, field-basis rules, and provenance notes live in [`data/README.md`](data/README.md).
 - **Paired oblique fields and finished-part surfaces.** Thin hot magnets (`1.5` to `3.0 mm`, `90` to `150 C`) are evaluated at paired internal `(H_parallel, H_perp)` operating points rather than independent worst-case fields and angles, with machining-skin damage and coating volume tracked explicitly. Differences between uniform skin transfer and resolved 2D/3D pole-vs-side FEM are documented in [`viewer/README.md`](viewer/README.md).
 - **Open benchmark questions.** Can heavy-rare-earth-free NdFeB hold hot oblique motor loads once grain uniformity and machined-surface damage are controlled, and which rare-earth-lean or rare-earth-free phases consolidate into dense aligned magnets above `105 C`?
 
@@ -66,6 +67,11 @@ print(round(c20.metrics["jr_T"], 4), round(c105.metrics["hk90_kOe"], 2), round(l
 ```
 
 To run the interactive 3D motor-magnet viewer locally, see [`viewer/README.md`](viewer/README.md).
+
+## Sources and Attribution
+
+- **Historical sintered compacts (`HIST-A` through `HIST-E`, including `DG11-3`).** Density and coercivity records originate from Rensselaer Polytechnic Institute (Jie Lian's group). Please cite their manuscript *"Microstructure Optimization of Sintered NdFeB Permanent Magnets by Spark Plasma Sintering"* (under review, *Journal of Magnetism and Magnetic Materials*) when using those records.
+- **Compacts `#1` through `#9` and independent blind magnetometry.** Sintering, annealing, density, and microscopy records were collected jointly with Rensselaer Polytechnic Institute (Ziyi Wu, Nicolas Fox, Saurabh Sharma, and Jie Lian). Independent blind MPMS-3 loops on `#7` and `#8` were acquired at the Cornell Center for Materials Research (Steve Kriske, with specimen sectioning by John Grazul).
 
 ## License
 

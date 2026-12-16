@@ -11,3 +11,6 @@ viewer/dist/
 viewer/media/
 viewer/qa_screenshots/
 viewer/node_modules/
+internal/
+notebook_002/
+public/
