@@ -1,7 +1,7 @@
 {
  "archives": [
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 338575360,
    "kind": "images",
    "members": 155,
@@ -13,7 +13,7 @@
    }
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 895047680,
    "kind": "native-tiff",
    "members": 154,
@@ -345,7 +345,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 9980013,
    "collection": "campaign",
    "distributed": {
@@ -376,7 +376,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 654471,
    "collection": "campaign",
    "distributed": {
@@ -397,7 +397,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 789230,
     "distributed_sha256": "f712ca2ecdf5d20b4c3c2342df5296231d5c76aa3aaf5444af1baa10e57ee7e0",
     "hf_path": "originals/tiff/SEM-001-powder-magnet_00.tif",
@@ -609,7 +609,7 @@
    "stage": "powder"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 647884,
    "collection": "campaign",
    "distributed": {
@@ -630,7 +630,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 789228,
     "distributed_sha256": "ec4e16e491cab9ba74ae0be582e254f40cb6b3a985647be768c9cae2929f2fc5",
     "hf_path": "originals/tiff/SEM-002-powder-magnet_01.tif",
@@ -842,7 +842,7 @@
    "stage": "powder"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 692508,
    "collection": "campaign",
    "distributed": {
@@ -863,7 +863,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 789190,
     "distributed_sha256": "86f57fb1221f8e18a15872caeb563796541130d17a51ec01e63b4cee97f2a13e",
     "hf_path": "originals/tiff/SEM-003-powder-magnet_02.tif",
@@ -1075,7 +1075,7 @@
    "stage": "powder"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 682923,
    "collection": "campaign",
    "distributed": {
@@ -1096,7 +1096,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 789190,
     "distributed_sha256": "c044791fafb78d868312e731f1941ebc9656a388000c435e9f546b56f269963b",
     "hf_path": "originals/tiff/SEM-004-powder-magnet_03.tif",
@@ -1308,7 +1308,7 @@
    "stage": "powder"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 641979,
    "collection": "campaign",
    "distributed": {
@@ -1329,7 +1329,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 789230,
     "distributed_sha256": "2345b28764b037c70142285d189aded4531e5f536fc4c93cb73ba9c617babb8e",
     "hf_path": "originals/tiff/SEM-005-powder-magnet_04.tif",
@@ -1541,7 +1541,7 @@
    "stage": "powder"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 557939,
    "collection": "campaign",
    "distributed": {
@@ -1562,7 +1562,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 789228,
     "distributed_sha256": "8169fa19f222100ff11fcf07fd99c3e2c70f0ca86f122df4f021bbcbbadc418c",
     "hf_path": "originals/tiff/SEM-006-powder-magnet_05.tif",
@@ -1774,7 +1774,7 @@
    "stage": "powder"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 591707,
    "collection": "campaign",
    "distributed": {
@@ -1795,7 +1795,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 789230,
     "distributed_sha256": "29c2d2a3612eb8343a9fea8d1344993fb916265cb6bef8c4c8f094b547694d6a",
     "hf_path": "originals/tiff/SEM-007-powder-magnet_06.tif",
@@ -2007,7 +2007,7 @@
    "stage": "powder"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 582163,
    "collection": "campaign",
    "distributed": {
@@ -2028,7 +2028,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 789230,
     "distributed_sha256": "9a34e93678ef4a08a6ed0c6a2220a89667856b120dc75008d7978e771b077fd2",
     "hf_path": "originals/tiff/SEM-008-powder-magnet_07.tif",
@@ -2240,7 +2240,7 @@
    "stage": "powder"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 625304,
    "collection": "campaign",
    "distributed": {
@@ -2261,7 +2261,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 789228,
     "distributed_sha256": "aaa740e062a129db07427f064213f38545e00a2220cadcd7920e382d42f72d57",
     "hf_path": "originals/tiff/SEM-009-powder-magnet_08.tif",
@@ -2473,7 +2473,7 @@
    "stage": "powder"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 585133,
    "collection": "campaign",
    "distributed": {
@@ -2494,7 +2494,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 789230,
     "distributed_sha256": "1b3713551f052bfad087fbc8f12b07ade7750fc15d8f9407d0b9d67050afc3d1",
     "hf_path": "originals/tiff/SEM-010-powder-magnet_09.tif",
@@ -2706,7 +2706,7 @@
    "stage": "powder"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 586193,
    "collection": "campaign",
    "distributed": {
@@ -2727,7 +2727,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 789230,
     "distributed_sha256": "f7e3ae2bd7d001ca6a5605e27bbf171a2a18771addfd3e2f7fcec08c8ca3824f",
     "hf_path": "originals/tiff/SEM-011-powder-magnet_10.tif",
@@ -2939,7 +2939,7 @@
    "stage": "powder"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 625114,
    "collection": "campaign",
    "distributed": {
@@ -2960,7 +2960,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 789230,
     "distributed_sha256": "5b8a5751f600dc627d1c15fe9f0fc767df04135748dc8d2c60f1bc857688d9d5",
     "hf_path": "originals/tiff/SEM-012-powder-magnet_11.tif",
@@ -3172,7 +3172,7 @@
    "stage": "powder"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 620622,
    "collection": "campaign",
    "distributed": {
@@ -3193,7 +3193,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 789230,
     "distributed_sha256": "a26869bb206441b434aa80a840207fc2ae238088c7a5cf4379d2b64a37ee4da1",
     "hf_path": "originals/tiff/SEM-013-powder-magnet_12.tif",
@@ -3405,7 +3405,7 @@
    "stage": "powder"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 624190,
    "collection": "campaign",
    "distributed": {
@@ -3426,7 +3426,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 789230,
     "distributed_sha256": "250c15b38a8534db54fa89e02a3a763fa5fae55fdd726f9536a6d3ab4bcb2623",
     "hf_path": "originals/tiff/SEM-014-powder-magnet_13.tif",
@@ -3638,7 +3638,7 @@
    "stage": "powder"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 617034,
    "collection": "campaign",
    "distributed": {
@@ -3659,7 +3659,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 789230,
     "distributed_sha256": "d4424b0374796765fd5676fbef65150f06801d2daaee2086e4cfc93192305ab9",
     "hf_path": "originals/tiff/SEM-015-powder-magnet_14.tif",
@@ -3871,7 +3871,7 @@
    "stage": "powder"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 615634,
    "collection": "campaign",
    "distributed": {
@@ -3892,7 +3892,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 789230,
     "distributed_sha256": "c82e94f3942e14142a1e076e18ba6bb3c16f3fabb8140f05104ea986b787c22a",
     "hf_path": "originals/tiff/SEM-016-powder-magnet_15.tif",
@@ -4104,7 +4104,7 @@
    "stage": "powder"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 1477204,
    "collection": "campaign",
    "distributed": {
@@ -4125,7 +4125,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092420,
     "distributed_sha256": "f174d4e36d9f5f630a9a6c9940357bf87fc029f013266df234b8bd47d2c18a8a",
     "hf_path": "originals/tiff/SEM-017-NdFeB_800_as-sintered_Sample5_01.tif",
@@ -4243,7 +4243,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 1286860,
    "collection": "campaign",
    "distributed": {
@@ -4264,7 +4264,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 4719800,
     "distributed_sha256": "f2489046e072aa0cbb94c4d2aebe065a12babfcbfe461293134a823e61689464",
     "hf_path": "originals/tiff/SEM-018-NdFeB_800_as-sintered_Sample5_02.tif",
@@ -4382,7 +4382,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 1149044,
    "collection": "campaign",
    "distributed": {
@@ -4403,7 +4403,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092420,
     "distributed_sha256": "a4e031dabdb78d1ddc053a47e07e7de9ed5fdcd250f7c2a29c6bbaee8468743c",
     "hf_path": "originals/tiff/SEM-019-NdFeB_800_as-sintered_Sample5_03.tif",
@@ -4521,7 +4521,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 2561272,
    "collection": "campaign",
    "distributed": {
@@ -4542,7 +4542,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092420,
     "distributed_sha256": "ecd32c5398c81508820dd8924b09cfb5e3b64b4f3e4323ece764a2067b24b42f",
     "hf_path": "originals/tiff/SEM-020-NdFeB_800_as-sintered_Sample5_04.tif",
@@ -4660,7 +4660,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 2780858,
    "collection": "campaign",
    "distributed": {
@@ -4681,7 +4681,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092420,
     "distributed_sha256": "d2c14719803084b0da2c4db3475db1967dac8cd1961a3d865720ff19f3bffc4e",
     "hf_path": "originals/tiff/SEM-021-NdFeB_800_as-sintered_Sample5_05.tif",
@@ -4799,7 +4799,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 1594610,
    "collection": "campaign",
    "distributed": {
@@ -4820,7 +4820,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092418,
     "distributed_sha256": "cbbbebecc0bcd73887ea453236173bf33ff4e334b72887f469fe1243a402c27b",
     "hf_path": "originals/tiff/SEM-022-NdFeB_800_as-sintered_fracture_Sample5_01.tif",
@@ -4938,7 +4938,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 1391566,
    "collection": "campaign",
    "distributed": {
@@ -4959,7 +4959,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092420,
     "distributed_sha256": "e98c927748ae079c79562e029118f7b713dd10de42fd08def4522895623060c1",
     "hf_path": "originals/tiff/SEM-023-NdFeB_800_as-sintered_fracture_Sample5_02.tif",
@@ -5077,7 +5077,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 1740351,
    "collection": "campaign",
    "distributed": {
@@ -5098,7 +5098,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092420,
     "distributed_sha256": "a22fd3055a3df1c445fc0a64a88c9d3ac6758a6e72da530aa013c198b743891a",
     "hf_path": "originals/tiff/SEM-024-NdFeB_800_as-sintered_fracture_Sample5_03.tif",
@@ -5216,7 +5216,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 1993780,
    "collection": "campaign",
    "distributed": {
@@ -5237,7 +5237,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092420,
     "distributed_sha256": "166c9ddfb07a0cebd45b0551a320844c41f0d15069c91dea6ade240e2797047c",
     "hf_path": "originals/tiff/SEM-025-NdFeB_800_as-sintered_fracture_Sample5_04.tif",
@@ -5355,7 +5355,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 2094103,
    "collection": "campaign",
    "distributed": {
@@ -5376,7 +5376,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092418,
     "distributed_sha256": "ac14851c6ab278f24024a3b7cd35d11fc8e7befbe36fc2e25da9453c017938b4",
     "hf_path": "originals/tiff/SEM-026-NdFeB_800_as-sintered_fracture_Sample5_05.tif",
@@ -5494,7 +5494,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 2335153,
    "collection": "campaign",
    "distributed": {
@@ -5515,7 +5515,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092418,
     "distributed_sha256": "c752d536d8bbb82d8cf89c7e059ac25dc70da1a2fa5a7fb5ebe32e32d67e4978",
     "hf_path": "originals/tiff/SEM-027-NdFeB_800_as-sintered_fracture_Sample5_06.tif",
@@ -5633,7 +5633,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 2561037,
    "collection": "campaign",
    "distributed": {
@@ -5654,7 +5654,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092418,
     "distributed_sha256": "03669bf169a4d75a4c2df0a918a9ac9a4b3724ffbba107666a33d24103f6a7c8",
     "hf_path": "originals/tiff/SEM-028-NdFeB_800_as-sintered_fracture_Sample5_07.tif",
@@ -5772,7 +5772,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 1288635,
    "collection": "campaign",
    "distributed": {
@@ -5793,7 +5793,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092420,
     "distributed_sha256": "6e57abb4b08dbc6d30227071cdfafdb72ac96a12efb826738a34e4e632dd1a78",
     "hf_path": "originals/tiff/SEM-029-NdFeB_800_as-sintered_Sample6_01.tif",
@@ -5911,7 +5911,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 1258977,
    "collection": "campaign",
    "distributed": {
@@ -5932,7 +5932,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 4719800,
     "distributed_sha256": "54f7cf5ca33362cacab63352dca5a3435ad34b22d08885443ebe01c84ba48137",
     "hf_path": "originals/tiff/SEM-030-NdFeB_800_as-sintered_Sample6_02.tif",
@@ -6050,7 +6050,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 2319371,
    "collection": "campaign",
    "distributed": {
@@ -6071,7 +6071,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092420,
     "distributed_sha256": "de515856c1374d9d17ea645d90f52dd0ae2c9135ec9639cfd3e7c20f78de04cd",
     "hf_path": "originals/tiff/SEM-031-NdFeB_800_as-sintered_Sample6_03.tif",
@@ -6189,7 +6189,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 985040,
    "collection": "campaign",
    "distributed": {
@@ -6210,7 +6210,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092422,
     "distributed_sha256": "010dcb09e01a217f485e1f229adf271dac837028c1e09dff7a948d4907f28a7a",
     "hf_path": "originals/tiff/SEM-032-NdFeB_800_as-sintered_Sample6_04.tif",
@@ -6328,7 +6328,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 2735198,
    "collection": "campaign",
    "distributed": {
@@ -6349,7 +6349,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092420,
     "distributed_sha256": "3afca2ae9ce212dfa5a611f6d63dc2544e12f30c75f9ef78af064b4c61cd3390",
     "hf_path": "originals/tiff/SEM-033-NdFeB_800_as-sintered_Sample6_05.tif",
@@ -6467,7 +6467,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 1265312,
    "collection": "campaign",
    "distributed": {
@@ -6488,7 +6488,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092420,
     "distributed_sha256": "00c9e073826a5d6296a9a1387cfd2e679361b1783239b4d2900b692ebb9b17ac",
     "hf_path": "originals/tiff/SEM-034-NdFeB_800_as-sintered_fracture_Sample6_01.tif",
@@ -6606,7 +6606,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 1352357,
    "collection": "campaign",
    "distributed": {
@@ -6627,7 +6627,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092420,
     "distributed_sha256": "8a35fcb3c2e2e6262ab8e997b6e7ee1197316b916596032a99740f9b087b842d",
     "hf_path": "originals/tiff/SEM-035-NdFeB_800_as-sintered_fracture_Sample6_02.tif",
@@ -6745,7 +6745,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 1887794,
    "collection": "campaign",
    "distributed": {
@@ -6766,7 +6766,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092420,
     "distributed_sha256": "ba95b8e08d6494bf517e5178bf52223226f3b0d7d515c65c67b8f0356ffa4bcb",
     "hf_path": "originals/tiff/SEM-036-NdFeB_800_as-sintered_fracture_Sample6_03.tif",
@@ -6884,7 +6884,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 2088500,
    "collection": "campaign",
    "distributed": {
@@ -6905,7 +6905,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092420,
     "distributed_sha256": "090cda1d422c87e1c6ba40437782e9b50fa104867c3e4d094f27ac8004a5593a",
     "hf_path": "originals/tiff/SEM-037-NdFeB_800_as-sintered_fracture_Sample6_04.tif",
@@ -7023,7 +7023,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 2160594,
    "collection": "campaign",
    "distributed": {
@@ -7044,7 +7044,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092418,
     "distributed_sha256": "ccb5161bed232f64eb218401f38a2787ccdcb4df825a88ccee885a937eb29ace",
     "hf_path": "originals/tiff/SEM-038-NdFeB_800_as-sintered_fracture_Sample6_05.tif",
@@ -7162,7 +7162,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 2408560,
    "collection": "campaign",
    "distributed": {
@@ -7183,7 +7183,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092418,
     "distributed_sha256": "5c9b4857476665974b4d0854ca9e7e53f65dd80bd0a1b126cc257d64f52bafe4",
     "hf_path": "originals/tiff/SEM-039-NdFeB_800_as-sintered_fracture_Sample6_06.tif",
@@ -7301,7 +7301,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 2681380,
    "collection": "campaign",
    "distributed": {
@@ -7322,7 +7322,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092418,
     "distributed_sha256": "6bb5276c3e9835abdbbbbd611d10755d21378f76e2a019472bf72c793d6bd663",
     "hf_path": "originals/tiff/SEM-040-NdFeB_800_as-sintered_fracture_Sample6_07.tif",
@@ -7440,7 +7440,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 1726476,
    "collection": "campaign",
    "distributed": {
@@ -7461,7 +7461,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092420,
     "distributed_sha256": "74b6967665cf6f83084cf31293f6854482e73b9d615767b0a4bdf216c51c757f",
     "hf_path": "originals/tiff/SEM-041-NdFeB_800_as-sintered_fracture_Sample6_08.tif",
@@ -7579,7 +7579,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 1931812,
    "collection": "campaign",
    "distributed": {
@@ -7600,7 +7600,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092418,
     "distributed_sha256": "4a57507fa6418a99382672be595935e12209b6c34f5886d3fa92cea16d5b6148",
     "hf_path": "originals/tiff/SEM-042-NdFeB_800_as-sintered_fracture_Sample6_09.tif",
@@ -7718,7 +7718,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 1881163,
    "collection": "campaign",
    "distributed": {
@@ -7739,7 +7739,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092420,
     "distributed_sha256": "da78fb090a418227410565a93053cd54b57e32596e9382ce9ac567174c6187cb",
     "hf_path": "originals/tiff/SEM-043-NdFeB_800_as-sintered_fracture_Sample6_10.tif",
@@ -7857,7 +7857,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 2096752,
    "collection": "campaign",
    "distributed": {
@@ -7878,7 +7878,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092418,
     "distributed_sha256": "8e624c349f4b6f836497ccb24a79d604774a72e2fe16948c2817b77c58a8b822",
     "hf_path": "originals/tiff/SEM-044-NdFeB_800_as-sintered_fracture_Sample6_11.tif",
@@ -7996,7 +7996,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 2246547,
    "collection": "campaign",
    "distributed": {
@@ -8017,7 +8017,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092418,
     "distributed_sha256": "41b2d094ece1e924a33a52882d552b8e5ab7799158ddbaeb0a8c00cd9958ab28",
     "hf_path": "originals/tiff/SEM-045-NdFeB_800_as-sintered_fracture_Sample6_12.tif",
@@ -8135,7 +8135,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 651815,
    "collection": "campaign",
    "distributed": {
@@ -8156,7 +8156,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 789226,
     "distributed_sha256": "98123f718894114e8741279f8f6bcc5d25d26982c069513e1326e35f4dcdb465",
     "hf_path": "originals/tiff/SEM-046-sample_7_1st_900_01.tif",
@@ -8368,7 +8368,7 @@
    "stage": "after_900"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 637801,
    "collection": "campaign",
    "distributed": {
@@ -8389,7 +8389,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 789226,
     "distributed_sha256": "56939716e88f81d03d28f0d0be59bae17dbbf530b4aebe3b1346156f8c4eebf9",
     "hf_path": "originals/tiff/SEM-047-sample_7_1st_900_02.tif",
@@ -8601,7 +8601,7 @@
    "stage": "after_900"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 661528,
    "collection": "campaign",
    "distributed": {
@@ -8622,7 +8622,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 789226,
     "distributed_sha256": "0a123f2368cbffadd6d8a4461a280ad7ada261a5df362e6efa01b5e91d2af90e",
     "hf_path": "originals/tiff/SEM-048-sample_7_1st_900_03.tif",
@@ -8834,7 +8834,7 @@
    "stage": "after_900"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 668255,
    "collection": "campaign",
    "distributed": {
@@ -8855,7 +8855,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 789228,
     "distributed_sha256": "782165d97acdecf9cbcb7246db9e831311f386398dd6aff128ff86248897f3f0",
     "hf_path": "originals/tiff/SEM-049-sample_7_1st_900_04.tif",
@@ -9067,7 +9067,7 @@
    "stage": "after_900"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 669196,
    "collection": "campaign",
    "distributed": {
@@ -9088,7 +9088,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 789228,
     "distributed_sha256": "904221bb7c1be16b9b432f513dda3db1ff48fbdb06d2dde2cf477537ebd9d258",
     "hf_path": "originals/tiff/SEM-050-sample_7_1st_900_05.tif",
@@ -9300,7 +9300,7 @@
    "stage": "after_900"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 522115,
    "collection": "campaign",
    "distributed": {
@@ -9321,7 +9321,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 789226,
     "distributed_sha256": "b8ca8b413f4aee93e964ca7776c7ce84a0f090ced4fb4b80a91f61b3bade36f0",
     "hf_path": "originals/tiff/SEM-051-sample_7_2nd_520_00.tif",
@@ -9533,7 +9533,7 @@
    "stage": "after_900_520"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 613460,
    "collection": "campaign",
    "distributed": {
@@ -9554,7 +9554,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 789226,
     "distributed_sha256": "85adc67905dd5e9ae3e75f044802123587d4b00b802375597c3966f394266999",
     "hf_path": "originals/tiff/SEM-052-sample_7_2nd_520_01.tif",
@@ -9766,7 +9766,7 @@
    "stage": "after_900_520"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 645422,
    "collection": "campaign",
    "distributed": {
@@ -9787,7 +9787,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 789226,
     "distributed_sha256": "0c4ff39c662683df16dd564ec8aab5b884b986f2e508a1d349e30206c59c857e",
     "hf_path": "originals/tiff/SEM-053-sample_7_2nd_520_02.tif",
@@ -9999,7 +9999,7 @@
    "stage": "after_900_520"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 584529,
    "collection": "campaign",
    "distributed": {
@@ -10020,7 +10020,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 789224,
     "distributed_sha256": "77353a25de160103041c8f33e000596648883e8d3ea7d5755b6a60e4eb4118cf",
     "hf_path": "originals/tiff/SEM-054-sample_7_2nd_520_03.tif",
@@ -10232,7 +10232,7 @@
    "stage": "after_900_520"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 622995,
    "collection": "campaign",
    "distributed": {
@@ -10253,7 +10253,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 789226,
     "distributed_sha256": "08788a9b220a728cba5884fc92a601037921fc067ae527e386e901ee897af855",
     "hf_path": "originals/tiff/SEM-055-sample_7_2nd_520_04.tif",
@@ -10465,7 +10465,7 @@
    "stage": "after_900_520"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 666227,
    "collection": "campaign",
    "distributed": {
@@ -10486,7 +10486,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 789226,
     "distributed_sha256": "23112ff3674b331f7954e2fad74c2dadcd1f4dcbce478f044c5047c530ea8ebd",
     "hf_path": "originals/tiff/SEM-056-sample_7_2nd_520_05.tif",
@@ -10698,7 +10698,7 @@
    "stage": "after_900_520"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 676612,
    "collection": "campaign",
    "distributed": {
@@ -10719,7 +10719,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 789186,
     "distributed_sha256": "7323d46390c2388edd25e82d5d26c1560deee015a3dea50097d1e4a544e23680",
     "hf_path": "originals/tiff/SEM-057-sample_7_2nd_520_06.tif",
@@ -10931,7 +10931,7 @@
    "stage": "after_900_520"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 628450,
    "collection": "campaign",
    "distributed": {
@@ -10952,7 +10952,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 789226,
     "distributed_sha256": "3678e45a9f7c138146f6f44945b5dca2f15ec6f1817b6b3120f666378fd66ea0",
     "hf_path": "originals/tiff/SEM-058-sample_7_2nd_520_07.tif",
@@ -11164,7 +11164,7 @@
    "stage": "after_900_520"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 672402,
    "collection": "campaign",
    "distributed": {
@@ -11185,7 +11185,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 789226,
     "distributed_sha256": "ff885d9efeebb1d7238efb8641e871de586e6fc1782d1899cab6f40ac8377e41",
     "hf_path": "originals/tiff/SEM-059-sample_7_2nd_520_08.tif",
@@ -11397,7 +11397,7 @@
    "stage": "after_900_520"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 631130,
    "collection": "campaign",
    "distributed": {
@@ -11418,7 +11418,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 789226,
     "distributed_sha256": "5c1ef891ca16ce4366ddabc5194a2835cddc80d77b5cf626bc687f21c9f9d74d",
     "hf_path": "originals/tiff/SEM-060-sample_7_2nd_520_09.tif",
@@ -11630,7 +11630,7 @@
    "stage": "after_900_520"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 607219,
    "collection": "campaign",
    "distributed": {
@@ -11651,7 +11651,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 789226,
     "distributed_sha256": "de04f2d59bb0e12082244b318bc0d40ba241e45b879e61fa8ff5bd42a10cd132",
     "hf_path": "originals/tiff/SEM-061-sample_7_2nd_520_10.tif",
@@ -11863,7 +11863,7 @@
    "stage": "after_900_520"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 635594,
    "collection": "campaign",
    "distributed": {
@@ -11884,7 +11884,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 789228,
     "distributed_sha256": "bb40f71e59e5e2e4a029a95ff96330c8a39b4fe26603e774c50f8bcfb93c33fc",
     "hf_path": "originals/tiff/SEM-062-sample_7_2nd_520_11.tif",
@@ -12096,7 +12096,7 @@
    "stage": "after_900_520"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 621419,
    "collection": "campaign",
    "distributed": {
@@ -12117,7 +12117,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 789226,
     "distributed_sha256": "b6ac4a92153bd08905df75da69e98a729f3cd7f56e1b21d0fb731c2e627a0935",
     "hf_path": "originals/tiff/SEM-063-sample_7_2nd_520_12.tif",
@@ -12329,7 +12329,7 @@
    "stage": "after_900_520"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 1587221,
    "collection": "campaign",
    "distributed": {
@@ -12350,7 +12350,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092394,
     "distributed_sha256": "e40290edf0f91cb2776bf0c447911c8f926ec0f8f325c971c3e589177f772e4a",
     "hf_path": "originals/tiff/SEM-064-NdFeB_850C_Sample7_02.tif",
@@ -12468,7 +12468,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 1470869,
    "collection": "campaign",
    "distributed": {
@@ -12489,7 +12489,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092394,
     "distributed_sha256": "21169e0ce0166cec9ab53f54e15339230c1f78d88282dd794e55a0ff5f57bd3f",
     "hf_path": "originals/tiff/SEM-065-NdFeB_850C_Sample7_05.tif",
@@ -12607,7 +12607,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 1516264,
    "collection": "campaign",
    "distributed": {
@@ -12628,7 +12628,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092396,
     "distributed_sha256": "c74bbae7cb1d9c2deb2d0d3e1e181ca0210f0a1678b49dc5a3522f93369d4364",
     "hf_path": "originals/tiff/SEM-066-NdFeB_850C_Sample7_06.tif",
@@ -12746,7 +12746,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 2133898,
    "collection": "campaign",
    "distributed": {
@@ -12767,7 +12767,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092402,
     "distributed_sha256": "6e490f5e91dc6656b8a6b23a9efb48d27e487603888de148d4b71072065bd9b2",
     "hf_path": "originals/tiff/SEM-067-NdFeB_850C_Sample7_Fracture_08.tif",
@@ -12885,7 +12885,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 2597621,
    "collection": "campaign",
    "distributed": {
@@ -12906,7 +12906,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092400,
     "distributed_sha256": "a1ee49daca9ac8abde37e11f7351b95c08e24137b9627f6bc6b2c477687569a7",
     "hf_path": "originals/tiff/SEM-068-NdFeB_850C_Sample7_Fracture_09.tif",
@@ -13024,7 +13024,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 1570943,
    "collection": "campaign",
    "distributed": {
@@ -13045,7 +13045,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092404,
     "distributed_sha256": "d122de45175d1053e4a4a348139e09711e5f12a44379923eb5a65720b96d9332",
     "hf_path": "originals/tiff/SEM-069-NdFeB_850C_Sample7_Fracture_10.tif",
@@ -13163,7 +13163,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 2521817,
    "collection": "campaign",
    "distributed": {
@@ -13184,7 +13184,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092400,
     "distributed_sha256": "51307cb211f09cd4868db18c31c718ff064f222c9cd7fae854f72782d2d91507",
     "hf_path": "originals/tiff/SEM-070-NdFeB_850C_Sample7_Fracture_11.tif",
@@ -13302,7 +13302,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 2832085,
    "collection": "campaign",
    "distributed": {
@@ -13323,7 +13323,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092402,
     "distributed_sha256": "9eadb7cc39bfb96d2acfef18b6697581c98823e2452a1f97243361c2aba3db8e",
     "hf_path": "originals/tiff/SEM-071-NdFeB_850C_Sample7_Fracture_12.tif",
@@ -13441,7 +13441,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 2189948,
    "collection": "campaign",
    "distributed": {
@@ -13462,7 +13462,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092402,
     "distributed_sha256": "11ff3a4a9efd49a49ea16cf3e9a5a1a97504b421dcef0783d9d6c564e1f1945f",
     "hf_path": "originals/tiff/SEM-072-NdFeB_850C_Sample7_Fracture_13.tif",
@@ -13580,7 +13580,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 1869063,
    "collection": "campaign",
    "distributed": {
@@ -13601,7 +13601,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092402,
     "distributed_sha256": "4d7dae89aa73190228c32a4ef4543a4e28360e36aa7803b19976e7a97f41acc0",
     "hf_path": "originals/tiff/SEM-073-NdFeB_850C_Sample7_Fracture_14.tif",
@@ -13719,7 +13719,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 1647570,
    "collection": "campaign",
    "distributed": {
@@ -13740,7 +13740,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092404,
     "distributed_sha256": "ffb580a54b005ef42b852973f286117312df655b88747d11d0ac1cd4d30c825d",
     "hf_path": "originals/tiff/SEM-074-NdFeB_850C_Sample7_Fracture_15.tif",
@@ -13858,7 +13858,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 680680,
    "collection": "campaign",
    "distributed": {
@@ -13879,7 +13879,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 789228,
     "distributed_sha256": "5143cf827d6150c43b74a1a0f8d5560798d1e6517e52e389411eef69952fd8c7",
     "hf_path": "originals/tiff/SEM-075-Sample8_2nd_520C_01.tif",
@@ -14146,7 +14146,7 @@
    "stage": "after_900_520"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 673319,
    "collection": "campaign",
    "distributed": {
@@ -14167,7 +14167,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 789228,
     "distributed_sha256": "90526083e8b8cd25cd8b6d5f78d3d815b889db0eaf069406de9ae777eed4f261",
     "hf_path": "originals/tiff/SEM-076-Sample8_2nd_520C_02.tif",
@@ -14434,7 +14434,7 @@
    "stage": "after_900_520"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 680619,
    "collection": "campaign",
    "distributed": {
@@ -14455,7 +14455,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 789228,
     "distributed_sha256": "e7a072e78ffc540eaeaf27c2b5a87b72da06df98825f66bd69306839b71b6bad",
     "hf_path": "originals/tiff/SEM-077-Sample8_2nd_520C_03.tif",
@@ -14722,7 +14722,7 @@
    "stage": "after_900_520"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 678350,
    "collection": "campaign",
    "distributed": {
@@ -14743,7 +14743,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 789228,
     "distributed_sha256": "c41e35671c20c40d65b487cc832b5a60724b26e94a53aa4a2c5b07eb328234c1",
     "hf_path": "originals/tiff/SEM-078-Sample8_2nd_520C_04.tif",
@@ -15010,7 +15010,7 @@
    "stage": "after_900_520"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 676395,
    "collection": "campaign",
    "distributed": {
@@ -15031,7 +15031,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 789228,
     "distributed_sha256": "323674291c5e58b60b97a36f3d974d97b3f31a0e92002497aaeb323849626ea5",
     "hf_path": "originals/tiff/SEM-079-Sample8_2nd_520C_05.tif",
@@ -15298,7 +15298,7 @@
    "stage": "after_900_520"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 686792,
    "collection": "campaign",
    "distributed": {
@@ -15319,7 +15319,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 789228,
     "distributed_sha256": "e500ddc4e528f2d1e1c95f12311887eb5b0a6a7f242ae0d7fd0832677a4ef845",
     "hf_path": "originals/tiff/SEM-080-Sample8_2nd_520C_06.tif",
@@ -15586,7 +15586,7 @@
    "stage": "after_900_520"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 689244,
    "collection": "campaign",
    "distributed": {
@@ -15607,7 +15607,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 789228,
     "distributed_sha256": "dd01fedc81af1baa3f17f9841cea156511ecfe06a37a41c5dae57895b4ad2246",
     "hf_path": "originals/tiff/SEM-081-Sample8_2nd_520C_07.tif",
@@ -15874,7 +15874,7 @@
    "stage": "after_900_520"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 690263,
    "collection": "campaign",
    "distributed": {
@@ -15895,7 +15895,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 789228,
     "distributed_sha256": "4e99e3454cfca3bcb0f056c0379ea1f4314d095f7e8de49b89feeb615debe5ca",
     "hf_path": "originals/tiff/SEM-082-Sample8_2nd_520C_08.tif",
@@ -16162,7 +16162,7 @@
    "stage": "after_900_520"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 692806,
    "collection": "campaign",
    "distributed": {
@@ -16183,7 +16183,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 789230,
     "distributed_sha256": "3333eb6c409a0fe537ccec8f6ad73c1ce1d0e23aa271f2980a7447002dacb47e",
     "hf_path": "originals/tiff/SEM-083-Sample8_2nd_520C_09.tif",
@@ -16450,7 +16450,7 @@
    "stage": "after_900_520"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 695033,
    "collection": "campaign",
    "distributed": {
@@ -16471,7 +16471,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 789230,
     "distributed_sha256": "ff6de47f3ebf5a8afde11d2c5cdf6b70b12e0f184d9b10d060e2623c5c08fabd",
     "hf_path": "originals/tiff/SEM-084-Sample8_2nd_520C_10.tif",
@@ -16738,7 +16738,7 @@
    "stage": "after_900_520"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 681891,
    "collection": "campaign",
    "distributed": {
@@ -16759,7 +16759,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 789228,
     "distributed_sha256": "fdb95b02e11a46c8fedee27a054beb5d7647794604d2f203369d33d4dfc47663",
     "hf_path": "originals/tiff/SEM-085-Sample8_2nd_520C_11.tif",
@@ -17026,7 +17026,7 @@
    "stage": "after_900_520"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 691789,
    "collection": "campaign",
    "distributed": {
@@ -17047,7 +17047,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 789228,
     "distributed_sha256": "c23e4a1a48e9ea84d3359f4c62b656d5b1ec4a87629a9e654a86b03dbda39e73",
     "hf_path": "originals/tiff/SEM-086-Sample8_2nd_520C_12.tif",
@@ -17314,7 +17314,7 @@
    "stage": "after_900_520"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 686961,
    "collection": "campaign",
    "distributed": {
@@ -17335,7 +17335,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 789228,
     "distributed_sha256": "c9743067daf49bd8b19d91eb1008badc0ef43d72c8f07f09846805455188521e",
     "hf_path": "originals/tiff/SEM-087-Sample8_2nd_520C_13.tif",
@@ -17602,7 +17602,7 @@
    "stage": "after_900_520"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 694229,
    "collection": "campaign",
    "distributed": {
@@ -17623,7 +17623,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 789230,
     "distributed_sha256": "f865d08ed0acf426114468688df86f11bcff88b01a6e8271ed96df5616e229bb",
     "hf_path": "originals/tiff/SEM-088-Sample8_2nd_520C_14.tif",
@@ -17890,7 +17890,7 @@
    "stage": "after_900_520"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 7232670,
    "collection": "campaign",
    "distributed": {
@@ -17911,7 +17911,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 20358334,
     "distributed_sha256": "a8fa8f9412de463cc6924e880764ed2d63a9ab944ee702aa7eb1111b19bd93c9",
     "hf_path": "originals/tiff/SEM-089-NdFeB_850C_900Annealed_fracture_Sample8_01.tif",
@@ -18029,7 +18029,7 @@
    "stage": "after_900"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 6314548,
    "collection": "campaign",
    "distributed": {
@@ -18050,7 +18050,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 20358338,
     "distributed_sha256": "03d4116c0d3ccd58caf2451ba7436218bbd22bccd467db89521bceabec1f68ae",
     "hf_path": "originals/tiff/SEM-090-NdFeB_850C_900Annealed_fracture_Sample8_02.tif",
@@ -18168,7 +18168,7 @@
    "stage": "after_900"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 5810741,
    "collection": "campaign",
    "distributed": {
@@ -18189,7 +18189,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 20358338,
     "distributed_sha256": "ab67f18e0f2a543c7ee74fa0af006212de0d41beacac58e3ad2a7c33bdeb3f93",
     "hf_path": "originals/tiff/SEM-091-NdFeB_850C_900Annealed_fracture_Sample8_03.tif",
@@ -18307,7 +18307,7 @@
    "stage": "after_900"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 6419234,
    "collection": "campaign",
    "distributed": {
@@ -18328,7 +18328,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 20358338,
     "distributed_sha256": "2e683165cd3fe69ef465e3b32e059106af4f03c8e30044e643ad7c79ac1a7a1a",
     "hf_path": "originals/tiff/SEM-092-NdFeB_850C_as-sintered_fracture_Sample8_01.tif",
@@ -18446,7 +18446,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 6574872,
    "collection": "campaign",
    "distributed": {
@@ -18467,7 +18467,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 20358340,
     "distributed_sha256": "c3073aaac765d63043f20ab71bd03310fa1e7834b3ffded3ce53ef4c9bff823b",
     "hf_path": "originals/tiff/SEM-093-NdFeB_850C_as-sintered_fracture_Sample8_02.tif",
@@ -18585,7 +18585,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 6923609,
    "collection": "campaign",
    "distributed": {
@@ -18606,7 +18606,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 20358340,
     "distributed_sha256": "fedabb79f460ba7625d0cef31e1267becc735a848b6d6e790afe06773ed53a40",
     "hf_path": "originals/tiff/SEM-094-NdFeB_850C_as-sintered_fracture_Sample8_03.tif",
@@ -18724,7 +18724,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 6751578,
    "collection": "campaign",
    "distributed": {
@@ -18745,7 +18745,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 20358340,
     "distributed_sha256": "722facf7e844784009c6ba5e2cd7feebcbd0b1e5d80d128fb8009966b47ef65a",
     "hf_path": "originals/tiff/SEM-095-NdFeB_850C_as-sintered_fracture_Sample8_04.tif",
@@ -18863,7 +18863,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 5572938,
    "collection": "campaign",
    "distributed": {
@@ -18884,7 +18884,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 20358336,
     "distributed_sha256": "4b8086807d441cd26c4b109a69bb93ce68e70dd28bef968740b632664b59e600",
     "hf_path": "originals/tiff/SEM-096-NdFeB_850C_as-sintered_fracture_Sample8_05.tif",
@@ -19002,7 +19002,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 5402974,
    "collection": "campaign",
    "distributed": {
@@ -19023,7 +19023,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 20358336,
     "distributed_sha256": "2eccc767f79bcbacea617437156c5ea3e34295760e19953109f03a7e7a76775f",
     "hf_path": "originals/tiff/SEM-097-NdFeB_850C_as-sintered_fracture_Sample8_06.tif",
@@ -19141,7 +19141,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 5418072,
    "collection": "campaign",
    "distributed": {
@@ -19162,7 +19162,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 20358338,
     "distributed_sha256": "740912fc06fab9ff0c71174d663a2ec90d9f9b256020189a5203502c4180441a",
     "hf_path": "originals/tiff/SEM-098-NdFeB_850C_as-sintered_fracture_Sample8_07.tif",
@@ -19280,7 +19280,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 6280380,
    "collection": "campaign",
    "distributed": {
@@ -19301,7 +19301,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 20358342,
     "distributed_sha256": "daddb71d47fdf37683b266dec6684c9f233b8f343c54d810b873db3f356a361b",
     "hf_path": "originals/tiff/SEM-099-NdFeB_850C_as-sintered_fracture_Sample8_08.tif",
@@ -19419,7 +19419,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 6503872,
    "collection": "campaign",
    "distributed": {
@@ -19440,7 +19440,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 20358342,
     "distributed_sha256": "3e7f5b0efa3635b215b601755693d898dd9541240c61094662f6f039222f9fe7",
     "hf_path": "originals/tiff/SEM-100-NdFeB_850C_as-sintered_fracture_Sample8_09.tif",
@@ -19558,7 +19558,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 5640450,
    "collection": "campaign",
    "distributed": {
@@ -19579,7 +19579,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 20358338,
     "distributed_sha256": "e02fac24a481c933138090414f8fdc1a5e8753b99ed622f929f71f7e90f3587e",
     "hf_path": "originals/tiff/SEM-101-NdFeB_850C_as-sintered_fracture_Sample8_10.tif",
@@ -19697,7 +19697,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 6952560,
    "collection": "campaign",
    "distributed": {
@@ -19718,7 +19718,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 20358342,
     "distributed_sha256": "77e5059340e37dd00f1dff8ba40cd50281b4876a5fa56032d4f7444bf190289d",
     "hf_path": "originals/tiff/SEM-102-NdFeB_850C_as-sintered_fracture_Sample8_11.tif",
@@ -19836,7 +19836,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 7098390,
    "collection": "campaign",
    "distributed": {
@@ -19857,7 +19857,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 20358338,
     "distributed_sha256": "abd4cdf4754ee19777d7881f15844e7f9d944750542f58ee2382ecfe7adce87b",
     "hf_path": "originals/tiff/SEM-103-NdFeB_850C_as-sintered_fracture_Sample8_12.tif",
@@ -19975,7 +19975,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 7675505,
    "collection": "campaign",
    "distributed": {
@@ -19996,7 +19996,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 20358336,
     "distributed_sha256": "75a5905947a8d0868b7beff0043bdb84dc83eda2f8137896a281eae751b5a496",
     "hf_path": "originals/tiff/SEM-104-NdFeB_850C_as-sintered_fracture_Sample8_13.tif",
@@ -20114,7 +20114,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 6411299,
    "collection": "campaign",
    "distributed": {
@@ -20135,7 +20135,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 20358334,
     "distributed_sha256": "d98720910a7ccd1b1ce1bba9f15c599beefed391f4a7d9be8c9a61bb419f74ca",
     "hf_path": "originals/tiff/SEM-105-NdFeB_850C_as-sintered_fracture_Sample8_14.tif",
@@ -20253,7 +20253,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 6731728,
    "collection": "campaign",
    "distributed": {
@@ -20274,7 +20274,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 20358332,
     "distributed_sha256": "9a8867d0656176ab9570c39b12a023e70b9a2287964a3394d2379b2f635ad532",
     "hf_path": "originals/tiff/SEM-106-NdFeB_850C_as-sintered_fracture_Sample8_15.tif",
@@ -20392,7 +20392,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 7036013,
    "collection": "campaign",
    "distributed": {
@@ -20413,7 +20413,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 20358336,
     "distributed_sha256": "c2a3ca7bdcf6cb8b9eeed716aa22359f4452f841e8db3185d372563a952bcc63",
     "hf_path": "originals/tiff/SEM-107-NdFeB_850C_as-sintered_fracture_Sample8_16.tif",
@@ -20531,7 +20531,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 7156478,
    "collection": "campaign",
    "distributed": {
@@ -20552,7 +20552,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 20358332,
     "distributed_sha256": "85f2838510ea9f0470ead43de3a28493817b0a707c4e1a980aa31741333d42e2",
     "hf_path": "originals/tiff/SEM-108-NdFeB_850C_as-sintered_fracture_Sample8_17.tif",
@@ -20670,7 +20670,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 7839350,
    "collection": "campaign",
    "distributed": {
@@ -20691,7 +20691,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 20358334,
     "distributed_sha256": "aeec7e1aae4e40537c7cfe422719f9a7f0e5ca0ab554d0b7a5d4663cd22050bc",
     "hf_path": "originals/tiff/SEM-109-NdFeB_850C_as-sintered_fracture_Sample8_18.tif",
@@ -20809,7 +20809,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 1839220,
    "collection": "campaign",
    "distributed": {
@@ -20830,7 +20830,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092420,
     "distributed_sha256": "2f538f6e7bb6dc4174f40a3fb058b54844566cf89d845de86b8691c10a479e97",
     "hf_path": "originals/tiff/SEM-110-Sample_1__750_as-sintered.tif",
@@ -20948,7 +20948,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 1654460,
    "collection": "campaign",
    "distributed": {
@@ -20969,7 +20969,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092418,
     "distributed_sha256": "9c02f20f6e622ec18369c8c4e208e428541898afaf2461b75ef3ee392a1c4edc",
     "hf_path": "originals/tiff/SEM-111-Sample_1__750_as-sintered_002.tif",
@@ -21087,7 +21087,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 3009508,
    "collection": "campaign",
    "distributed": {
@@ -21108,7 +21108,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092414,
     "distributed_sha256": "abdabb78386e54c428c460b5e4436c75312fb97b3d052a5021a842afed74aa28",
     "hf_path": "originals/tiff/SEM-112-Sample_1__750_as-sintered_003.tif",
@@ -21226,7 +21226,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 1666901,
    "collection": "campaign",
    "distributed": {
@@ -21247,7 +21247,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 4719800,
     "distributed_sha256": "f36dbce3fc651b193841aa88b6c8ffbcab9087191ca4b20cb6968e96baf7357b",
     "hf_path": "originals/tiff/SEM-113-Sample_1__750_as-sintered_BSE_01.tif",
@@ -21365,7 +21365,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 1426306,
    "collection": "campaign",
    "distributed": {
@@ -21386,7 +21386,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 4719800,
     "distributed_sha256": "c53c08262e4c9bca39cdc14ffe5585763ea4dcc41c13e062a18e26a6747a2851",
     "hf_path": "originals/tiff/SEM-114-Sample_1__750_as-sintered_BSE_02.tif",
@@ -21504,7 +21504,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 1443658,
    "collection": "campaign",
    "distributed": {
@@ -21525,7 +21525,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092414,
     "distributed_sha256": "688b0b5fbb593bdae12c24b56d013f7749cb5f6913dd270926b19b4c46fa676d",
     "hf_path": "originals/tiff/SEM-115-Sample_1__750_as-sintered_Fracture_01.tif",
@@ -21643,7 +21643,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 1563000,
    "collection": "campaign",
    "distributed": {
@@ -21664,7 +21664,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092414,
     "distributed_sha256": "e6af66f05a5af1516a6965572bf4b43cffd25ad7e0e2fed9542a15f6c1a561cd",
     "hf_path": "originals/tiff/SEM-116-Sample_1__750_as-sintered_Fracture_02.tif",
@@ -21782,7 +21782,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 1746456,
    "collection": "campaign",
    "distributed": {
@@ -21803,7 +21803,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092414,
     "distributed_sha256": "ca6fb45565d6502bc06b235779ff875ef3bd22d041aaed562ac022d07e1cd254",
     "hf_path": "originals/tiff/SEM-117-Sample_1__750_as-sintered_Fracture_03.tif",
@@ -21921,7 +21921,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 1809182,
    "collection": "campaign",
    "distributed": {
@@ -21942,7 +21942,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092412,
     "distributed_sha256": "ed4ef785a2d2f53b195181c78c4c4d9b59b2ea388767f83b88a697cdd589ab29",
     "hf_path": "originals/tiff/SEM-118-Sample_1__750_as-sintered_Fracture_04.tif",
@@ -22060,7 +22060,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 1992886,
    "collection": "campaign",
    "distributed": {
@@ -22081,7 +22081,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092412,
     "distributed_sha256": "85baedd4277b98f4c95cb75314b549a2c4b326b7aea72c7486a3479f98cdc702",
     "hf_path": "originals/tiff/SEM-119-Sample_1__750_as-sintered_Fracture_05.tif",
@@ -22199,7 +22199,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 1757264,
    "collection": "campaign",
    "distributed": {
@@ -22220,7 +22220,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092420,
     "distributed_sha256": "1fb0f2bff9c3f5437f07bad7f81cc3a4af51548abf24a5898a99a45e0bc2b19a",
     "hf_path": "originals/tiff/SEM-120-Sample_2__750_as-sintered_001.tif",
@@ -22338,7 +22338,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 1417582,
    "collection": "campaign",
    "distributed": {
@@ -22359,7 +22359,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092422,
     "distributed_sha256": "309b7b0993c082c42f266a73c99c52dcc6eec33ede795e4c404a360e35cb81ae",
     "hf_path": "originals/tiff/SEM-121-Sample_2__750_as-sintered_002.tif",
@@ -22477,7 +22477,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 2717601,
    "collection": "campaign",
    "distributed": {
@@ -22498,7 +22498,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092420,
     "distributed_sha256": "ee608e19c39d06c88e1d7ec47b636dd4daad97f7a0882facf4eea2bfefb5990b",
     "hf_path": "originals/tiff/SEM-122-Sample_2__750_as-sintered_003.tif",
@@ -22616,7 +22616,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 1468771,
    "collection": "campaign",
    "distributed": {
@@ -22637,7 +22637,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 4719800,
     "distributed_sha256": "1947301adf5a36f0e48df1f67f59a791ab9a20a322e8203dba45ededa614c79b",
     "hf_path": "originals/tiff/SEM-123-Sample_2__750_as-sintered_BSE_01.tif",
@@ -22755,7 +22755,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 1225291,
    "collection": "campaign",
    "distributed": {
@@ -22776,7 +22776,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 4719800,
     "distributed_sha256": "e422b9ca66a17f0a1af6cf58d9a8620ac5c42a6da1714a8d5ad63eda3e96b7ac",
     "hf_path": "originals/tiff/SEM-124-Sample_2__750_as-sintered_BSE_02.tif",
@@ -22894,7 +22894,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 1651628,
    "collection": "campaign",
    "distributed": {
@@ -22915,7 +22915,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092420,
     "distributed_sha256": "170e2a9c50c8aeca4fabf106263b29bbf0b3c8834af529302f999523f2d23a57",
     "hf_path": "originals/tiff/SEM-125-Sample_2__750_as-sintered_Fracture_01.tif",
@@ -23033,7 +23033,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 1516291,
    "collection": "campaign",
    "distributed": {
@@ -23054,7 +23054,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092420,
     "distributed_sha256": "c8e411ecab27aa7972f1a7d1d62c3c605fbd8aa2376a468e501edf1a02bb8c13",
     "hf_path": "originals/tiff/SEM-126-Sample_2__750_as-sintered_Fracture_02.tif",
@@ -23172,7 +23172,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 1815524,
    "collection": "campaign",
    "distributed": {
@@ -23193,7 +23193,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092420,
     "distributed_sha256": "2c5cacb9ffac2b13161ba13c89e8d1f7db6949b56b5452c89ba01d18cd66cfcc",
     "hf_path": "originals/tiff/SEM-127-Sample_2__750_as-sintered_Fracture_03.tif",
@@ -23311,7 +23311,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 1866632,
    "collection": "campaign",
    "distributed": {
@@ -23332,7 +23332,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092418,
     "distributed_sha256": "4798ab0e2c8b0b3c3e991d88a1a4b178f13af1daefee1d1ea16405d5c96eac40",
     "hf_path": "originals/tiff/SEM-128-Sample_2__750_as-sintered_Fracture_04.tif",
@@ -23450,7 +23450,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 2051758,
    "collection": "campaign",
    "distributed": {
@@ -23471,7 +23471,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092416,
     "distributed_sha256": "d5a2a58799bfa7ab55527f80224f3482c48614fe44264fd2e5295b26ea718f78",
     "hf_path": "originals/tiff/SEM-129-Sample_2__750_as-sintered_Fracture_05.tif",
@@ -23589,7 +23589,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 1923494,
    "collection": "campaign",
    "distributed": {
@@ -23610,7 +23610,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092418,
     "distributed_sha256": "a6abd5577232536c5236ab7620d484ce97a3a6875b624d11a77fe3fcbc0c6b79",
     "hf_path": "originals/tiff/SEM-130-Sample_3__750_as-sintered_01.tif",
@@ -23728,7 +23728,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 1693997,
    "collection": "campaign",
    "distributed": {
@@ -23749,7 +23749,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092418,
     "distributed_sha256": "107ebb18379e553944a30a5b239c837634472160b2aaddfd20b5c6659835d39e",
     "hf_path": "originals/tiff/SEM-131-Sample_3__750_as-sintered_02.tif",
@@ -23867,7 +23867,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 2635387,
    "collection": "campaign",
    "distributed": {
@@ -23888,7 +23888,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092416,
     "distributed_sha256": "e59635f9242363e32a245a94ed1b18f593ddb130f6a6dfe2bb510728384b7a42",
     "hf_path": "originals/tiff/SEM-132-Sample_3__750_as-sintered_03.tif",
@@ -24006,7 +24006,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 1614309,
    "collection": "campaign",
    "distributed": {
@@ -24027,7 +24027,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 4719800,
     "distributed_sha256": "aab39a28e0b3388f787b5c2bfc83fe5efce574d188e82a4bad76b474e387b76b",
     "hf_path": "originals/tiff/SEM-133-Sample_3__750_as-sintered_BSE_01.tif",
@@ -24145,7 +24145,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 1383187,
    "collection": "campaign",
    "distributed": {
@@ -24166,7 +24166,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 4719800,
     "distributed_sha256": "d39b37f8670bfbed2a6204b55795c218a586f96c767a35f85ed8323c3f92ab5d",
     "hf_path": "originals/tiff/SEM-134-Sample_3__750_as-sintered_BSE_02.tif",
@@ -24284,7 +24284,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 1505684,
    "collection": "campaign",
    "distributed": {
@@ -24305,7 +24305,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092414,
     "distributed_sha256": "96dc4c885d204d0c23b0e491e91c289ef90820395c91f588d41d43e3fbf22d41",
     "hf_path": "originals/tiff/SEM-135-Sample_3__750_as-sintered_Fracture_01.tif",
@@ -24423,7 +24423,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 1699317,
    "collection": "campaign",
    "distributed": {
@@ -24444,7 +24444,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092414,
     "distributed_sha256": "b115c9f6a20826244f986e21f2f8d4148ab16adba7c2a19d49664ac8a58ae5ce",
     "hf_path": "originals/tiff/SEM-136-Sample_3__750_as-sintered_Fracture_02.tif",
@@ -24562,7 +24562,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 1875429,
    "collection": "campaign",
    "distributed": {
@@ -24583,7 +24583,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092414,
     "distributed_sha256": "df89380b6b33bc3fa362b87a48b10e07bcbdb1c1ac95b6281c955d72a0dee2f5",
     "hf_path": "originals/tiff/SEM-137-Sample_3__750_as-sintered_Fracture_03.tif",
@@ -24701,7 +24701,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 1932753,
    "collection": "campaign",
    "distributed": {
@@ -24722,7 +24722,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092412,
     "distributed_sha256": "3ee6686420a693518b65b293d6568ee6dc8d7149286de2c7d73d08ce3f596fac",
     "hf_path": "originals/tiff/SEM-138-Sample_3__750_as-sintered_Fracture_04.tif",
@@ -24840,7 +24840,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 2090245,
    "collection": "campaign",
    "distributed": {
@@ -24861,7 +24861,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092412,
     "distributed_sha256": "338f78d148bec52e78cdbff95ecc4213f7a65a817af97059256aed170be85c26",
     "hf_path": "originals/tiff/SEM-139-Sample_3__750_as-sintered_Fracture_05.tif",
@@ -24979,7 +24979,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 1433098,
    "collection": "campaign",
    "distributed": {
@@ -25000,7 +25000,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092422,
     "distributed_sha256": "bdca5bc92177827d426b5da385ae28905d1afc90fa9c90eaf65f346311525be8",
     "hf_path": "originals/tiff/SEM-140-NdFeB_800_as-sintered_Sample4_01.tif",
@@ -25118,7 +25118,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 1371837,
    "collection": "campaign",
    "distributed": {
@@ -25139,7 +25139,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 4719802,
     "distributed_sha256": "bbeb7bae63eeb8e4863edf5fd52ec4b1b150b48bf9a6ce259ad5fadcf05db1ef",
     "hf_path": "originals/tiff/SEM-141-NdFeB_800_as-sintered_Sample4_02.tif",
@@ -25257,7 +25257,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 1110875,
    "collection": "campaign",
    "distributed": {
@@ -25278,7 +25278,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092422,
     "distributed_sha256": "deba42b9f883018508f3b02fd099403757e90bb3c7577407772b6bdc382162f0",
     "hf_path": "originals/tiff/SEM-142-NdFeB_800_as-sintered_Sample4_03.tif",
@@ -25396,7 +25396,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 2601003,
    "collection": "campaign",
    "distributed": {
@@ -25417,7 +25417,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092420,
     "distributed_sha256": "319de1c7324bca1e13637858bbde935faedac456e3cd6dc93074e93d71dded9f",
     "hf_path": "originals/tiff/SEM-143-NdFeB_800_as-sintered_Sample4_04.tif",
@@ -25535,7 +25535,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 1727839,
    "collection": "campaign",
    "distributed": {
@@ -25556,7 +25556,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092418,
     "distributed_sha256": "d131d0ee9fad4982f3648c4edccb463510fbfd897b4baca42e0b8dfaf64d4938",
     "hf_path": "originals/tiff/SEM-144-NdFeB_800_as-sintered_fracture_Sample4_01.tif",
@@ -25674,7 +25674,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 2025109,
    "collection": "campaign",
    "distributed": {
@@ -25695,7 +25695,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092418,
     "distributed_sha256": "50415bd7aeee74723a51824d031b8910482e0709bad6f29b5e3bc857bcda6934",
     "hf_path": "originals/tiff/SEM-145-NdFeB_800_as-sintered_fracture_Sample4_02.tif",
@@ -25813,7 +25813,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 2144853,
    "collection": "campaign",
    "distributed": {
@@ -25834,7 +25834,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092416,
     "distributed_sha256": "fc0149407c4a479af37cda6ba8cdcb6a2670cd69405f2f435f9457c65c231110",
     "hf_path": "originals/tiff/SEM-146-NdFeB_800_as-sintered_fracture_Sample4_03.tif",
@@ -25952,7 +25952,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 2538283,
    "collection": "campaign",
    "distributed": {
@@ -25973,7 +25973,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092416,
     "distributed_sha256": "2513ccda01209adb28bfee28d08c6ea0ffc753a183be6f2fa3d6587ff426ba26",
     "hf_path": "originals/tiff/SEM-147-NdFeB_800_as-sintered_fracture_Sample4_04.tif",
@@ -26091,7 +26091,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 2877610,
    "collection": "campaign",
    "distributed": {
@@ -26112,7 +26112,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092416,
     "distributed_sha256": "93aeff9e74ab6f57d0b695f47510dd49dc65b9814b695e7208466724fbdd70cd",
     "hf_path": "originals/tiff/SEM-148-NdFeB_800_as-sintered_fracture_Sample4_05.tif",
@@ -26230,7 +26230,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 1370605,
    "collection": "campaign",
    "distributed": {
@@ -26251,7 +26251,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092420,
     "distributed_sha256": "70315e48a68064d0f87fe1469e7abb336fab93ebe8258a872a65337a88bc5851",
     "hf_path": "originals/tiff/SEM-149-NdFeB_800_as-sintered_fracture_Sample4_07.tif",
@@ -26369,7 +26369,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 1553002,
    "collection": "campaign",
    "distributed": {
@@ -26390,7 +26390,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092420,
     "distributed_sha256": "7767c936ffaa526e041488686f20be4b58180f886996f5d07ca8f886e1595c1e",
     "hf_path": "originals/tiff/SEM-150-NdFeB_800_as-sintered_fracture_Sample4_08.tif",
@@ -26508,7 +26508,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 1789455,
    "collection": "campaign",
    "distributed": {
@@ -26529,7 +26529,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092420,
     "distributed_sha256": "dd2d542dbc88973e682616aebf24e08c4b1bd85f9e635bb9c447795050d5ebc2",
     "hf_path": "originals/tiff/SEM-151-NdFeB_800_as-sintered_fracture_Sample4_09.tif",
@@ -26647,7 +26647,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 1859057,
    "collection": "campaign",
    "distributed": {
@@ -26668,7 +26668,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092418,
     "distributed_sha256": "6cfe6127031b2450d6c14d798f3b79c877c880872755da5e004ba394831795c8",
     "hf_path": "originals/tiff/SEM-152-NdFeB_800_as-sintered_fracture_Sample4_10.tif",
@@ -26786,7 +26786,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 2044304,
    "collection": "campaign",
    "distributed": {
@@ -26807,7 +26807,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092418,
     "distributed_sha256": "e895c5ad62f497fca86a44320f1ffd5142c0c85b6f39e7b84ce8e897895114eb",
     "hf_path": "originals/tiff/SEM-153-NdFeB_800_as-sintered_fracture_Sample4_11.tif",
@@ -26925,7 +26925,7 @@
    "stage": "as_sintered"
   },
   {
-   "availability": "staged",
+   "availability": "released",
    "bytes": 2205542,
    "collection": "campaign",
    "distributed": {
@@ -26946,7 +26946,7 @@
    "modality": "sem",
    "native_tiff": {
     "archive": "magnet-benchmarks-sem-v1.1.0-native-tiff.tar",
-    "availability": "staged",
+    "availability": "released",
     "bytes": 5092418,
     "distributed_sha256": "e387f501ae68c5d05f5affb75b8b1a3d37f4c85110d2a4f2045e43adeb6379f4",
     "hf_path": "originals/tiff/SEM-154-NdFeB_800_as-sintered_fracture_Sample4_12.tif",
@@ -27065,7 +27065,7 @@
   }
  ],
  "license": "CC-BY-4.0",
- "release_status": "staged",
+ "release_status": "released",
  "schema_version": 1,
  "source_table": {
   "path": "data/images.csv",
