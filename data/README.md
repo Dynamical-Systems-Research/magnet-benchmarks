@@ -9,6 +9,10 @@ Plain-numeric, CRLF-delimited CSV tables from heavy-rare-earth-free sintered NdF
 - `predictions.csv` records the November 28, 2026 pre-measurement forecasts (`pre-cornell-freeze-20261128` tag holds the immutable pre-measurement file with SHA-256 `9225e85c05a981e2542ff6c31d89996b62473325f4a050d46174894ad4cea7af`) with `outcome_status` resolved against the six Cornell MPMS-3 loops (`31/36` inside the 90% intervals, `15/18` Direct and `16/18` Structure-linked).
 - `images.csv` catalogs microscopy metadata and SHA-256 checksums; raw image files are archived separately.
 
+## Microscopy Images and the SEM Release
+
+`images.csv` lists 170 images, one row per file, keyed on `image_id` with the SHA-256 of the source file. 155 are campaign images (154 SEM micrographs and one macroscopic optical photograph of `#1`) and 15 are historical micrographs (`HIST-A` through `HIST-E`). The image files are not in Git. The 155 campaign images and 154 metadata-sanitized native TIFFs are released under CC BY 4.0 in GitHub Release `v1.1.0` and on Hugging Face (`Dynamical-Systems/magnet-benchmarks-sem`); the 15 historical images remain held pending JMMM publication and stay out of every archive. [`../releases/sem/manifest.json`](../releases/sem/manifest.json) joins each row by `image_id` and `sha256`, and `python -m magnet_benchmarks.sem_release verify` checks a downloaded archive against both the manifest and this table. Apache-2.0 covers code; CC BY 4.0 covers the released image data.
+
 ## Working with the Data
 
 - **Blank cells.** Empty cells indicate values that are unmeasured, unconfirmed, or intentionally withheld rather than zero. In `sps_kinetics.csv`, `#3` (`S-750-03`) leaves temperature-derived columns blank (`temp_channel_status = absent_duplicated`) because the source temperature column duplicated `#2`, and none of the six SPS logs include a pressure channel.

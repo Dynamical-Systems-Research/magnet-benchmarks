@@ -15,11 +15,19 @@ High-temperature electric motors typically rely on dysprosium or terbium to keep
 | Path | Contents | Guide |
 |---|---|---|
 | `data/` | Plain-numeric CSV records of isotropic sintered NdFeB coupons (`specimens`, `density`, `magnetics`, `curves`, `sps_kinetics`, `microstructure`, `images`, resolved `predictions`) plus raw Cornell MPMS-3 `.dat` files under `data/raw/cornell_mpms3/` | [`data/README.md`](data/README.md) |
+| `releases/sem/` | Public manifest for the companion SEM microscopy release (`v1.1.0`, CC BY 4.0) checked by the standard-library helper `magnet_benchmarks/sem_release.py` | [`releases/sem/README.md`](releases/sem/README.md) |
+| `skills/sem-grain-mapping/` | Open SEM grain-boundary mapping skill (`SKILL.md`) and independent blinded evaluation rubric (`RUBRIC.md`) | [`skills/sem-grain-mapping/SKILL.md`](skills/sem-grain-mapping/SKILL.md) |
 | `validation/` | Pre-registered Cornell scoring protocol, parser diff, scorecard, and December 2026 simulation tables backing the preprint | [`validation/README.md`](validation/README.md) |
 | `magnet_benchmarks/` | `numpy`-only aligned NdFeB demagnetization model across temperature, paired `(H_parallel, H_perp)` fields, and grinding-skin transfer | [`magnet_benchmarks/curves.py`](magnet_benchmarks/curves.py) |
 | `viewer_pipeline/` | 3D nonlinear DOLFINx Maxwell FEM pipeline (`thin_arc_solver`, `gl80_solver`, bundle builder, and public-release firewall) | [`viewer_pipeline/build_bundles.py`](viewer_pipeline/build_bundles.py) |
 | `viewer/` | Interactive Three.js 3D motor-magnet viewer and public benchmark bundles | [`viewer/README.md`](viewer/README.md) |
-| `tests/` | Automated checks for curve physics, CSV schemas, viewer bundles, and public-release hygiene | `pytest` |
+| `tests/` | Automated checks for curve physics, CSV schemas, viewer bundles, the SEM release manifest and archives, and public-release hygiene | `pytest` |
+
+### SEM Microscopy Release and Characterization Skill
+
+The 155 campaign image files behind `data/images.csv` (154 SEM micrographs and 1 optical photograph, plus 154 metadata-sanitized native TIFFs) are released under **CC BY 4.0** as GitHub Release [`v1.1.0`](https://github.com/Dynamical-Systems-Research/magnet-benchmarks/releases/tag/v1.1.0) and on Hugging Face at [`Dynamical-Systems/magnet-benchmarks-sem`](https://huggingface.co/datasets/Dynamical-Systems/magnet-benchmarks-sem). The 15 historical micrographs (`HIST-A` through `HIST-E`) remain held pending JMMM publication and appear in no archive. [`releases/sem/manifest.json`](releases/sem/manifest.json) joins every `images.csv` row by `image_id` and SHA-256, and `python -m magnet_benchmarks.sem_release` verifies archives against it before extracting anything.
+
+The compiled SEM grain-boundary mapping skill and decoupled blinded judge rubric from our [characterization skills report](https://dynamicalsystems.ai/blog/scientist-steered-characterization-skills) live in [`skills/sem-grain-mapping/SKILL.md`](skills/sem-grain-mapping/SKILL.md) and [`skills/sem-grain-mapping/RUBRIC.md`](skills/sem-grain-mapping/RUBRIC.md). Apache-2.0 covers the code and documentation in this repository; CC BY 4.0 covers the released microscopy images.
 
 ## Key Boundaries
 
