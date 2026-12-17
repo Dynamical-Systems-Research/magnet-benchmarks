@@ -2,38 +2,35 @@
 
 # magnet-benchmarks
 
-Open experimental records, a standalone Python demagnetization model, and a 3D finite-element viewer for heavy-rare-earth-free permanent magnets.
+Open experimental records, blind multi-temperature validation, scanning electron micrographs, a Python demagnetization model, and a 3D motor-magnet viewer for heavy-rare-earth-free permanent magnets.
 
-High-temperature electric motors typically rely on dysprosium or terbium to keep neodymium magnets from demagnetizing under heat and reverse field. This repository pairs experimental measurements from our joint heavy-rare-earth-free sintered NdFeB campaign with Rensselaer Polytechnic Institute (Jie Lian's group) and independent magnetometry at the Cornell Center for Materials Research with physics models, pre-registered forecasts, and 3D motor benchmarks.
+High-temperature electric motors usually rely on dysprosium or terbium to keep neodymium magnets from demagnetizing under heat and reverse field. This repository brings together the experimental measurements from our joint sintered NdFeB campaign with Rensselaer Polytechnic Institute (Jie Lian's group) and independent magnetometry at the Cornell Center for Materials Research, alongside pre-measurement forecasts, open microscopy skills, and motor-level physics benchmarks.
 
-[Lab Notebook](https://dynamicalsystems.ai/lab-notebook) ·
-[Lab Notebook 001](https://dynamicalsystems.ai/lab-notebook/001) ·
-[Gibbs Platform](https://github.com/Dynamical-Systems-Research/gibbs)
+[Preprint](https://www.alphaxiv.org/abs/2612.closed-loop-materials-qualification) |
+[Article](https://dynamicalsystems.ai/research/reasoning-under-variation) |
+[SEM Dataset](https://huggingface.co/datasets/Dynamical-Systems/magnet-benchmarks-sem) |
+[Characterization Skills](https://dynamicalsystems.ai/blog/scientist-steered-characterization-skills) |
+[SDL-2](https://github.com/Dynamical-Systems-Research/sdl2) |
+[Lab Notebook 001](https://dynamicalsystems.ai/lab-notebook/001)
 
-## Repository Layout
+## Start Here
+
+- **Experimental data and blind validation.** Browse the CSV records and raw Cornell MPMS-3 files in [`data/README.md`](data/README.md) and the pre-registered scoring protocol, parser diff, and December simulation tables in [`validation/README.md`](validation/README.md).
+- **SEM micrographs and grain-mapping skill.** Load 154 campaign SEM micrographs (CC BY 4.0) from [Hugging Face](https://huggingface.co/datasets/Dynamical-Systems/magnet-benchmarks-sem) or GitHub Release [`v1.1.0`](https://github.com/Dynamical-Systems-Research/magnet-benchmarks/releases/tag/v1.1.0) via [`releases/sem/README.md`](releases/sem/README.md), and inspect the open grain-mapping [`SKILL.md`](skills/sem-grain-mapping/SKILL.md) and blinded [`RUBRIC.md`](skills/sem-grain-mapping/RUBRIC.md).
+- **Motor-level demagnetization model and 3D viewer.** Run the `numpy`-only Python model below or launch the interactive 3D viewer in [`viewer/README.md`](viewer/README.md).
+
+## Repository Map
 
 | Path | Contents | Guide |
 |---|---|---|
-| `data/` | Plain-numeric CSV records of isotropic sintered NdFeB coupons (`specimens`, `density`, `magnetics`, `curves`, `sps_kinetics`, `microstructure`, `images`, resolved `predictions`) plus raw Cornell MPMS-3 `.dat` files under `data/raw/cornell_mpms3/` | [`data/README.md`](data/README.md) |
-| `releases/sem/` | Public manifest for the companion SEM microscopy release (`v1.1.0`, CC BY 4.0) checked by the standard-library helper `magnet_benchmarks/sem_release.py` | [`releases/sem/README.md`](releases/sem/README.md) |
-| `skills/sem-grain-mapping/` | Open SEM grain-boundary mapping skill (`SKILL.md`) and independent blinded evaluation rubric (`RUBRIC.md`) | [`skills/sem-grain-mapping/SKILL.md`](skills/sem-grain-mapping/SKILL.md) |
-| `validation/` | Pre-registered Cornell scoring protocol, parser diff, scorecard, and December 2026 simulation tables backing the preprint | [`validation/README.md`](validation/README.md) |
-| `magnet_benchmarks/` | `numpy`-only aligned NdFeB demagnetization model across temperature, paired `(H_parallel, H_perp)` fields, and grinding-skin transfer | [`magnet_benchmarks/curves.py`](magnet_benchmarks/curves.py) |
-| `viewer_pipeline/` | 3D nonlinear DOLFINx Maxwell FEM pipeline (`thin_arc_solver`, `gl80_solver`, bundle builder, and public-release firewall) | [`viewer_pipeline/build_bundles.py`](viewer_pipeline/build_bundles.py) |
+| `data/` | Experimental CSV tables (`specimens`, `density`, `magnetics`, `curves`, `sps_kinetics`, `microstructure`, `images`, `predictions`) and raw Cornell MPMS-3 `.dat` files | [`data/README.md`](data/README.md) |
+| `validation/` | Pre-registered Cornell scoring protocol, parser diff, blind scorecard, and December 2026 simulation tables backing the preprint | [`validation/README.md`](validation/README.md) |
+| `releases/sem/` | Public manifest (`v1.1.0`, CC BY 4.0) and CLI download/verification guide for the 155 campaign images and 154 native TIFFs | [`releases/sem/README.md`](releases/sem/README.md) |
+| `skills/sem-grain-mapping/` | Open SEM grain-boundary mapping skill (`SKILL.md`) and independent blinded evaluation rubric (`RUBRIC.md`) | [`SKILL.md`](skills/sem-grain-mapping/SKILL.md) / [`RUBRIC.md`](skills/sem-grain-mapping/RUBRIC.md) |
+| `magnet_benchmarks/` | `numpy`-only aligned NdFeB demagnetization model across temperature, oblique fields, and machined-surface damage | [`magnet_benchmarks/curves.py`](magnet_benchmarks/curves.py) |
 | `viewer/` | Interactive Three.js 3D motor-magnet viewer and public benchmark bundles | [`viewer/README.md`](viewer/README.md) |
-| `tests/` | Automated checks for curve physics, CSV schemas, viewer bundles, the SEM release manifest and archives, and public-release hygiene | `pytest` |
-
-### SEM Microscopy Release and Characterization Skill
-
-The 155 campaign image files behind `data/images.csv` (154 SEM micrographs and 1 optical photograph, plus 154 metadata-sanitized native TIFFs) are released under **CC BY 4.0** as GitHub Release [`v1.1.0`](https://github.com/Dynamical-Systems-Research/magnet-benchmarks/releases/tag/v1.1.0) and on Hugging Face at [`Dynamical-Systems/magnet-benchmarks-sem`](https://huggingface.co/datasets/Dynamical-Systems/magnet-benchmarks-sem). The 15 historical micrographs (`HIST-A` through `HIST-E`) remain held pending JMMM publication and appear in no archive. [`releases/sem/manifest.json`](releases/sem/manifest.json) joins every `images.csv` row by `image_id` and SHA-256, and `python -m magnet_benchmarks.sem_release` verifies archives against it before extracting anything.
-
-The compiled SEM grain-boundary mapping skill and decoupled blinded judge rubric from our [characterization skills report](https://dynamicalsystems.ai/blog/scientist-steered-characterization-skills) live in [`skills/sem-grain-mapping/SKILL.md`](skills/sem-grain-mapping/SKILL.md) and [`skills/sem-grain-mapping/RUBRIC.md`](skills/sem-grain-mapping/RUBRIC.md). Apache-2.0 covers the code and documentation in this repository; CC BY 4.0 covers the released microscopy images.
-
-## Key Boundaries
-
-- **Measured coupons vs modeled motor grades.** All sintered specimens in `data/` are isotropic laboratory coupons (`Br <= 0.81 T` at `293` to `300 K`), including failed synthesis runs, timestamped prospective forecasts (`data/predictions.csv`, frozen at tag `pre-cornell-freeze-20261128` prior to Cornell acquisition), and resolved blind multi-temperature MPMS-3 measurements (`293`, `363`, and `378 K`). The Python and 3D FEM models simulate aligned motor-grade magnets (`1.3` to `1.45 T`). Detailed table schemas, field-basis rules, and provenance notes live in [`data/README.md`](data/README.md).
-- **Paired oblique fields and finished-part surfaces.** Thin hot magnets (`1.5` to `3.0 mm`, `90` to `150 C`) are evaluated at paired internal `(H_parallel, H_perp)` operating points rather than independent worst-case fields and angles, with machining-skin damage and coating volume tracked explicitly. Differences between uniform skin transfer and resolved 2D/3D pole-vs-side FEM are documented in [`viewer/README.md`](viewer/README.md).
-- **Open benchmark questions.** Can heavy-rare-earth-free NdFeB hold hot oblique motor loads once grain uniformity and machined-surface damage are controlled, and which rare-earth-lean or rare-earth-free phases consolidate into dense aligned magnets above `105 C`?
+| `viewer_pipeline/` | 3D nonlinear DOLFINx Maxwell FEM pipeline and bundle builder | [`viewer_pipeline/build_bundles.py`](viewer_pipeline/build_bundles.py) |
+| `tests/` | Automated checks for curve physics, CSV schemas, viewer bundles, SEM archives, and release hygiene | `pytest` |
 
 ## Quick Start
 
@@ -44,7 +41,7 @@ pip install -e ".[dev]"
 pytest
 ```
 
-Evaluate a `2.0 mm` machined magnet across a `105 C` oblique excursion (`-400 kA/m` axial, `+150 kA/m` transverse)
+Evaluate a `2.0 mm` machined magnet across a `105 C` oblique excursion (`-400 kA/m` axial, `+150 kA/m` transverse).
 
 ```python
 from magnet_benchmarks import (
@@ -74,13 +71,40 @@ loss_pct = 100.0 * (1.0 - j_ret / part.J_descending(0.0, 20.0))
 print(round(c20.metrics["jr_T"], 4), round(c105.metrics["hk90_kOe"], 2), round(loss_pct, 3))
 ```
 
-To run the interactive 3D motor-magnet viewer locally, see [`viewer/README.md`](viewer/README.md).
+Load the companion SEM dataset directly from Hugging Face.
 
-## Sources and Attribution
+```python
+from datasets import load_dataset
 
-- **Historical sintered compacts (`HIST-A` through `HIST-E`, including `DG11-3`).** Density and coercivity records originate from Rensselaer Polytechnic Institute (Jie Lian's group). Please cite their manuscript *"Microstructure Optimization of Sintered NdFeB Permanent Magnets by Spark Plasma Sintering"* (under review, *Journal of Magnetism and Magnetic Materials*) when using those records.
-- **Compacts `#1` through `#9` and independent blind magnetometry.** Sintering, annealing, density, and microscopy records were collected jointly with Rensselaer Polytechnic Institute (Ziyi Wu, Nicolas Fox, Saurabh Sharma, and Jie Lian). Independent blind MPMS-3 loops on `#7` and `#8` were acquired at the Cornell Center for Materials Research (Steve Kriske, with specimen sectioning by John Grazul).
+ds = load_dataset("Dynamical-Systems/magnet-benchmarks-sem", revision="v1.1.0", split="train")
+```
+
+To fetch and verify the GitHub Release archives from the command line, see [`releases/sem/README.md`](releases/sem/README.md). To run the 3D viewer locally, see [`viewer/README.md`](viewer/README.md).
+
+## Key Boundaries
+
+- **Measured coupons vs modeled motor grades.** All sintered specimens in `data/` are isotropic laboratory coupons (`Br <= 0.81 T` at `293` to `300 K`), including failed runs, pre-measurement forecasts frozen at tag `pre-cornell-freeze-20261128`, and blind multi-temperature MPMS-3 loops (`293`, `363`, and `378 K`). The Python and 3D FEM models simulate aligned motor-grade magnets (`1.3` to `1.45 T`).
+- **Paired oblique fields and machined surfaces.** Thin hot magnets (`1.5` to `3.0 mm`, `90` to `150 C`) are evaluated at paired internal `(H_parallel, H_perp)` operating points rather than independent worst-case fields and angles, tracking machining-skin damage and coating volume explicitly.
+- **Held historical micrographs.** The 155 campaign images (154 SEM micrographs and 1 optical photograph) and 154 metadata-sanitized native TIFFs are released under CC BY 4.0. Fifteen historical micrographs (`HIST-A` through `HIST-E`) remain held pending partner publication and are excluded from all archives.
+
+## Attribution and Citation
+
+- **Compacts `#1` through `#9` and blind magnetometry.** Sintering, annealing, density, and microscopy records were collected jointly with Rensselaer Polytechnic Institute (Ziyi Wu, Nicolas Fox, Saurabh Sharma, and Jie Lian). Independent blind MPMS-3 magnetometry on compacts `#7` and `#8` was performed at the Cornell Center for Materials Research (Steve Kriske, with specimen sectioning by John Grazul).
+- **Historical compacts (`HIST-A` through `HIST-E`, including `DG11-3`).** Density and coercivity records originate from Rensselaer Polytechnic Institute (Jie Lian's group). Please cite *"Microstructure Optimization of Sintered NdFeB Permanent Magnets by Spark Plasma Sintering"* (under review, *Journal of Magnetism and Magnetic Materials*) when using those records.
+
+If you use this repository or dataset, please cite the campaign preprint.
+
+```bibtex
+@misc{barnes2026reasoning,
+  author       = {Barnes, Jarrod and Wu, Ziyi and Fox, Nicolas and Sharma, Saurabh and Lian, Jie},
+  title        = {Reasoning Under Variation in Closed-Loop Materials Qualification With Physics-Grounded Digital Twins},
+  year         = {2026},
+  month        = dec,
+  howpublished = {alphaXiv preprint 2612.closed-loop-materials-qualification},
+  url          = {https://www.alphaxiv.org/abs/2612.closed-loop-materials-qualification}
+}
+```
 
 ## License
 
-Apache License 2.0 ([`LICENSE`](LICENSE)).
+Apache License 2.0 ([`LICENSE`](LICENSE)) covers the code, models, and documentation in this repository. CC BY 4.0 covers the released SEM microscopy dataset.
