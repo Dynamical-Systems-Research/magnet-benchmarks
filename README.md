@@ -107,4 +107,4 @@ If you use this repository or dataset, please cite the campaign preprint.
 
 ## License
 
-Apache License 2.0 ([`LICENSE`](LICENSE)) covers the code, models, and documentation in this repository. CC BY 4.0 covers the released SEM microscopy dataset.
+Apache License 2.0 ([`LICENSE`](LICENSE)) covers the code, models, and documentation in this repository. CC BY 4.0 covers the measurement data, forecasts, and validation records in `data/` and `validation/`, and the released SEM microscopy dataset.
