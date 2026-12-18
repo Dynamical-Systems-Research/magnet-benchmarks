@@ -506,7 +506,7 @@ def test_10b_rubric_scientific_gates_and_sliver_calibration(tmp_path: Path) -> N
     sp.write_text(json.dumps(so), encoding="utf-8")
     assert grade_instance("mapping/abstain-on-flat-control", w_ab / "outputs", t_ab)["score"] == pytest.approx(1.0, abs=1e-4)
 
-    # 2. Real fragmentation (>= 15 px detached) -> hard-fail score == 0.0
+    # 4. Real fragmentation (>= 15 px detached) -> hard-fail score == 0.0
     g_major = g.copy()
     g_major[0:5, 0:5] = int(g.max())
     export_canonical_bundle(raw, g_major, e, meta, w / "out_major", write_plate=True)
@@ -514,7 +514,7 @@ def test_10b_rubric_scientific_gates_and_sliver_calibration(tmp_path: Path) -> N
     assert r_major["score"] == 0.0
     assert "disconnected_grain" in r_major["hard_fails"]
 
-    # 3. Scorecard separates job, skill, and prerequisite tiers cleanly and emits headline
+    # 5. Scorecard separates job, skill, and prerequisite tiers cleanly and emits headline
     from sem_env.tasks import TASK_PRESETS
     assert len(TASK_PRESETS["all"]) == 28
     assert len(TASK_PRESETS["core"]) == 20

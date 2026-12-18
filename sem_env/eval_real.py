@@ -386,7 +386,6 @@ def grade_real_specimen_two_field(
         "passed": passed,
         "hard_fails": [] if passed else ["real_transfer_check_failed"],
         "parts": {
-            "grader_version": "v2",
             "wide_image_id": wide_image_id,
             "narrow_image_id": narrow_image_id,
             "wide_checks": chk_w,

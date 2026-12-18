@@ -10,7 +10,7 @@ Automated materials qualification requires deciding whether a micrograph field i
 
 ![Zero-shot baseline overview](results/baseline_overview.png)
 
-Synthetic Style A (`base_seed=3000`, `2` seeds x `2` rollouts, `112` episodes per model, `0` infra errors) and separate real-micrograph transfer (`real_eval`, `base_seed=6000`, `10` episodes per model, v2 gated grader). Full scorecards, serving recipe, and sample trajectories live in [`results/`](results/).
+Synthetic Style A (`base_seed=3000`, `2` seeds x `2` rollouts, `112` episodes per model, `0` infra errors) and separate real-micrograph transfer (`real_eval`, `base_seed=6000`, `10` episodes per model, gated self-consistency grader). Full scorecards, serving recipe, and sample trajectories live in [`results/`](results/).
 
 | Model | `job` (8) | `skill` (12) | Core 20 (`p@1`) | Gate 8 | Core p50 turns / tok | Mean wall | `real_eval` job |
 |---|---|---|---|---|---|---|---|

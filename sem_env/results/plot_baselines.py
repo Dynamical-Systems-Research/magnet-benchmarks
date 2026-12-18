@@ -272,7 +272,7 @@ def render_figure(
     sorted_job = _sort_group(job_slugs)
     sorted_skill = _sort_group(skill_slugs)
 
-    # Generous whitespace gaps for perceptual grouping (Sophie Wang layout principle)
+    # Perceptual grouping via whitespace bands
     row_specs: list[tuple[str, str, float]] = []
     group_headers: list[tuple[str, float]] = []
 

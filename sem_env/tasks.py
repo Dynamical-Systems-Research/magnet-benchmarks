@@ -1163,7 +1163,7 @@ def build_instance(
                         if 1.9 <= ratio <= 3.3 and 17.0 <= hn and hw <= 120.0:
                             valid_pairs.append((s_lst[i], s_lst[j]))
             if not valid_pairs:
-                # Fallback to widest/narrowest if a custom split lacks pairs inside 1.3..3.3x
+                # Fallback to widest/narrowest if a custom split lacks pairs inside 1.9..3.3x
                 for _og, lst in sorted(by_og.items()):
                     s_lst = sorted(lst, key=lambda x: float(x["hfw_um"]), reverse=True)
                     if len(s_lst) >= 2 and float(s_lst[0]["hfw_um"]) >= 1.25 * float(s_lst[-1]["hfw_um"]):

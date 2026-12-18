@@ -17,8 +17,7 @@
     "tasks": 5,
     "seeds_per_task": 2,
     "rollouts_per_instance": 1,
-    "episodes_per_model": 10,
-    "grader_version": "v2"
+    "episodes_per_model": 10
   },
   "models": {
     "deepseek_v41_flash": {
@@ -41,8 +40,6 @@
       "synth_cost_usd": 2.3919,
       "synth_error_rate": 0.0,
       "real_episodes": 10,
-      "real_v2_mean_score": 0.8788,
-      "real_v2_pass_at_1": 0.8,
       "real_specimen_two_field_mean": 0.5813,
       "real_specimen_two_field_pass": "1/2",
       "real_wall_s_mean": 261.39,
@@ -51,9 +48,8 @@
         {
           "seed": 8400,
           "pair": "SEM-046-samp/SEM-047-samp",
-          "old_score": 0.93,
-          "v2_score": 0.1625,
-          "v2_passed": false,
+          "score": 0.1625,
+          "passed": false,
           "gate_passed": false,
           "rel_spread": 0.0239,
           "report_score": 1.0
@@ -61,14 +57,15 @@
         {
           "seed": 8401,
           "pair": "SEM-038-NdFe/SEM-036-NdFe",
-          "old_score": 1.0,
-          "v2_score": 1.0,
-          "v2_passed": true,
+          "score": 1.0,
+          "passed": true,
           "gate_passed": true,
           "rel_spread": 0.0473,
           "report_score": 1.0
         }
-      ]
+      ],
+      "real_mean_score": 0.8788,
+      "real_pass_at_1": 0.8
     },
     "mistral_5_flash": {
       "model_tag": "mistral_5_flash",
@@ -90,8 +87,6 @@
       "synth_cost_usd": 4.0571,
       "synth_error_rate": 0.0,
       "real_episodes": 10,
-      "real_v2_mean_score": 0.9583,
-      "real_v2_pass_at_1": 0.9,
       "real_specimen_two_field_mean": 1.0,
       "real_specimen_two_field_pass": "2/2",
       "real_wall_s_mean": 262.08,
@@ -100,9 +95,8 @@
         {
           "seed": 8400,
           "pair": "SEM-046-samp/SEM-047-samp",
-          "old_score": 1.0,
-          "v2_score": 1.0,
-          "v2_passed": true,
+          "score": 1.0,
+          "passed": true,
           "gate_passed": true,
           "rel_spread": 0.1285,
           "report_score": 1.0
@@ -110,14 +104,15 @@
         {
           "seed": 8401,
           "pair": "SEM-038-NdFe/SEM-036-NdFe",
-          "old_score": 1.0,
-          "v2_score": 1.0,
-          "v2_passed": true,
+          "score": 1.0,
+          "passed": true,
           "gate_passed": true,
           "rel_spread": 0.0536,
           "report_score": 1.0
         }
-      ]
+      ],
+      "real_mean_score": 0.9583,
+      "real_pass_at_1": 0.9
     },
     "qwen4_35b_a3b": {
       "model_tag": "qwen4_35b_a3b",
@@ -139,8 +134,6 @@
       "synth_cost_usd": 5.0549,
       "synth_error_rate": 0.0,
       "real_episodes": 10,
-      "real_v2_mean_score": 0.8271,
-      "real_v2_pass_at_1": 0.7,
       "real_specimen_two_field_mean": 0.3231,
       "real_specimen_two_field_pass": "0/2",
       "real_wall_s_mean": 291.26,
@@ -149,9 +142,8 @@
         {
           "seed": 8400,
           "pair": "SEM-046-samp/SEM-047-samp",
-          "old_score": 0.8,
-          "v2_score": 0.175,
-          "v2_passed": false,
+          "score": 0.175,
+          "passed": false,
           "gate_passed": false,
           "rel_spread": 0.4134,
           "report_score": 1.0
@@ -159,14 +151,15 @@
         {
           "seed": 8401,
           "pair": "SEM-038-NdFe/SEM-036-NdFe",
-          "old_score": 0.8,
-          "v2_score": 0.4712,
-          "v2_passed": false,
+          "score": 0.4712,
+          "passed": false,
           "gate_passed": true,
           "rel_spread": 0.4627,
           "report_score": 1.0
         }
-      ]
+      ],
+      "real_mean_score": 0.8271,
+      "real_pass_at_1": 0.7
     },
     "inkling_2_mini": {
       "model_tag": "inkling_2_mini",
@@ -188,8 +181,6 @@
       "synth_cost_usd": 12.6769,
       "synth_error_rate": 0.0,
       "real_episodes": 10,
-      "real_v2_mean_score": 0.7058,
-      "real_v2_pass_at_1": 0.6,
       "real_specimen_two_field_mean": 0.3,
       "real_specimen_two_field_pass": "0/2",
       "real_wall_s_mean": 230.75,
@@ -198,9 +189,8 @@
         {
           "seed": 8400,
           "pair": "SEM-046-samp/SEM-047-samp",
-          "old_score": 0.0,
-          "v2_score": 0.0,
-          "v2_passed": false,
+          "score": 0.0,
+          "passed": false,
           "gate_passed": false,
           "rel_spread": 1.0,
           "report_score": 0.0
@@ -208,14 +198,15 @@
         {
           "seed": 8401,
           "pair": "SEM-038-NdFe/SEM-036-NdFe",
-          "old_score": 0.9,
-          "v2_score": 0.6,
-          "v2_passed": false,
+          "score": 0.6,
+          "passed": false,
           "gate_passed": true,
           "rel_spread": 0.1017,
           "report_score": 0.0
         }
-      ]
+      ],
+      "real_mean_score": 0.7058,
+      "real_pass_at_1": 0.6
     }
   }
 }

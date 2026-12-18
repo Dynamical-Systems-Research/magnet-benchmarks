@@ -546,7 +546,7 @@ def _strip_old_images_batched(messages: list[dict[str, Any]], max_images: int = 
 
 
 # ---------------------------------------------------------------------------
-# High-concurrency OpenRouter rollout runner
+# High-concurrency OpenAI-compatible rollout runner
 # ---------------------------------------------------------------------------
 
 
