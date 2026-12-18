@@ -1,0 +1,6 @@
+task,capability_tier,family,tier,turn_cap,n_episodes,n_instances,mean_score,pass_at_1,pass_at_k,within_instance_std,flat_group_share,rl_signal,turns_p50,turns_p90,turns_max,out_tokens_p50,reasoning_tokens_p50,images_p50,peak_ctx_p50,compaction_rate,truncation_rate,error_rate,wall_s_mean,wall_s_p50,wall_s_p90,cost_usd
+intake/read-data-bar,prerequisite,intake,short,30,2,2,1.0,1.0,1.0,0.0,0.0,saturated,16.0,18.4,19,4349.0,1735.5,4.0,16064.5,0.0,0.0,0.0,30.7,30.7,35.28,0.0112
+intake/triage-surface,prerequisite,intake,medium,45,2,2,0.8125,0.5,0.5,0.0,0.0,live,17.5,18.7,19,3549.5,1656.5,11.0,25051.5,0.0,0.0,0.0,33.84,33.84,36.06,0.0108
+intake/find-overlapping-fields,prerequisite,intake,medium,60,2,2,1.0,1.0,1.0,0.0,0.0,saturated,23.5,28.7,30,10979.0,5691.5,13.0,35471.0,0.0,0.0,0.0,59.76,59.76,66.49,0.0241
+mapping/abstain-on-flat-control,prerequisite,mapping,long,80,2,2,1.0,1.0,1.0,0.0,0.0,saturated,18.0,18.0,18,7915.0,2547.0,4.5,22103.5,0.0,0.0,0.0,44.94,44.94,46.28,0.0188
+mapping/specimen-two-field,job,mapping,long,180,2,2,0.3231,0.0,0.0,0.0,0.0,live,85.0,95.4,98,64888.5,30829.5,20.0,110595.5,0.0,0.0,0.0,1287.09,1287.09,1712.54,0.1691

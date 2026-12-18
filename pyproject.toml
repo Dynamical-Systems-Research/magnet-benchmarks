@@ -20,12 +20,22 @@ dev = [
 ]
 
 viewer = ["scipy>=1.10"]
+sem-env = [
+    "scipy>=1.11",
+    "opencv-python-headless>=4.9",
+    "scikit-image>=0.23",
+    "tifffile>=2024.2",
+    "pillow>=10.2",
+    "matplotlib>=3.8",
+    "httpx>=0.27",
+]
 
 [tool.setuptools.package-data]
 viewer_pipeline = ["data/*.json"]
+sem_env = ["GUIDE.md", "real_metadata.json"]
 
 [tool.setuptools.packages.find]
-include = ["magnet_benchmarks*", "viewer_pipeline"]
+include = ["magnet_benchmarks*", "viewer_pipeline", "sem_env*"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
