@@ -1,16 +1,14 @@
-"""Generate the two-panel zero-shot baseline figure directly from episodes.jsonl logs.
+"""Generate the zero-shot reward curve figure directly from episodes.jsonl logs.
 
-Layout follows restrained editorial figure craft:
-- Panel A: Seven-model summary split into two harness blocks (native CLI vs 4-tool loop),
-  showing Job (8) mean with 90% clustered bootstrap CI and Core (20) tick
-- Panel B: Single-hue 20 x 7 per-task heatmap ordered hardest-first within Job and Skill,
-  plus a single text row for the 8 calibration checks
-- Intentional typography (Lato + JetBrains Mono), selectable-text SVG/PDF, 300 dpi PNG
+Shows mean score retained under a per-episode output-token budget across the 20 core
+tasks, split cleanly into Native CLI and Sandboxed four-tool loop panels on warm
+archival paper (#FAFAF8) using a restrained slate, charcoal, and copper palette.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from collections import defaultdict
 from pathlib import Path
@@ -19,55 +17,109 @@ from typing import Any
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.colors as mcolors
+import matplotlib.font_manager as fm
 import matplotlib.pyplot as plt
+import matplotlib.ticker as mticker
 import numpy as np
+from matplotlib.lines import Line2D
 
 from sem_env.scorecard import load_episodes
 from sem_env.tasks import ALL_TASK_SLUGS, TASK_SPECS
 
-SLATE_900 = "#0F172A"
-SLATE_700 = "#334155"
-SLATE_500 = "#64748B"
-SLATE_300 = "#CBD5E1"
-SLATE_200 = "#E2E8F0"
-SLATE_100 = "#F1F5F9"
-SLATE_50 = "#F8FAFC"
-BLUE_700 = "#1D4ED8"
-BLUE_600 = "#2563EB"
-BLUE_400 = "#60A5FA"
-BLUE_200 = "#BFDBFE"
-BLUE_100 = "#DBEAFE"
+PAPER = "#FAFAF8"
+RULE = "#E5E5E3"
+INK = "#1A1A1A"
+MUTED = "#4A4A4A"
+SLATE = "#3D5A80"
+SLATE_MID = "#6F8BAE"
+COPPER = "#B87333"
+AXIS = "#C9C9C5"
+
+CURVE_PALETTE = [
+    (SLATE, "#D8E2EC"),
+    (INK, "#DFDFDC"),
+    (SLATE_MID, "#E2E9F0"),
+    (COPPER, "#F2E2D2"),
+    ("#6B7F5E", "#E3E9DF"),
+]
 
 
-def _short_task(slug: str) -> str:
-    return slug.split("/", 1)[1] if "/" in slug else slug
+def _register_local_fonts() -> None:
+    font_dir = Path.home() / ".fonts"
+    for fname in ("SourceSans3-Regular.ttf", "SourceSans3-Semibold.ttf", "JetBrainsMono-Regular.ttf"):
+        fpath = font_dir / fname
+        if fpath.exists():
+            try:
+                fm.fontManager.addfont(str(fpath))
+            except Exception:
+                pass
 
 
-def _bootstrap_tier_ci(
+def _fmt_tokens(val: float) -> str:
+    if val >= 1000:
+        k = val / 1000.0
+        return f"{k:.0f}k" if k >= 10 else f"{k:.1f}k"
+    return f"{val:.0f}"
+
+
+def _short_label(name: str) -> str:
+    return (
+        name.replace("DeepSeek-V4.1-Flash", "DeepSeek V4.1")
+        .replace("Mistral-5-Flash", "Mistral 5")
+        .replace("Qwen4-35B-A3B", "Qwen4 35B")
+        .replace("Inkling-2-Mini", "Inkling 2")
+        .replace("Claude Sonnet 5.5", "Sonnet 5.5")
+    )
+
+
+def _bootstrap_budget_curve(
     eps: list[dict[str, Any]],
+    grid: np.ndarray,
     *,
     n_boot: int = 2000,
     seed: int = 2026,
-) -> tuple[float, float, float]:
-    """Return (mean, lo_90, hi_90) via clustered bootstrap over (task, seed) instances."""
-    by_inst: dict[tuple[str, int], list[float]] = defaultdict(list)
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Compute R(b) and 90% CI via clustered bootstrap over (task, seed) instances."""
+    by_inst: dict[tuple[str, int], list[tuple[float, float]]] = defaultdict(list)
     for e in eps:
-        by_inst[(str(e["task"]), int(e["seed"]))].append(float(e.get("score", 0.0)))
-    if not by_inst:
-        return 0.0, 0.0, 0.0
-    inst_means = np.array([float(np.mean(v)) for v in by_inst.values()], dtype=np.float64)
-    point = float(np.mean(inst_means))
+        by_inst[(str(e["task"]), int(e["seed"]))].append(
+            (float(e.get("score", 0.0)), float(e.get("completion_tokens", 0.0)))
+        )
+    keys = sorted(by_inst.keys())
+    if not keys:
+        z = np.zeros(len(grid), dtype=np.float64)
+        return z, z, z
+    inst_mat = np.zeros((len(keys), len(grid)), dtype=np.float64)
+    for idx, k in enumerate(keys):
+        pairs = by_inst[k]
+        sc = np.array([p[0] for p in pairs], dtype=np.float64)[:, None]
+        tk = np.array([p[1] for p in pairs], dtype=np.float64)[:, None]
+        inst_mat[idx] = np.mean(sc * (tk <= grid[None, :]), axis=0)
+    point = np.mean(inst_mat, axis=0)
     rng = np.random.default_rng(seed)
-    draws = rng.integers(0, len(inst_means), size=(n_boot, len(inst_means)))
-    boot = np.mean(inst_means[draws], axis=1)
-    return point, float(np.percentile(boot, 5.0)), float(np.percentile(boot, 95.0))
+    draws = rng.integers(0, len(keys), size=(n_boot, len(keys)))
+    boot = np.mean(inst_mat[draws], axis=1)
+    return point, np.percentile(boot, 5.0, axis=0), np.percentile(boot, 95.0, axis=0)
+
+
+def _spread_labels(ys: list[float], min_gap: float = 0.098, lo: float = 0.06, hi: float = 0.95) -> list[float]:
+    order = np.argsort(ys)
+    placed = [0.0] * len(ys)
+    cur = lo - min_gap
+    for idx in order:
+        y = max(float(ys[idx]), cur + min_gap)
+        placed[idx] = y
+        cur = y
+    overflow = max(placed) - hi if placed else 0.0
+    if overflow > 0:
+        placed = [max(lo, y - overflow) for y in placed]
+    return placed
 
 
 def _load_model_entry(label: str, path: Path, harness: str) -> tuple[dict[str, Any], int]:
     job_slugs = [s for s in ALL_TASK_SLUGS if TASK_SPECS[s].capability_tier == "job"]
     skill_slugs = [s for s in ALL_TASK_SLUGS if TASK_SPECS[s].capability_tier == "skill"]
-    gate_slugs = [s for s in ALL_TASK_SLUGS if TASK_SPECS[s].capability_tier == "prerequisite"]
+    cal_slugs = [s for s in ALL_TASK_SLUGS if TASK_SPECS[s].capability_tier == "prerequisite"]
 
     raw_eps, _gross = load_episodes(path)
     valid = [e for e in raw_eps if not e.get("error")]
@@ -77,36 +129,36 @@ def _load_model_entry(label: str, path: Path, harness: str) -> tuple[dict[str, A
     for e in valid:
         by_task[str(e["task"])].append(e)
 
-    job_eps = [e for e in valid if TASK_SPECS[str(e["task"])].capability_tier == "job"]
     core_eps = [e for e in valid if TASK_SPECS[str(e["task"])].capability_tier in ("job", "skill")]
     job_means = [float(np.mean([float(e["score"]) for e in by_task[s]])) for s in job_slugs if by_task.get(s)]
     skill_means = [float(np.mean([float(e["score"]) for e in by_task[s]])) for s in skill_slugs if by_task.get(s)]
     core_means = job_means + skill_means
-    gate_means = {s: float(np.mean([float(e["score"]) for e in by_task[s]])) for s in gate_slugs if by_task.get(s)}
-    gate_pass = sum(1 for v in gate_means.values() if v >= 0.95)
-
-    _, job_lo, job_hi = _bootstrap_tier_ci(job_eps)
-    job_mean = float(np.mean(job_means)) if job_means else 0.0
-    skill_mean = float(np.mean(skill_means)) if skill_means else 0.0
-    core_mean = float(np.mean(core_means)) if core_means else 0.0
-    core_n_per_task = int(round(len(core_eps) / max(1, len(core_means)))) if core_means else 0
+    cal_means = {s: float(np.mean([float(e["score"]) for e in by_task[s]])) for s in cal_slugs if by_task.get(s)}
+    cal_pass = sum(1 for v in cal_means.values() if v >= 0.95)
 
     return (
         {
             "label": label,
             "harness": harness,
-            "by_task": by_task,
-            "job_mean": job_mean,
-            "job_lo": job_lo,
-            "job_hi": job_hi,
-            "skill_mean": skill_mean,
-            "core_mean": core_mean,
-            "gate_pass": gate_pass,
-            "gate_total": len(gate_means),
-            "core_n_per_task": core_n_per_task,
+            "core_eps": core_eps,
+            "job_mean": float(np.mean(job_means)) if job_means else 0.0,
+            "skill_mean": float(np.mean(skill_means)) if skill_means else 0.0,
+            "core_mean": float(np.mean(core_means)) if core_means else 0.0,
+            "cal_pass": cal_pass,
+            "cal_total": len(cal_means),
+            "core_n_per_task": int(round(len(core_eps) / max(1, len(core_means)))) if core_means else 0,
+            "trunc_rate": float(np.mean([bool(e.get("truncated", False)) for e in core_eps])) if core_eps else 0.0,
         },
         infra_errs,
     )
+
+
+def _sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
 
 
 def render_figure(
@@ -114,25 +166,27 @@ def render_figure(
     out_png: Path,
     out_svg: Path | None = None,
     out_pdf: Path | None = None,
+    out_webp: Path | None = None,
 ) -> dict[str, Any]:
+    _register_local_fonts()
     plt.rcParams.update({
         "font.family": "sans-serif",
-        "font.sans-serif": ["Lato", "IBM Plex Sans", "DejaVu Sans"],
+        "font.sans-serif": ["Source Sans 3", "Lato", "IBM Plex Sans", "DejaVu Sans"],
         "font.monospace": ["JetBrains Mono", "IBM Plex Mono", "DejaVu Sans Mono"],
-        "font.size": 8.5,
+        "font.style": "normal",
+        "mathtext.default": "regular",
+        "axes.edgecolor": AXIS,
         "axes.linewidth": 0.8,
-        "axes.spines.top": False,
-        "axes.spines.right": False,
-        "axes.edgecolor": SLATE_300,
-        "xtick.color": SLATE_500,
-        "ytick.color": SLATE_700,
+        "axes.facecolor": PAPER,
+        "figure.facecolor": PAPER,
+        "savefig.facecolor": PAPER,
+        "xtick.color": MUTED,
+        "ytick.color": MUTED,
+        "text.color": INK,
         "svg.fonttype": "none",
         "pdf.fonttype": 42,
         "ps.fonttype": 42,
     })
-
-    job_slugs = [s for s in ALL_TASK_SLUGS if TASK_SPECS[s].capability_tier == "job"]
-    skill_slugs = [s for s in ALL_TASK_SLUGS if TASK_SPECS[s].capability_tier == "skill"]
 
     loaded: list[dict[str, Any]] = []
     infra_errors_total = 0
@@ -141,285 +195,214 @@ def render_figure(
         loaded.append(rec)
         infra_errors_total += errs
 
-    native_models = sorted([m for m in loaded if m["harness"] == "native_cli"], key=lambda x: x["job_mean"], reverse=True)
-    loop_models = sorted([m for m in loaded if m["harness"] != "native_cli"], key=lambda x: x["job_mean"], reverse=True)
-    ordered = native_models + loop_models
+    native = sorted([m for m in loaded if m["harness"] == "native_cli"], key=lambda x: x["core_mean"], reverse=True)
+    loop = sorted([m for m in loaded if m["harness"] != "native_cli"], key=lambda x: x["core_mean"], reverse=True)
+    groups: list[tuple[str, list[dict[str, Any]], bool]] = []
+    if native:
+        n_nat = native[0]["core_n_per_task"]
+        groups.append((f"Native CLI ({n_nat} episodes per task)", native, True))
+    if loop:
+        n_lp = loop[0]["core_n_per_task"]
+        groups.append((f"Sandboxed four-tool loop ({n_lp} episodes per task)", loop, False))
 
-    fig = plt.figure(figsize=(15.0, 9.0), facecolor="white")
-    gs = fig.add_gridspec(1, 2, width_ratios=[0.96, 1.32], wspace=0.40, left=0.115, right=0.975, top=0.785, bottom=0.105)
-    ax_a = fig.add_subplot(gs[0, 0])
-    ax_b = fig.add_subplot(gs[0, 1])
+    all_toks = [
+        float(e.get("completion_tokens", 0.0))
+        for m in loaded
+        for e in m["core_eps"]
+        if float(e.get("completion_tokens", 0.0)) > 0
+    ]
+    lo_tok = 2000.0
+    hi_tok = max(all_toks) * 1.10 if all_toks else 160000.0
+    grid = np.geomspace(lo_tok, hi_tok, 260)
 
-    # ---------------- PANEL A: Two-Block Summary (Job Mean + 90% CI, Core Tick) ----------------
-    row_ys: list[tuple[dict[str, Any], float]] = []
-    block_headers: list[tuple[str, float]] = []
-    y_cur = 0.0
-    if native_models:
-        n_nat = native_models[0]["core_n_per_task"]
-        block_headers.append((f"NATIVE CLI  ({n_nat} EPISODES / CORE TASK)", y_cur - 0.72))
-        for m in native_models:
-            row_ys.append((m, y_cur))
-            y_cur += 1.0
-    if native_models and loop_models:
-        y_cur += 0.95
-    if loop_models:
-        n_lp = loop_models[0]["core_n_per_task"]
-        block_headers.append((f"SANDBOXED 4-TOOL LOOP  ({n_lp} EPISODES / CORE TASK)", y_cur - 0.72))
-        for m in loop_models:
-            row_ys.append((m, y_cur))
-            y_cur += 1.0
-
-    ax_a.axvline(0.80, color=SLATE_300, ls="--", lw=1.0, zorder=1)
-    ax_a.text(0.812, -1.08, "pass 0.80", fontsize=7.6, color=SLATE_500, va="center")
-
-    for hdr, hy in block_headers:
-        ax_a.text(0.0, hy, hdr, fontsize=7.2, fontweight="bold", color=SLATE_500, va="center", ha="left")
-
-    for idx, (m, y) in enumerate(row_ys):
-        if idx % 2 == 0:
-            ax_a.axhspan(y - 0.44, y + 0.44, color=SLATE_50, zorder=0)
-        is_native = m["harness"] == "native_cli"
-        # 90% clustered bootstrap interval for Job (8)
-        ax_a.plot([m["job_lo"], m["job_hi"]], [y, y], color=BLUE_400 if is_native else BLUE_600, lw=2.0, alpha=0.85, zorder=3)
-        # Subtle tick for Core (20)
-        ax_a.plot([m["core_mean"], m["core_mean"]], [y - 0.21, y + 0.21], color=SLATE_700, lw=1.7, zorder=4)
-        # Large Job (8) marker: hollow for native CLI, filled for 4-tool loop
-        ax_a.scatter(
-            [m["job_mean"]],
-            [y],
-            facecolor="white" if is_native else BLUE_600,
-            edgecolor=BLUE_700,
-            marker="o",
-            s=76,
-            linewidth=1.8,
-            zorder=5,
-        )
-        # Clean right-hand numeric column (Job | Core)
-        ax_a.text(
-            1.05,
-            y,
-            f"{m['job_mean']:.2f}   {m['core_mean']:.2f}",
-            fontsize=8.2,
-            fontfamily="monospace",
-            color=SLATE_900 if is_native else SLATE_700,
-            va="center",
-            ha="left",
-        )
-
-    ax_a.text(1.05, -1.08, "Job", fontsize=7.6, fontweight="bold", color=SLATE_500, va="center", ha="left")
-    ax_a.text(1.225, -1.08, "Core", fontsize=7.6, fontweight="bold", color=SLATE_500, va="center", ha="left")
-
-    ax_a.set_yticks([y for _, y in row_ys])
-    ax_a.set_yticklabels([m["label"] for m, _ in row_ys], fontsize=8.8, color=SLATE_900)
-    ax_a.set_ylim(y_cur + 0.15, -1.45)
-    ax_a.set_xlim(-0.02, 1.38)
-    ax_a.set_xticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
-    ax_a.grid(axis="x", color=SLATE_100, lw=0.7, zorder=0)
-    ax_a.tick_params(axis="y", length=0, pad=7)
-    ax_a.spines["left"].set_visible(False)
-    ax_a.set_xlabel("Mean score (circle = Job 8 with 90% CI; tick = Core 20)", fontsize=8.6, color=SLATE_700, labelpad=8)
-
-    # Minimal legend in the open lower-right area of Panel A
-    h_nat = plt.Line2D([0], [0], marker="o", color="none", markerfacecolor="white", markeredgecolor=BLUE_700, markeredgewidth=1.8, markersize=7, label="Job (8), native CLI")
-    h_lp = plt.Line2D([0], [0], marker="o", color="none", markerfacecolor=BLUE_600, markeredgecolor=BLUE_700, markeredgewidth=1.5, markersize=7, label="Job (8), 4-tool loop")
-    h_core = plt.Line2D([0], [0], marker="|", color="none", markeredgecolor=SLATE_700, markeredgewidth=1.8, markersize=9, label="Core (20) mean")
-    leg = ax_a.legend(
-        handles=[h_nat, h_lp, h_core],
-        loc="lower right",
-        bbox_to_anchor=(0.74, 0.015),
-        frameon=True,
-        facecolor="white",
-        edgecolor=SLATE_200,
-        fontsize=7.6,
-        borderpad=0.5,
-        handletextpad=0.4,
+    two_panel = len(groups) == 2
+    fig = plt.figure(figsize=(11.5, 5.25), dpi=300, facecolor=PAPER)
+    fig.text(0.036, 0.956, "Zero-shot score retained under a token budget", fontsize=14.0, fontweight=600, color=INK, ha="left", va="top")
+    fig.text(
+        0.972,
+        0.950,
+        f"{len(loaded)} models, 20 core tasks, {infra_errors_total} infrastructure errors",
+        fontsize=8.8,
+        color=MUTED,
+        ha="right",
+        va="top",
     )
-    for t in leg.get_texts():
-        t.set_color(SLATE_700)
 
-    # ---------------- PANEL B: 20 x 7 Single-Hue Heatmap + Gate 8 Row ----------------
-    def _sort_hardest_first(slugs: list[str]) -> list[str]:
-        def key(s: str) -> float:
-            vals = [float(np.mean([float(e["score"]) for e in m["by_task"][s]])) for m in ordered if m["by_task"].get(s)]
-            return float(np.mean(vals)) if vals else 0.0
-        return sorted(slugs, key=key)
+    if two_panel:
+        rects = [[0.062, 0.145, 0.335, 0.635], [0.542, 0.145, 0.335, 0.635]]
+        hdr_xs = [0.036, 0.516]
+        prefixes = ["A  ", "B  "]
+    else:
+        rects = [[0.072, 0.145, 0.720, 0.635]]
+        hdr_xs = [0.036]
+        prefixes = [""]
 
-    sorted_job = _sort_hardest_first(job_slugs)
-    sorted_skill = _sort_hardest_first(skill_slugs)
+    stats_models: dict[str, Any] = {}
 
-    # Column x-positions with a clean gap between native CLI and 4-tool loop blocks
-    col_xs: list[float] = []
-    x_cur = 0.0
-    for idx, m in enumerate(ordered):
-        if native_models and loop_models and idx == len(native_models):
-            x_cur += 0.45
-        col_xs.append(x_cur)
-        x_cur += 1.0
+    for idx_g, (title, group, is_native) in enumerate(groups):
+        ax = fig.add_axes(rects[idx_g])
+        fig.text(
+            hdr_xs[idx_g],
+            0.818,
+            f"{prefixes[idx_g]}{title}",
+            fontsize=10.5,
+            fontweight=600,
+            color=SLATE if is_native else INK,
+            ha="left",
+            va="bottom",
+        )
 
-    # Row y-positions with whitespace bands between Job, Skill, and Gate 8
-    hm_rows: list[tuple[str, str, float]] = []
-    hm_headers: list[tuple[str, float]] = []
-    ry = 0.0
-    hm_headers.append(("LONG-HORIZON JOBS (8)", ry - 0.80))
-    for s in sorted_job:
-        hm_rows.append((s, _short_task(s), ry))
-        ry += 1.0
-    ry += 1.15
-    hm_headers.append(("TARGETED MICROSCOPY SKILLS (12)", ry - 0.80))
-    for s in sorted_skill:
-        hm_rows.append((s, _short_task(s), ry))
-        ry += 1.0
-    ry += 1.05
-    hm_headers.append(("CALIBRATION CHECKS (8)", ry - 0.72))
-    gate_ry = ry
-    hm_rows.append(("__GATE__", "checks >= 0.95", gate_ry))
+        ax.axhline(0.80, color=COPPER, ls=(0, (4, 3)), lw=1.0, zorder=1)
+        if idx_g == 0:
+            ax.text(lo_tok * 1.12, 0.818, "0.80 pass bar", fontsize=8.0, fontweight=600, color=COPPER, va="bottom", ha="left")
 
-    cmap = mcolors.LinearSegmentedColormap.from_list("sem_blue", [SLATE_50, BLUE_100, BLUE_400, BLUE_700])
-    cell_w, cell_h = 0.90, 0.84
+        right_ys: list[float] = []
+        right_meta: list[tuple[str, float, float, str]] = []
 
-    for slug, _lbl, y in hm_rows:
-        if slug == "__GATE__":
-            for m, cx in zip(ordered, col_xs):
-                txt = f"{m['gate_pass']}/{m['gate_total']}"
-                ax_b.text(
-                    cx,
-                    y,
-                    txt,
-                    fontsize=8.2,
-                    fontweight="bold",
-                    color=SLATE_900 if m["gate_pass"] == m["gate_total"] else "#B91C1C",
-                    va="center",
-                    ha="center",
-                )
-            continue
-        for m, cx in zip(ordered, col_xs):
-            eps = m["by_task"].get(slug)
-            if not eps:
-                continue
-            val = float(np.mean([float(e["score"]) for e in eps]))
-            rect = plt.Rectangle(
-                (cx - cell_w / 2.0, y - cell_h / 2.0),
-                cell_w,
-                cell_h,
-                facecolor=cmap(np.clip(val, 0.0, 1.0)),
-                edgecolor="white",
-                linewidth=0.8,
-                zorder=2,
+        for m_idx, m in enumerate(group):
+            col, fill = CURVE_PALETTE[m_idx % len(CURVE_PALETTE)]
+            pt, lo, hi = _bootstrap_budget_curve(m["core_eps"], grid)
+            final_r = float(pt[-1])
+            knee_idx = min(int(np.searchsorted(pt, 0.90 * final_r)), len(grid) - 1)
+            knee_tok = float(grid[knee_idx])
+            knee_r = float(pt[knee_idx])
+
+            ax.fill_between(grid, lo, hi, color=fill, alpha=0.45, lw=0, zorder=2)
+            ax.step(grid, pt, where="post", color=col, lw=2.0, zorder=4)
+            ax.scatter(
+                [knee_tok],
+                [knee_r],
+                facecolor=PAPER if is_native else col,
+                edgecolor=col,
+                marker="o",
+                s=44,
+                lw=1.5,
+                zorder=6,
             )
-            ax_b.add_patch(rect)
-            ax_b.text(
-                cx,
-                y,
-                f"{val:.2f}",
+            right_ys.append(final_r)
+            right_meta.append((m["label"], final_r, m["job_mean"], col))
+
+            stats_models[m["label"]] = {
+                "harness": m["harness"],
+                "core_mean": round(final_r, 4),
+                "job_mean": round(m["job_mean"], 4),
+                "skill_mean": round(m["skill_mean"], 4),
+                "calibration_passed": f"{m['cal_pass']}/{m['cal_total']}",
+                "knee_90_tokens": round(knee_tok, 0),
+                "trunc_rate": round(m["trunc_rate"], 4),
+            }
+
+        placed = _spread_labels(right_ys, min_gap=0.105, lo=0.06, hi=0.95)
+        for (lbl, core_v, job_v, col), py in zip(right_meta, placed):
+            ax.plot([hi_tok, hi_tok * 1.09], [core_v, py], color=col, lw=0.8, alpha=0.55, clip_on=False)
+            short = _short_label(lbl)
+            ax.text(
+                hi_tok * 1.15,
+                py + 0.015,
+                f"{short}  {core_v:.2f}",
+                fontsize=8.2,
+                fontweight=600,
+                color=col,
+                va="center",
+                ha="left",
+                clip_on=False,
+            )
+            ax.text(
+                hi_tok * 1.15,
+                py - 0.025,
+                f"jobs {job_v:.2f}",
                 fontsize=7.3,
                 fontfamily="monospace",
-                color="white" if val >= 0.62 else SLATE_900,
+                color=MUTED,
                 va="center",
-                ha="center",
-                zorder=3,
+                ha="left",
+                clip_on=False,
             )
 
-    for hdr, hy in hm_headers:
-        ax_b.text(-0.52, hy, hdr, fontsize=7.1, fontweight="bold", color=SLATE_500, va="center", ha="left")
-
-    # Block brackets cleanly above Panel B top column labels using x-data / y-axes transform
-    xtrans = ax_b.get_xaxis_transform()
-    if native_models:
-        nx0, nx1 = col_xs[0] - 0.42, col_xs[len(native_models) - 1] + 0.42
-        ax_b.plot([nx0, nx1], [1.072, 1.072], transform=xtrans, color=SLATE_300, lw=1.1, clip_on=False)
-        ax_b.text(0.5 * (nx0 + nx1), 1.084, f"Native CLI (n={native_models[0]['core_n_per_task']})", transform=xtrans, fontsize=7.5, fontweight="bold", color=SLATE_500, ha="center", va="bottom", clip_on=False)
-    if loop_models:
-        lx0, lx1 = col_xs[len(native_models)] - 0.42, col_xs[-1] + 0.42
-        ax_b.plot([lx0, lx1], [1.072, 1.072], transform=xtrans, color=SLATE_300, lw=1.1, clip_on=False)
-        ax_b.text(0.5 * (lx0 + lx1), 1.084, f"4-tool loop (n={loop_models[0]['core_n_per_task']})", transform=xtrans, fontsize=7.5, fontweight="bold", color=SLATE_500, ha="center", va="bottom", clip_on=False)
-
-    short_col_labels = [
-        m["label"]
-        .replace("Gemini 4 Neon", "Gemini 4\nNeon")
-        .replace("GPT 6.2 Sol", "GPT 6.2\nSol")
-        .replace("Claude Sonnet 5.5", "Claude\nSonnet 5.5")
-        .replace("DeepSeek-V4.1-Flash", "DeepSeek\nV4.1-Flash")
-        .replace("Mistral-5-Flash", "Mistral\n5-Flash")
-        .replace("Qwen4-35B-A3B", "Qwen4\n35B-A3B")
-        .replace("Inkling-2-Mini", "Inkling\n2-Mini")
-        for m in ordered
-    ]
-    ax_b.set_xticks(col_xs)
-    ax_b.set_xticklabels(short_col_labels, fontsize=7.4, color=SLATE_700)
-    ax_b.xaxis.tick_top()
-    ax_b.tick_params(axis="x", length=0, pad=5)
-
-    ax_b.set_yticks([r[2] for r in hm_rows])
-    ax_b.set_yticklabels([r[1] for r in hm_rows], fontsize=7.5, fontfamily="monospace", color=SLATE_700)
-    ax_b.tick_params(axis="y", length=0, pad=6)
-    ax_b.set_xlim(-0.55, col_xs[-1] + 0.55)
-    ax_b.set_ylim(gate_ry + 0.72, -1.35)
-    for sp in ("top", "right", "bottom", "left"):
-        ax_b.spines[sp].set_visible(False)
-
-    # Align both panel headers on the exact same horizontal baseline
-    fig.text(ax_a.get_position().x0, 0.872, "A  Summary by harness block", fontsize=10.5, fontweight="bold", color=SLATE_900, ha="left", va="bottom")
-    fig.text(ax_b.get_position().x0, 0.872, "B  Per-task mean score (hardest first within tier)", fontsize=10.5, fontweight="bold", color=SLATE_900, ha="left", va="bottom")
-
-    # Narrative title + subtitle + honest caption
-    full_gate = sum(1 for m in ordered if m["gate_pass"] == m["gate_total"])
-    top_job = max(m["job_mean"] for m in ordered)
-    loop_jobs = [m["job_mean"] for m in loop_models]
-    fig.text(
-        0.04,
-        0.955,
-        "Zero-Shot SEM Characterization Baselines",
-        fontsize=13.8,
-        fontweight="bold",
-        color=SLATE_900,
-    )
-    if loop_jobs and native_models:
-        sub = (
-            f"{full_gate} of {len(ordered)} models clear all 8 calibration checks; long-horizon job scores span "
-            f"{min(loop_jobs):.2f} to {max(loop_jobs):.2f} in the 4-tool loop and up to {top_job:.2f} in native CLIs"
+        ax.set_xscale("log")
+        ax.set_xlim(lo_tok, hi_tok)
+        ax.set_ylim(-0.02, 1.03)
+        ax.set_xticks([2000, 5000, 10000, 20000, 50000, 100000])
+        ax.xaxis.set_major_formatter(mticker.FuncFormatter(lambda x, _: _fmt_tokens(x)))
+        ax.xaxis.set_minor_locator(mticker.NullLocator())
+        ax.set_yticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
+        ax.grid(axis="y", color=RULE, lw=0.65, zorder=0)
+        ax.grid(axis="x", color=RULE, lw=0.55, zorder=0)
+        ax.set_axisbelow(True)
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
+        ax.spines["left"].set_visible(False)
+        ax.tick_params(axis="x", labelsize=8.3, labelcolor=MUTED, color=AXIS, length=3, width=0.7)
+        ax.tick_params(axis="y", labelsize=8.3, labelcolor=MUTED, length=0, pad=6)
+        ax.set_xlabel(
+            "Reported output-token budget per episode (log scale)" if is_native else "Generated-token budget per episode (log scale)",
+            fontsize=8.5,
+            color=MUTED,
+            labelpad=7,
         )
-    else:
-        sub = f"{full_gate} of {len(ordered)} models clear all 8 calibration checks; long-horizon job scores reach {top_job:.2f}"
-    fig.text(0.04, 0.916, sub, fontsize=9.3, color=SLATE_500)
+        if idx_g == 0:
+            ax.set_ylabel("Mean score retained", fontsize=8.9, color=MUTED, labelpad=8)
+        else:
+            ax.set_yticklabels([])
 
-    fig.text(
-        0.04,
-        0.024,
-        f"Zero-shot scores on 28 synthetic SEM tasks with no training ({infra_errors_total} infrastructure errors). Hollow markers are native CLI runs (2 episodes per core task, 1 per calibration check);\n"
-        "filled markers are sandboxed 4-tool loop runs (4 episodes per task). Because harnesses differ, compare models within each block. Real-micrograph transfer is reported separately.",
-        fontsize=7.5,
-        color=SLATE_500,
-        linespacing=1.42,
+    # Quiet unframed key row cleanly beneath the title across both panels
+    fig.legend(
+        [
+            Line2D([], [], ls="none", marker="o", ms=5.2, mfc=PAPER, mec=SLATE, mew=1.4),
+            Line2D([], [], ls="none", marker="o", ms=5.2, mfc=SLATE, mec=SLATE, mew=1.0),
+        ],
+        ["90% of final score (native CLI)", "90% of final score (four-tool loop); bands show 90% bootstrap CI"],
+        loc="center left",
+        bbox_to_anchor=(0.032, 0.884),
+        ncol=2,
+        frameon=False,
+        fontsize=7.8,
+        labelcolor=[MUTED, MUTED],
+        handletextpad=0.35,
+        columnspacing=1.5,
+        handlelength=1.0,
+        borderaxespad=0.0,
     )
 
     out_png.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out_png, dpi=300, facecolor="white")
+    fig.savefig(out_png, dpi=300, facecolor=PAPER)
     if out_svg is not None:
         out_svg.parent.mkdir(parents=True, exist_ok=True)
-        fig.savefig(out_svg, facecolor="white")
+        fig.savefig(out_svg, facecolor=PAPER)
     if out_pdf is not None:
         out_pdf.parent.mkdir(parents=True, exist_ok=True)
-        fig.savefig(out_pdf, facecolor="white")
+        fig.savefig(out_pdf, facecolor=PAPER)
     plt.close(fig)
+
+    out_files: dict[str, Any] = {
+        "png": {"file": out_png.name, "bytes": out_png.stat().st_size, "sha256": _sha256_file(out_png)},
+    }
+    if out_webp is not None:
+        from PIL import Image
+
+        out_webp.parent.mkdir(parents=True, exist_ok=True)
+        with Image.open(out_png) as im:
+            w_px, h_px = im.size
+            im.save(out_webp, format="WEBP", lossless=True, quality=100)
+        out_files["png"]["width"] = w_px
+        out_files["png"]["height"] = h_px
+        out_files["webp"] = {
+            "file": out_webp.name,
+            "width": w_px,
+            "height": h_px,
+            "bytes": out_webp.stat().st_size,
+            "sha256": _sha256_file(out_webp),
+        }
 
     return {
         "infra_errors_excluded": infra_errors_total,
-        "models": {
-            m["label"]: {
-                "harness": m["harness"],
-                "job_mean": round(m["job_mean"], 4),
-                "job_ci90": [round(m["job_lo"], 4), round(m["job_hi"], 4)],
-                "skill_mean": round(m["skill_mean"], 4),
-                "core_mean": round(m["core_mean"], 4),
-                "gate_passed": f"{m['gate_pass']}/{m['gate_total']}",
-            }
-            for m in ordered
-        },
+        "files": out_files,
+        "models": stats_models,
     }
 
 
 def main() -> None:
-    p = argparse.ArgumentParser(description="Plot zero-shot sem_env baseline figure from episodes.jsonl logs.")
+    p = argparse.ArgumentParser(description="Plot zero-shot sem_env reward curves from episodes.jsonl logs.")
     p.add_argument(
         "--native",
         action="append",
@@ -430,11 +413,12 @@ def main() -> None:
         "--model",
         action="append",
         default=[],
-        help="Sandboxed 4-tool loop model formatted as 'DisplayName=/path/to/synth_episodes.jsonl'. Repeatable.",
+        help="Sandboxed four-tool loop model formatted as 'DisplayName=/path/to/synth_episodes.jsonl'. Repeatable.",
     )
     p.add_argument("--out-png", required=True)
     p.add_argument("--out-svg", default=None)
     p.add_argument("--out-pdf", default=None)
+    p.add_argument("--out-webp", default=None)
     args = p.parse_args()
 
     entries: list[tuple[str, Path, str]] = []
@@ -452,6 +436,7 @@ def main() -> None:
         Path(args.out_png),
         Path(args.out_svg) if args.out_svg else None,
         Path(args.out_pdf) if args.out_pdf else None,
+        Path(args.out_webp) if args.out_webp else None,
     )
     print(json.dumps(stats, indent=2))
 

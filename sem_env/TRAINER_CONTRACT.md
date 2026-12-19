@@ -39,7 +39,7 @@ env.close()
 
 ## Horizon and capability tiers
 
-Each task carries both a horizon length (`tier`: `short`, `medium`, `long`) and a reporting capability tier (`capability_tier`: `job`, `skill`, `prerequisite`). Use `--tasks core` (`8` `job` plus `12` `skill` = `20` tasks) for RL training and capability evaluation, and `--tasks prereq` (`8` `prerequisite` tasks) as a fast calibration gate.
+Each task carries both a horizon length (`tier`: `short`, `medium`, `long`) and a reporting capability tier (`capability_tier`: `job`, `skill`, `prerequisite`). Use `--tasks core` (`8` `job` plus `12` `skill` = `20` tasks) for RL training and capability evaluation, and `--tasks prereq` (`8` `prerequisite` tasks) for calibration checks.
 
 | Horizon (`tier`) | Tasks | Turn cap |
 |---|---|---|
@@ -49,11 +49,11 @@ Each task carries both a horizon length (`tier`: `short`, `medium`, `long`) and 
 
 ## Reward contract
 
-- Every synthetic task returns a scalar `score` in `[0.0, 1.0]` and a boolean `passed` requiring `score >= 0.80` plus task-specific scientific gates (intercept band, over-split, over-merge, disconnected slivers).
+- Every synthetic task returns a scalar `score` in `[0.0, 1.0]` and a boolean `passed` requiring `score >= 0.80` plus task-specific physical checks (intercept band, over-split, over-merge, disconnected slivers).
 - Classification tasks use chance-normalized balanced accuracy (`max(0, (BA - 1/K) / (1 - 1/K))`), so any constant-class predictor scores `0.0`.
 - Critique tasks use set F1 or pairwise cluster F1, penalizing both empty predictions and list-everything predictions.
-- Synthetic mapping tasks combine Panoptic Quality (`0.65`), exclusion IoU (`0.20`), and interior report plus porous Hilliard intercept consistency (`0.15`), with hard-fail zeros on footer leakage, missing files, broken pixel accounting, thin carved moats, schema parity drift, severe fragmentation, and periodic lattice cheating (`FFT ratio >= 500` or Panoptic Quality `< 0.15`).
-- Real `mapping/specimen-two-field` uses a gated self-consistency formula (`grade_real_specimen_two_field` in `eval_real.py`) combining `0.20` frame-check fraction across 10 objective checks (scale, footer, pixel accounting, zero moats, non-periodicity, 4-connectivity, non-degeneracy, detector-aware boundary edge anchoring, annealed Rubric G2 fine-tail bounds, and Rubric G5 bundle parity and power flag), gated `0.40` cross-scale `D_A50_reported_um` agreement (`1.0` inside `<= 35%` spread, linear decay to `0.0` at `>= 70%`), and consistency-gated `0.40` specimen report parity. Failing any frame check caps score below `0.20`, coarse over-merging above `4.16 um` caps score at `0.60` and withholds `passed`, disagreeing maps score strictly below `0.60`, and `passed` requires `score == 1.0`.
+- Synthetic mapping tasks combine Panoptic Quality (`0.65`), exclusion IoU (`0.20`), and interior report plus porous Hilliard intercept consistency (`0.15`), scoring `0.0` on footer leakage, missing files, broken pixel accounting, thin carved moats, schema parity drift, severe fragmentation, and periodic lattice cheating (`FFT ratio >= 500` or Panoptic Quality `< 0.15`).
+- Real `mapping/specimen-two-field` (`grade_real_specimen_two_field` in `eval_real.py`) combines `0.20` frame-check fraction across 10 objective checks (scale, footer, pixel accounting, zero moats, non-periodicity, 4-connectivity, non-degeneracy, detector-aware boundary edge anchoring, annealed fine-tail size bounds, and bundle parity with sample-power flag), `0.40` cross-scale `D_A50_reported_um` agreement (`1.0` inside `<= 35%` spread, linear decay to `0.0` at `>= 70%`), and `0.40` specimen report parity. Failing any frame check caps score below `0.20`, coarse over-merging above `4.16 um` caps score at `0.60` and sets `passed=False`, disagreeing maps score strictly below `0.60`, and `passed` requires `score == 1.0`.
 - Repair tasks score `max(0, (Q_after - Q_base) / max(1e-4, Q_target - Q_base))` and log boundary drift outside faulted regions (`untouched_drift_px`), so copying unchanged scores `0.0` and obeying false peer critiques degrades score below `0.35`.
 
 ## Style splits and sealed holdout
