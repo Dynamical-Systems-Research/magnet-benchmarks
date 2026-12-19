@@ -2,6 +2,7 @@ model,dir,harness,n_synth,n_real,job_mean,skill_mean,core_mean,core_pass_at_1,ga
 gemini-4-neon,gemini_4_neon,native_cli,48,10,0.8795,0.9729,0.9355,0.825,8/8,34.0,46092.0,114941.0,506.0,440.97,0.0,0.0,1.0,True,SEM-043/SEM-041,1.0,True
 gpt-6.2-sol,gpt_6_2_sol,native_cli,48,10,0.8268,0.9566,0.9047,0.75,8/8,19.0,17918.0,39035.0,513.8,446.44,0.0,0.0,1.0,True,SEM-043/SEM-041,1.0,True
 claude-sonnet-5-5,claude_sonnet_5_5,native_cli,48,10,0.6705,0.7396,0.712,0.525,8/8,26.5,12675.0,52291.0,184.7,158.27,0.0,0.0,0.15,False,SEM-043/SEM-041,1.0,True
+muse-glimmer-1.5,muse_glimmer_1_5,4tool_loop,112,10,0.5273,0.7033,0.6329,0.375,8/8,57.0,20576.0,52285.6,551.1,415.63,0.075,19.4079,1.0,True,SEM-043/SEM-041,0.18,False
 deepseek-v4.1-flash,deepseek_v41_flash,4tool_loop,112,10,0.5175,0.7305,0.6453,0.4625,8/8,58.0,38996.0,80303.0,877.8,661.89,0.175,2.3919,0.19,False,SEM-046/SEM-047,0.15,False
 mistral-5-flash,mistral_5_flash,4tool_loop,112,10,0.4121,0.7439,0.6112,0.4875,8/8,58.0,24496.0,57433.0,1105.4,825.22,0.1125,4.0571,1.0,True,SEM-046/SEM-047,0.18,False
 qwen4-35b-a3b,qwen4_35b_a3b,4tool_loop,112,10,0.4089,0.7052,0.5866,0.375,8/8,53.0,33130.0,96713.0,363.2,286.59,0.05,5.0549,0.4712,False,SEM-046/SEM-047,0.17,False

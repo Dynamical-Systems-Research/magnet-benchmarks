@@ -35,12 +35,14 @@ SLATE_MID = "#6F8BAE"
 COPPER = "#B87333"
 AXIS = "#C9C9C5"
 
+STONE = "#76746E"
+
 CURVE_PALETTE = [
     (SLATE, "#D8E2EC"),
     (INK, "#DFDFDC"),
     (SLATE_MID, "#E2E9F0"),
+    (STONE, "#E7E6E2"),
     (COPPER, "#F2E2D2"),
-    ("#6B7F5E", "#E3E9DF"),
 ]
 
 
@@ -64,7 +66,8 @@ def _fmt_tokens(val: float) -> str:
 
 def _short_label(name: str) -> str:
     return (
-        name.replace("DeepSeek-V4.1-Flash", "DeepSeek V4.1")
+        name.replace("Muse-Glimmer-1.5", "Muse 1.5")
+        .replace("DeepSeek-V4.1-Flash", "DeepSeek V4.1")
         .replace("Mistral-5-Flash", "Mistral 5")
         .replace("Qwen4-35B-A3B", "Qwen4 35B")
         .replace("Inkling-2-Mini", "Inkling 2")
@@ -102,17 +105,45 @@ def _bootstrap_budget_curve(
     return point, np.percentile(boot, 5.0, axis=0), np.percentile(boot, 95.0, axis=0)
 
 
-def _spread_labels(ys: list[float], min_gap: float = 0.098, lo: float = 0.06, hi: float = 0.95) -> list[float]:
-    order = np.argsort(ys)
-    placed = [0.0] * len(ys)
-    cur = lo - min_gap
-    for idx in order:
-        y = max(float(ys[idx]), cur + min_gap)
-        placed[idx] = y
-        cur = y
-    overflow = max(placed) - hi if placed else 0.0
-    if overflow > 0:
-        placed = [max(lo, y - overflow) for y in placed]
+def _spread_labels(ys: list[float], min_gap: float = 0.105, lo: float = 0.06, hi: float = 0.95) -> list[float]:
+    n = len(ys)
+    if n == 0:
+        return []
+    # Clamp label ceiling below the 0.80 pass bar when every curve in the panel finishes under 0.78
+    eff_hi = min(hi, 0.755) if max(ys) < 0.78 else hi
+    order = list(np.argsort(ys))
+    vals = [float(ys[i]) for i in order]
+    # Center-preserving relaxation so tight clusters fan symmetrically around their true y-values
+    for _ in range(40):
+        moved = False
+        for k in range(n - 1):
+            gap = vals[k + 1] - vals[k]
+            if gap < min_gap:
+                shift = 0.5 * (min_gap - gap)
+                vals[k] -= shift
+                vals[k + 1] += shift
+                moved = True
+        if vals[0] < lo:
+            delta = lo - vals[0]
+            vals = [v + delta for v in vals]
+            moved = True
+        if vals[-1] > eff_hi:
+            delta = vals[-1] - eff_hi
+            vals = [v - delta for v in vals]
+            moved = True
+        if not moved:
+            break
+    # Final hard monotonic forward/backward clamp
+    vals[0] = max(lo, vals[0])
+    for k in range(1, n):
+        vals[k] = max(vals[k], vals[k - 1] + min_gap)
+    if vals[-1] > eff_hi:
+        vals[-1] = eff_hi
+        for k in range(n - 2, -1, -1):
+            vals[k] = min(vals[k], vals[k + 1] - min_gap)
+    placed = [0.0] * n
+    for idx, v in zip(order, vals):
+        placed[idx] = v
     return placed
 
 
@@ -283,7 +314,7 @@ def render_figure(
                 "trunc_rate": round(m["trunc_rate"], 4),
             }
 
-        placed = _spread_labels(right_ys, min_gap=0.105, lo=0.06, hi=0.95)
+        placed = _spread_labels(right_ys, min_gap=0.108, lo=0.06, hi=0.95)
         for (lbl, core_v, job_v, col), py in zip(right_meta, placed):
             ax.plot([hi_tok, hi_tok * 1.09], [core_v, py], color=col, lw=0.8, alpha=0.55, clip_on=False)
             short = _short_label(lbl)

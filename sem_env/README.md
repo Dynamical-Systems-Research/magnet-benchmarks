@@ -22,12 +22,13 @@ Zero-shot baselines on synthetic Style A (`base_seed=3000`, `0` infra errors) an
 
 ### Sandboxed four-tool loop (`n=4` per task, `high` reasoning)
 
-| Model | `job` (8) | `skill` (12) | Core 20 (`p@1`) | Calibration (8) | Core p50 turns / out tok | Core mean wall | Real `SEM-038/036` | Real `SEM-046/047` |
+| Model | `job` (8) | `skill` (12) | Core 20 (`p@1`) | Calibration (8) | Core p50 turns / out tok | Core mean wall | Real `SEM-038/036` | Real pair 2 |
 |---|---|---|---|---|---|---|---|---|
-| `deepseek-v4.1-flash` | **0.518** | 0.731 | **0.645** (`0.46`) | 8 / 8 | 58 / 39k | 878 s | 0.19 | 0.15 |
-| `mistral-5-flash` | 0.412 | **0.744** | 0.611 (`0.49`) | 8 / 8 | 58 / 24k | 1105 s | 1.00 | 0.18 |
-| `qwen4-35b-a3b` | 0.409 | 0.705 | 0.587 (`0.38`) | 8 / 8 | 53 / 33k | 363 s | 0.47 | 0.17 |
-| `inkling-2-mini` | 0.093 | 0.430 | 0.295 (`0.17`) | 7 / 8 | 60 / 26k | 377 s | 0.18 | 0.00 |
+| `muse-glimmer-1.5` | **0.527** | 0.703 | 0.633 (`0.38`) | 8 / 8 | 57 / **21k** | 551 s | **1.00** | 0.18 (`043/041`) |
+| `deepseek-v4.1-flash` | 0.518 | 0.731 | **0.645** (`0.46`) | 8 / 8 | 58 / 39k | 878 s | 0.19 | 0.15 (`046/047`) |
+| `mistral-5-flash` | 0.412 | **0.744** | 0.611 (`0.49`) | 8 / 8 | 58 / 24k | 1105 s | **1.00** | 0.18 (`046/047`) |
+| `qwen4-35b-a3b` | 0.409 | 0.705 | 0.587 (`0.38`) | 8 / 8 | 53 / 33k | 363 s | 0.47 | 0.17 (`046/047`) |
+| `inkling-2-mini` | 0.093 | 0.430 | 0.295 (`0.17`) | 7 / 8 | 60 / 26k | 377 s | 0.18 | 0.00 (`046/047`) |
 
 ## How It Works
 
@@ -85,4 +86,4 @@ env.close()
 | [`TRAINER_CONTRACT.md`](TRAINER_CONTRACT.md) | `SemEnv` API, horizon and capability tiers, reward formulas, and `episodes.jsonl` schema |
 | [`GUIDE.md`](GUIDE.md) | Plain microscopy instructions and `summary.json` schema staged inside `/work` |
 | [`REAL_DATA_BOUNDARY.md`](REAL_DATA_BOUNDARY.md) | Public real-micrograph split (`60` plumbing vs `94` eval), deny-list, and transfer checks |
-| [`results/`](results/) | Seven-model zero-shot scorecards, plotting script, serving recipe, and sample trajectories |
+| [`results/`](results/) | Eight-model zero-shot scorecards, plotting script, serving recipe, and sample trajectories |
