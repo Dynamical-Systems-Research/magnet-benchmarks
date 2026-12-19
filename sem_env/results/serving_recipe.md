@@ -1,8 +1,6 @@
 # Serving and Baseline Recipe
 
-All seven zero-shot baselines in `sem_env/results/` were collected inference-only with zero training updates on identical synthetic (`base_seed=3000`, `Style A`) and real-micrograph transfer (`base_seed=6000`, `real_eval`) seeds.
-
-Because the two cohorts run under different agent harnesses, compare models within each harness block rather than pooling raw scores, turn counts, or token totals across blocks.
+All seven zero-shot baselines in `sem_env/results/` were collected inference-only on identical synthetic (`base_seed=3000`, `Style A`) and real-micrograph transfer (`base_seed=6000`, `real_eval`) seeds. Compare models within each harness block rather than pooling scores, turn counts, or token totals across blocks.
 
 ## Sandboxed 4-tool loop (open models)
 
@@ -15,40 +13,36 @@ Each open model ran `28` tasks x `2` seeds x `2` rollouts (`112` synthetic episo
 | `qwen/qwen4-35b-a3b` | `PrimeIntellect` | `0.6` | `0.95` | `16384` | `high` | `24` synth / `10` real |
 | `thinkingmachines/inkling-2-mini` | `PrimeIntellect` | `0.6` | `0.95` | `16384` | `high` | `24` synth / `10` real |
 
-Sampling and sandbox details.
+- `mistralai/mistral-5-flash` controls `top_p` internally when reasoning effort is enabled, so `--temperature none --top-p none` omits both fields.
+- Episodes run in isolated `--network none --rm --init` containers (`sem-env:latest`, `4g` memory cap, `512` PID limit, `180 s` per-command timeout) with four tools (`bash`, `read`, `write`, `edit`).
+- `read` returns JPEG previews constrained to `1024 x 684` (quality 90) with history pruning (keeping the 6 most recent images once active images exceed 12) and a `230000`-token context compaction ceiling.
 
-- `mistralai/mistral-5-flash` controls `top_p` internally when reasoning effort is enabled, so `--temperature none --top-p none` omits both fields cleanly.
-- Every episode runs in an isolated `--network none --rm --init` container (`sem-env:latest`, `4g` memory cap, `512` PID limit, `180 s` per-command timeout) with four tools (`bash`, `read`, `write`, `edit`).
-- Vision previews returned by `read` are JPEG thumbnails constrained to `1024 x 684` (quality 90) with batched history pruning (keeping the 6 most recent images whenever active images exceed 12) and a `230000`-token context compaction ceiling.
+## Native CLI cohort
 
-## Native CLI reference cohort (medium frontier models)
+Three models ran through first-party headless coding CLIs at `high` reasoning on the same staged workspace (`GUIDE.md`, task prompt, `inputs/`) and identical `SemEnv.grade()` verifier (`20` Core tasks x `2` seeds plus `8` Gate tasks x `1` seed = `48` synthetic episodes, plus `10` `real_eval` episodes per model).
 
-Three medium frontier models were run through their first-party headless coding CLIs at `high` reasoning against the exact same staged workspace (`GUIDE.md`, task prompt, and `inputs/`) and graded with the exact same `SemEnv.grade()` verifier (`20` Core tasks x `2` seeds x `1` rollout plus `8` Gate tasks x `1` seed x `1` rollout = `48` synthetic episodes, plus `10` `real_eval` episodes per model).
-
-| Model | First-party CLI | Reasoning setting | Synthetic episodes | Real episodes |
+| Model | First-party CLI | Reasoning | Synthetic episodes | Real episodes |
 |---|---|---|---|---|
 | `gemini-4-neon` | Antigravity CLI (`agy`) | `high` | `48` (`40` Core + `8` Gate) | `10` |
 | `gpt-6.2-sol` | Codex CLI (`codex`) | `high` | `48` (`40` Core + `8` Gate) | `10` |
 | `claude-sonnet-5-5` | Claude Code CLI (`claude`) | `high` | `48` (`40` Core + `8` Gate) | `10` |
 
-Notes on native CLI telemetry.
-
-- Turn counts, output tokens, and wallclock are recorded as reported by each CLI and are not normalized across harnesses.
-- Codex headless `--json` output omits image-view events from stdout, so image-view counts are not directly comparable for `gpt-6.2-sol`.
-- All three native CLI runs were verified at `0` infrastructure errors and `0%` truncation across all `174` episodes.
+- Turn counts, output tokens, and wallclock are reported natively by each CLI and are not normalized across harnesses.
+- Codex headless `--json` omits image-view events from stdout, so image-view counts are unreported for `gpt-6.2-sol`.
+- All `174` native CLI episodes completed with `0` infrastructure errors and `0%` truncation.
 
 ## Real-micrograph transfer notes
 
-All seven `real_eval` runs were graded with the upgraded deterministic rubric checks in `sem_env/eval_real.py` (detector-aware edge contrast without Sobel bias, Rubric G2 fine-tail bounds on annealed stages, Rubric G5 bundle parity and power flag, and coarse over-merge ceiling).
+All seven `real_eval` runs were graded with the deterministic rubric checks in `sem_env/eval_real.py` (detector-aware edge contrast without Sobel bias, annealed Rubric G2 fine-tail bounds, Rubric G5 bundle parity and power flag, and `4.16 um` coarse over-merge ceiling).
 
 - `SEM-038/SEM-036` (`seed=8401`, as-sintered SE pair) is the common like-for-like real two-field pair across all seven models.
-- `seed=8400` evaluated `SEM-046/SEM-047` (annealed RBSD pair) for the 4-tool open cohort and `SEM-043/SEM-041` (as-sintered SE pair) for the native CLI cohort following the two-field pair-selector update. The full 19-pair table is now frozen in `REAL_EVAL_TWO_FIELD_PAIRS_V1` inside `sem_env/eval_real.py`.
-- Passing deterministic gates on `real_eval` confirms physical and bundle consistency rather than full visual whole-grain topology acceptance.
-- Three real `intake/triage-surface` frames (`SEM-003` at `71.8 um` over `0.85 um` milled powder, plus `SEM-127` at `82.9 um` and `SEM-138` at `103.6 um` on porous `750 C` fractures) were unanimously flagged as unmeasurable by all three frontier models against the v1 field-width label rule. V1 labels remain frozen while those three frames undergo expert review.
+- `seed=8400` evaluated `SEM-046/SEM-047` (annealed RBSD pair) for the 4-tool open cohort and `SEM-043/SEM-041` (as-sintered SE pair) for the native CLI cohort; the 19-pair table is now frozen in `REAL_EVAL_TWO_FIELD_PAIRS_V1` inside `sem_env/eval_real.py`.
+- Clearing deterministic gates on `real_eval` confirms physical and bundle consistency rather than full visual topology acceptance.
+- Three real `intake/triage-surface` frames (`SEM-003` at `71.8 um` over `0.85 um` powder, `SEM-127` at `82.9 um`, and `SEM-138` at `103.6 um` on porous `750 C` fractures) were flagged unmeasurable by all three native CLI models against the v1 field-width rule; v1 labels remain frozen pending expert review.
 
 ## Running against local SGLang or vLLM
 
-`sem_env.env_runner` accepts `--base-url` and `--api-key-env` so the same rollout loop runs unmodified against any OpenAI-compatible serving endpoint.
+`sem_env.env_runner` accepts `--base-url` and `--api-key-env` for any OpenAI-compatible serving endpoint.
 
 ```bash
 python -m sem_env.env_runner \
@@ -71,8 +65,6 @@ python -m sem_env.scorecard runs/local_core.jsonl \
 ```
 
 ## Regenerating the baseline figure
-
-The two-panel zero-shot baseline figure reads directly from the committed JSONL logs with no hardcoded numbers.
 
 ```bash
 python sem_env/results/plot_baselines.py \

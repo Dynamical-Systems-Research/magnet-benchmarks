@@ -23,11 +23,12 @@ Whenever `eval_real.py` places a real image into `/work/inputs/`, it decodes the
 
 ## Deterministic transfer checks
 
-Real micrographs carry no dense ground-truth pixel masks, so real-transfer scores measure physical self-consistency rather than pixel-level accuracy and must always be reported separately from synthetic scores. `audit_real_transfer_outputs` and `grade_real_specimen_two_field` verify objective checks with zero VLM judges.
+Real micrographs carry no dense ground-truth pixel masks, so real-transfer scores measure physical self-consistency rather than pixel-level accuracy and must always be reported separately from synthetic scores. `audit_real_transfer_outputs` and `grade_real_specimen_two_field` verify objective checks deterministically.
 
 - Calibration accuracy within 2 percent of the manifest `pixel_size_nm`
 - Zero traced grains and clean abstention on `SEM-065-NdFeB_850C_Sample7_05`
 - Exact active-ROI shape matching `active_height_px` and `image_width_px` with 100 percent pixel accounting
 - Zero thin carved moats, 4-connectivity (no major disconnected fragments), and non-periodic segmentation (`FFT ratio < 500`)
-- Non-degenerate grain coverage (`N_interior >= 5`, no single grain exceeding 50% of active area, grain coverage `>= 40%`) and boundary anchoring to real image features (`boundary_edge_contrast > 1.12` across gradient, dark-groove black-hat, and bright-ridge top-hat responses)
-- Cross-magnification `D_A50_reported_um` consistency within 35 percent across overlapping fracture zoom pairs (`1.9x` to `3.3x` zoom, `17 um <= narrow HFW`, `wide HFW <= 120 um`), gated on passing all frame checks above and verified against `specimen_summary.json` parity
+- Non-degenerate grain coverage (`N_interior >= 5`, no single grain exceeding 50% of active area, grain coverage `>= 40%`) and detector-aware boundary anchoring (`boundary_edge_contrast > 1.12` using dark-groove black-hat on SE and black-hat or bright-ridge top-hat on BSE, RBSD, and CBS without Sobel gradient bias)
+- Rubric G2 fine-tail bounds on annealed stages (`D_n50 >= 2.2 um`, `D_A50_eval >= 2.8 um`, `frac_below_2um <= 0.30`), Rubric G5 bundle completeness and summary/CSV parity within 2.5 percent (`distribution_underpowered == (N_interior < 150)`), and a `4.16 um` coarse over-merge ceiling
+- Cross-magnification `D_A50_reported_um` consistency within 35 percent across the frozen 19-pair `REAL_EVAL_TWO_FIELD_PAIRS_V1` table (`1.9x` to `3.3x` zoom, `17 um <= narrow HFW`, `wide HFW <= 120 um`), gated on passing all frame checks above and verified against `specimen_summary.json` parity
