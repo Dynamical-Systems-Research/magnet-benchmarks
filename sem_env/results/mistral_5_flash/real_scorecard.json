@@ -8,8 +8,8 @@
   "n_tasks_scored": 5,
   "n_episodes": 10,
   "headline": {
-    "job_mean_score": 1.0,
-    "core_mean_score": 1.0,
+    "job_mean_score": 0.59,
+    "core_mean_score": 0.59,
     "core_tasks_scored": "1/20",
     "gate_passed": "3/4",
     "gate_failing": [
@@ -19,9 +19,9 @@
   "tiers": {
     "job": {
       "n_tasks": 1,
-      "mean_score": 1.0,
-      "pass_at_1": 1.0,
-      "pass_at_k": 1.0,
+      "mean_score": 0.59,
+      "pass_at_1": 0.5,
+      "pass_at_k": 0.5,
       "within_instance_std": 0.0,
       "wall_s_mean": 967.33
     },
@@ -35,14 +35,14 @@
     }
   },
   "overall": {
-    "mean_score": 0.9583,
-    "live_mean_score": 0.7916,
-    "pass_at_1": 0.9,
-    "pass_at_k": 0.9,
+    "mean_score": 0.8763,
+    "live_mean_score": 0.6908,
+    "pass_at_1": 0.8,
+    "pass_at_k": 0.8,
     "within_instance_std": 0.0,
     "rl_signal_counts": {
-      "saturated": 4,
-      "live": 1
+      "saturated": 3,
+      "live": 2
     },
     "turns_p50": 20.0,
     "turns_p90": 72.8,
@@ -75,13 +75,15 @@
     },
     "mapping": {
       "n_tasks": 2,
-      "mean_score": 1.0,
-      "pass_at_1": 1.0,
-      "pass_at_k": 1.0,
+      "mean_score": 0.795,
+      "pass_at_1": 0.75,
+      "pass_at_k": 0.75,
       "within_instance_std": 0.0
     }
   },
-  "hard_fail_totals": {},
+  "hard_fail_totals": {
+    "real_transfer_check_failed": 1
+  },
   "tag_totals": {
     "real_transfer": 2
   },
@@ -234,12 +236,12 @@
       "turn_cap": 180,
       "n_episodes": 2,
       "n_instances": 2,
-      "mean_score": 1.0,
-      "pass_at_1": 1.0,
-      "pass_at_k": 1.0,
+      "mean_score": 0.59,
+      "pass_at_1": 0.5,
+      "pass_at_k": 0.5,
       "within_instance_std": 0.0,
       "flat_group_share": 0.0,
-      "rl_signal": "saturated",
+      "rl_signal": "live",
       "turns_p50": 100.0,
       "turns_p90": 127.2,
       "turns_max": 134,
@@ -258,7 +260,9 @@
       "wall_s_p90": 1164.36,
       "wall_s_max": 1213.61,
       "cost_usd": 0.1934,
-      "hard_fails": {},
+      "hard_fails": {
+        "real_transfer_check_failed": 1
+      },
       "tags": {
         "real_transfer": 2
       }

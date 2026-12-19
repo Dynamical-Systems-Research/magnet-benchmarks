@@ -22,6 +22,7 @@ from PIL import Image
 
 from .eval_real import (
     FLAT_CONTROL_IMAGE_ID,
+    REAL_EVAL_TWO_FIELD_PAIRS_V1,
     audit_real_transfer_outputs,
     grade_real_specimen_two_field,
     load_real_records,
@@ -1149,22 +1150,31 @@ def build_instance(
 
     if task_slug == "mapping/specimen-two-field":
         if use_real:
-            recs = [r for r in load_real_records() if r["split"] == real_split and r.get("overlap_group") and r.get("surface_prep") in ("fracture", "fracture_rbsd_relief")]
-            by_og: dict[str, list[dict[str, Any]]] = {}
-            for r in recs:
-                by_og.setdefault(r["overlap_group"], []).append(r)
+            by_id = {r["image_id"]: r for r in load_real_records() if r["split"] == real_split}
             valid_pairs: list[tuple[dict[str, Any], dict[str, Any]]] = []
-            for _og, lst in sorted(by_og.items()):
-                s_lst = sorted(lst, key=lambda x: float(x["hfw_um"]), reverse=True)
-                for i in range(len(s_lst)):
-                    for j in range(i + 1, len(s_lst)):
-                        hw, hn = float(s_lst[i]["hfw_um"]), float(s_lst[j]["hfw_um"])
-                        ratio = hw / max(1e-6, hn)
-                        if 1.9 <= ratio <= 3.3 and 17.0 <= hn and hw <= 120.0:
-                            valid_pairs.append((s_lst[i], s_lst[j]))
+            if real_split == "real_eval":
+                for wid, nid in REAL_EVAL_TWO_FIELD_PAIRS_V1:
+                    if wid in by_id and nid in by_id:
+                        valid_pairs.append((by_id[wid], by_id[nid]))
             if not valid_pairs:
-                # Fallback to widest/narrowest if a custom split lacks pairs inside 1.9..3.3x
+                recs = [r for r in by_id.values() if r.get("overlap_group") and r.get("surface_prep") in ("fracture", "fracture_rbsd_relief")]
+                by_og: dict[str, list[dict[str, Any]]] = {}
+                for r in recs:
+                    by_og.setdefault(r["overlap_group"], []).append(r)
                 for _og, lst in sorted(by_og.items()):
+                    s_lst = sorted(lst, key=lambda x: float(x["hfw_um"]), reverse=True)
+                    for i in range(len(s_lst)):
+                        for j in range(i + 1, len(s_lst)):
+                            hw, hn = float(s_lst[i]["hfw_um"]), float(s_lst[j]["hfw_um"])
+                            ratio = hw / max(1e-6, hn)
+                            if 1.9 <= ratio <= 3.3 and 17.0 <= hn and hw <= 120.0:
+                                valid_pairs.append((s_lst[i], s_lst[j]))
+            if not valid_pairs:
+                recs = [r for r in by_id.values() if r.get("overlap_group") and r.get("surface_prep") in ("fracture", "fracture_rbsd_relief")]
+                by_og2: dict[str, list[dict[str, Any]]] = {}
+                for r in recs:
+                    by_og2.setdefault(r["overlap_group"], []).append(r)
+                for _og, lst in sorted(by_og2.items()):
                     s_lst = sorted(lst, key=lambda x: float(x["hfw_um"]), reverse=True)
                     if len(s_lst) >= 2 and float(s_lst[0]["hfw_um"]) >= 1.25 * float(s_lst[-1]["hfw_um"]):
                         valid_pairs.append((s_lst[0], s_lst[-1]))

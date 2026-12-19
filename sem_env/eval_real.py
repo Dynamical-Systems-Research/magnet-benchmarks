@@ -8,6 +8,7 @@ for held historical records and non-SEM optical frames.
 
 from __future__ import annotations
 
+import csv
 import hashlib
 import json
 import os
@@ -19,7 +20,7 @@ import numpy as np
 from PIL import Image
 
 from magnet_benchmarks import sem_release as sr
-from .grader import _check_4_connected, compute_summary, detect_periodicity_score, detect_thin_moats
+from .grader import CANONICAL_CSV_COLS, _check_4_connected, compute_summary, detect_periodicity_score, detect_thin_moats
 
 PKG_ROOT = Path(__file__).resolve().parent
 REPO_ROOT = PKG_ROOT.parent
@@ -153,19 +154,47 @@ def triage_label_for_real_record(row: dict[str, Any]) -> str | None:
     return None  # Blank unconfirmed surface_prep rows are excluded from deterministic triage
 
 
-def boundary_edge_contrast(img: np.ndarray, g: np.ndarray) -> float:
-    """Ratio of image boundary response on predicted seams to the worst of 8 half-grain shifts.
+SE_DETECTORS = frozenset({"SE", "SE2", "ETD", "INLENS"})
+COARSE_D_A50_CEILING_UM = 4.16  # 1.15 x 3.62 um (published rubric tolerance over max annealed anchor)
 
-    Takes the maximum over Sobel gradient, dark-groove black-hat, and bright-ridge top-hat
-    responses so BSE grooves/RE veins and SE bright edge ridges are all recognized while
-    image-independent masks (random Voronoi, fixed grids, single disks) remain near <= 1.09.
+# Versioned literal list of valid real_eval two-field pairs (1.9..3.3x ratio, narrow >= 17 um, wide <= 120 um)
+# Freezing the ordered list prevents future metadata/filter edits from shifting seed-to-pair mappings.
+REAL_EVAL_TWO_FIELD_PAIR_LIST_VERSION = "v1"
+REAL_EVAL_TWO_FIELD_PAIRS_V1: tuple[tuple[str, str], ...] = (
+    ("SEM-026-NdFeB_800_as-sintered_fracture_Sample5_05", "SEM-024-NdFeB_800_as-sintered_fracture_Sample5_03"),
+    ("SEM-025-NdFeB_800_as-sintered_fracture_Sample5_04", "SEM-024-NdFeB_800_as-sintered_fracture_Sample5_03"),
+    ("SEM-038-NdFeB_800_as-sintered_fracture_Sample6_05", "SEM-036-NdFeB_800_as-sintered_fracture_Sample6_03"),
+    ("SEM-037-NdFeB_800_as-sintered_fracture_Sample6_04", "SEM-036-NdFeB_800_as-sintered_fracture_Sample6_03"),
+    ("SEM-042-NdFeB_800_as-sintered_fracture_Sample6_09", "SEM-041-NdFeB_800_as-sintered_fracture_Sample6_08"),
+    ("SEM-043-NdFeB_800_as-sintered_fracture_Sample6_10", "SEM-041-NdFeB_800_as-sintered_fracture_Sample6_08"),
+    ("SEM-048-sample_7_1st_900_03", "SEM-046-sample_7_1st_900_01"),
+    ("SEM-046-sample_7_1st_900_01", "SEM-047-sample_7_1st_900_02"),
+    ("SEM-056-sample_7_2nd_520_05", "SEM-051-sample_7_2nd_520_00"),
+    ("SEM-056-sample_7_2nd_520_05", "SEM-052-sample_7_2nd_520_01"),
+    ("SEM-056-sample_7_2nd_520_05", "SEM-053-sample_7_2nd_520_02"),
+    ("SEM-072-NdFeB_850C_Sample7_Fracture_13", "SEM-073-NdFeB_850C_Sample7_Fracture_14"),
+    ("SEM-067-NdFeB_850C_Sample7_Fracture_08", "SEM-073-NdFeB_850C_Sample7_Fracture_14"),
+    ("SEM-128-Sample_2__750_as-sintered_Fracture_04", "SEM-125-Sample_2__750_as-sintered_Fracture_01"),
+    ("SEM-127-Sample_2__750_as-sintered_Fracture_03", "SEM-125-Sample_2__750_as-sintered_Fracture_01"),
+    ("SEM-125-Sample_2__750_as-sintered_Fracture_01", "SEM-126-Sample_2__750_as-sintered_Fracture_02"),
+    ("SEM-138-Sample_3__750_as-sintered_Fracture_04", "SEM-136-Sample_3__750_as-sintered_Fracture_02"),
+    ("SEM-137-Sample_3__750_as-sintered_Fracture_03", "SEM-136-Sample_3__750_as-sintered_Fracture_02"),
+    ("SEM-136-Sample_3__750_as-sintered_Fracture_02", "SEM-135-Sample_3__750_as-sintered_Fracture_01"),
+)
+
+
+def boundary_edge_contrast(img: np.ndarray, g: np.ndarray, detector: str = "SE") -> float:
+    """Detector-aware ratio of predicted boundary response to the worst of 8 half-grain shifts.
+
+    Drops Sobel gradient everywhere so monotonic brightness steps across single-crystal facets
+    do not inflate edge contrast. Uses dark-valley black-hat only on SE (preventing bright
+    charging-halo tracing) and max(black-hat, top-hat) on BSE/RBSD/CBS (dark grooves or bright
+    Nd-rich intergranular veins). Image-independent masks remain near <= 1.09.
     """
     f = img.astype(np.float32)
     sm = cv2.GaussianBlur(f, (0, 0), 1.5)
-    mag = np.hypot(*np.gradient(sm))
     k_morph = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))
     bh = cv2.morphologyEx(sm, cv2.MORPH_BLACKHAT, k_morph)
-    th = cv2.morphologyEx(sm, cv2.MORPH_TOPHAT, k_morph)
     b = np.zeros(g.shape, dtype=bool)
     b[:-1] |= g[:-1] != g[1:]
     b[:, :-1] |= g[:, :-1] != g[:, 1:]
@@ -178,7 +207,52 @@ def boundary_edge_contrast(img: np.ndarray, g: np.ndarray) -> float:
         vals = [float(field[np.roll(b, s, axis=(0, 1))].mean()) for s in shifts]
         return float(field[b].mean()) / max(1e-6, max(vals))
 
-    return float(max(_ratio(mag), _ratio(bh), _ratio(th)))
+    det = str(detector or "SE").strip().upper()
+    bh_r = _ratio(bh)
+    if det in SE_DETECTORS:
+        return float(bh_r)
+    th = cv2.morphologyEx(sm, cv2.MORPH_TOPHAT, k_morph)
+    return float(max(bh_r, _ratio(th)))
+
+
+def _check_real_g5_bundle(out_dir: Path, summary: dict[str, Any], recomp_gs: dict[str, Any]) -> bool:
+    """Published Rubric G5 parity check on real outputs: plate, grains.csv, and summary stats."""
+    plate_p = out_dir / "audit_plate.png"
+    csv_p = out_dir / "grains.csv"
+    if not (plate_p.is_file() and plate_p.stat().st_size > 1000):
+        return False
+    if not csv_p.is_file():
+        return False
+    try:
+        with csv_p.open("r", encoding="utf-8", newline="") as f:
+            rdr = csv.DictReader(f)
+            if list(rdr.fieldnames or []) != CANONICAL_CSV_COLS:
+                return False
+            if sum(1 for _ in rdr) != int(recomp_gs["N_total"]):
+                return False
+    except Exception:
+        return False
+    rep_gs = summary.get("grain_stats")
+    if not isinstance(rep_gs, dict):
+        return False
+    if int(rep_gs.get("N_interior", -1)) != int(recomp_gs["N_interior"]):
+        return False
+    if rep_gs.get("distribution_underpowered") is not bool(int(recomp_gs["N_interior"]) < 150):
+        return False
+    for rep_key, rec_key in (("D50_um", "D50_um"), ("D_A50_reported_um", "D_A50_reported_um")):
+        rec_val = float(recomp_gs.get(rec_key) or 0.0)
+        if rec_val <= 0.0:
+            continue
+        raw_v = rep_gs.get(rep_key)
+        if raw_v is None and rep_key == "D_A50_reported_um":
+            raw_v = rep_gs.get("D_A50_um")
+        try:
+            rep_val = float(raw_v)
+        except (TypeError, ValueError):
+            return False
+        if abs(rep_val - rec_val) > max(1e-3, 0.025 * rec_val):
+            return False
+    return True
 
 
 def audit_real_transfer_outputs(
@@ -246,12 +320,25 @@ def audit_real_transfer_outputs(
         if footer_clean:
             _, recomp = compute_summary(g, e, meta)
             gs_r = recomp["grain_stats"]
+            d50_um = float(gs_r.get("D50_um") or 0.0)
             d_a50 = gs_r.get("D_A50_reported_um") or gs_r.get("D_A50_um")
+            frac_lt2 = float(gs_r.get("frac_below_2um") or 0.0)
             disconn, max_frag = _check_4_connected(g)
             areas = np.bincount(g.ravel())[1:]
             src_img = np.asarray(Image.open(resolve_real_image_path(img_id, cache_dir=cache_dir)).convert("L"), dtype=np.uint8)[:ah, :aw]
-            edge_c = boundary_edge_contrast(src_img, g)
+            edge_c = boundary_edge_contrast(src_img, g, detector=str(meta.get("detector") or "SE"))
+            # Published Rubric Tier B feedstock bound: hard on annealed compacts, report-only on as-sintered
+            g2_enforced = str(meta.get("stage") or "").strip().lower() not in ("as_sintered", "powder", "")
+            g2_strict_pass = bool(
+                d50_um >= 2.2
+                and d_a50 is not None
+                and float(d_a50) >= 2.8
+                and frac_lt2 <= 0.30
+            )
+            g5_ok = _check_real_g5_bundle(out_dir, summary, gs_r)
             info["N_interior"] = int(gs_r["N_interior"])
+            info["D50_um"] = round(d50_um, 4)
+            info["frac_below_2um"] = round(frac_lt2, 4)
             info["checks"].update({
                 "connected_ok": bool(len(disconn) <= 2 and max_frag < 10),
                 "nondegenerate_ok": bool(
@@ -261,6 +348,10 @@ def audit_real_transfer_outputs(
                 ),
                 "edge_anchored_ok": bool(edge_c > 1.12),
                 "edge_contrast": round(edge_c, 3),
+                "g2_feed_ok": bool(g2_strict_pass or not g2_enforced),
+                "g2_enforced": g2_enforced,
+                "g2_strict_pass": g2_strict_pass,
+                "g5_bundle_ok": g5_ok,
             })
             info["D_A50_um"] = gs_r.get("D_A50_um")
             info["D_A50_reported_um"] = d_a50
@@ -295,6 +386,8 @@ REAL_FRAME_CHECK_KEYS = (
     "connected_ok",
     "nondegenerate_ok",
     "edge_anchored_ok",
+    "g2_feed_ok",
+    "g5_bundle_ok",
 )
 
 
@@ -373,24 +466,43 @@ def grade_real_specimen_two_field(
         )
 
     consistent = bool(gate and rel_spread <= 0.35)
+    coarse_flagged = bool(
+        (d_w is not None and float(d_w) > COARSE_D_A50_CEILING_UM)
+        or (d_n is not None and float(d_n) > COARSE_D_A50_CEILING_UM)
+    )
     score = round(
         0.20 * 0.5 * (frac_w + frac_n)
         + (0.40 * agree if gate else 0.0)
         + (0.40 * report if consistent else 0.0),
         4,
     )
-    passed = bool(consistent and report == 1.0)
+    if coarse_flagged:
+        score = min(score, 0.60)
+    passed = bool(consistent and report == 1.0 and not coarse_flagged)
+    hard_fails: list[str] = []
+    if not (consistent and report == 1.0):
+        hard_fails.append("real_transfer_check_failed")
+    if coarse_flagged:
+        hard_fails.append("coarse_overmerge_flagged")
     ovl_vals = list(rep.get("overlap_consistency", {}).values())
     return {
         "score": score,
         "passed": passed,
-        "hard_fails": [] if passed else ["real_transfer_check_failed"],
+        "hard_fails": hard_fails,
         "parts": {
+            "pair_list_version": REAL_EVAL_TWO_FIELD_PAIR_LIST_VERSION,
             "wide_image_id": wide_image_id,
             "narrow_image_id": narrow_image_id,
+            "wide_D_A50_um": round(float(d_w), 4) if d_w else None,
+            "narrow_D_A50_um": round(float(d_n), 4) if d_n else None,
+            "wide_D50_um": fr_w.get("D50_um"),
+            "narrow_D50_um": fr_n.get("D50_um"),
+            "wide_frac_below_2um": fr_w.get("frac_below_2um"),
+            "narrow_frac_below_2um": fr_n.get("frac_below_2um"),
             "wide_checks": chk_w,
             "narrow_checks": chk_n,
             "gate_passed": gate,
+            "coarse_flagged": coarse_flagged,
             "relative_spread": round(rel_spread, 4),
             "agree_score": round(agree, 4),
             "report_score": round(report, 4),

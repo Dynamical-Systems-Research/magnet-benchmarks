@@ -3,4 +3,4 @@ intake/read-data-bar,prerequisite,intake,short,30,2,2,1.0,1.0,1.0,0.0,0.0,satura
 intake/triage-surface,prerequisite,intake,medium,45,2,2,0.8125,0.5,0.5,0.0,0.0,live,29.5,34.7,36,8044.5,4055.0,16.0,38763.0,0.0,0.0,0.0,123.87,123.87,159.36,0.0091
 intake/find-overlapping-fields,prerequisite,intake,medium,60,2,2,1.0,1.0,1.0,0.0,0.0,saturated,36.5,40.1,41,23294.5,12956.5,13.0,54172.0,0.0,0.0,0.0,229.47,229.47,282.56,0.0228
 mapping/abstain-on-flat-control,prerequisite,mapping,long,80,2,2,1.0,1.0,1.0,0.0,0.0,saturated,24.5,25.7,26,7817.5,1937.0,8.0,28009.0,0.0,0.0,0.0,65.76,65.76,69.7,0.0088
-mapping/specimen-two-field,job,mapping,long,180,2,2,0.5813,0.5,0.5,0.0,0.0,live,145.0,161.8,166,78504.0,36892.5,51.5,138905.0,0.0,0.0,0.0,853.81,853.81,913.18,0.1135
+mapping/specimen-two-field,job,mapping,long,180,2,2,0.17,0.0,0.0,0.0,0.0,live,145.0,161.8,166,78504.0,36892.5,51.5,138905.0,0.0,0.0,0.0,853.81,853.81,913.18,0.1135

@@ -1,5 +1,8 @@
-model_tag,display_name,model_id,provider,synth_episodes,job_mean_score,skill_mean_score,core20_mean_score,core20_pass_at_1,gate_passed,core_turns_p50,core_out_tokens_p50,core_trunc_rate,synth_wall_s_mean,synth_wall_s_p50,synth_wall_s_p90,synth_cost_usd,synth_error_rate,real_episodes,real_specimen_two_field_mean,real_specimen_two_field_pass,real_wall_s_mean,real_cost_usd,real_mean_score,real_pass_at_1
-deepseek_v41_flash,DeepSeek-V4.1-Flash,deepseek/deepseek-v4.1-flash-1214,StepFun,112,0.5175,0.7305,0.6453,0.4625,8/8,58.0,39823.0,0.175,661.89,263.2,1963.96,2.3919,0.0,10,0.5813,1/2,261.39,0.1592,0.8788,0.8
-mistral_5_flash,Mistral-5-Flash,mistralai/mistral-5-flash,Mistral,112,0.4121,0.7439,0.6112,0.4875,8/8,58.0,24831.0,0.1125,825.22,474.21,2287.36,4.0571,0.0,10,1.0,2/2,262.08,0.2398,0.9583,0.9
-qwen4_35b_a3b,Qwen4-35B-A3B,qwen/qwen4-35b-a3b,PrimeIntellect,112,0.4089,0.7052,0.5866,0.375,8/8,54.0,33622.0,0.05,286.59,170.88,698.12,5.0549,0.0,10,0.3231,0/2,291.26,0.234,0.8271,0.7
-inkling_2_mini,Inkling-2-Mini,thinkingmachines/inkling-2-mini,PrimeIntellect,112,0.0929,0.4303,0.2953,0.175,7/8,60.0,25782.0,0.6875,303.46,210.03,850.78,12.6769,0.0,10,0.3,0/2,230.75,0.9139,0.7058,0.6
+model,dir,harness,n_synth,n_real,job_mean,skill_mean,core_mean,core_pass_at_1,gate_passed,core_turns_p50,core_out_tokens_p50,core_out_tokens_p90,core_wall_s_mean,all_wall_s_mean,core_trunc_rate,cost_usd,real_pair_038_036_score,real_pair_038_036_gates_cleared,real_s8400_pair,real_s8400_score,real_s8400_gates_cleared
+gemini-4-neon,gemini_4_neon,native_cli,48,10,0.8795,0.9729,0.9355,0.825,8/8,34.0,46092.0,114941.0,506.0,440.97,0.0,0.0,1.0,True,SEM-043/SEM-041,1.0,True
+gpt-6.2-sol,gpt_6_2_sol,native_cli,48,10,0.8268,0.9566,0.9047,0.75,8/8,19.0,17918.0,39035.0,513.8,446.44,0.0,0.0,1.0,True,SEM-043/SEM-041,1.0,True
+claude-sonnet-5-5,claude_sonnet_5_5,native_cli,48,10,0.6705,0.7396,0.712,0.525,8/8,26.5,12675.0,52291.0,184.7,158.27,0.0,0.0,0.15,False,SEM-043/SEM-041,1.0,True
+deepseek-v4.1-flash,deepseek_v41_flash,4tool_loop,112,10,0.5175,0.7305,0.6453,0.4625,8/8,58.0,38996.0,80303.0,877.8,661.89,0.175,2.3919,0.19,False,SEM-046/SEM-047,0.15,False
+mistral-5-flash,mistral_5_flash,4tool_loop,112,10,0.4121,0.7439,0.6112,0.4875,8/8,58.0,24496.0,57433.0,1105.4,825.22,0.1125,4.0571,1.0,True,SEM-046/SEM-047,0.18,False
+qwen4-35b-a3b,qwen4_35b_a3b,4tool_loop,112,10,0.4089,0.7052,0.5866,0.375,8/8,53.0,33130.0,96713.0,363.2,286.59,0.05,5.0549,0.4712,False,SEM-046/SEM-047,0.17,False
+inkling-2-mini,inkling_2_mini,4tool_loop,112,10,0.0929,0.4303,0.2953,0.175,7/8,60.0,25696.0,96352.0,377.1,303.46,0.6875,12.6769,0.18,False,SEM-046/SEM-047,0.0,False

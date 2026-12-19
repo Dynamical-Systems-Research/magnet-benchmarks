@@ -590,6 +590,25 @@ def test_11_real_periodicity_and_transfer_canaries(tmp_path: Path) -> None:
         assert res["passed"] is False, f"Degenerate mode {mode} unexpectedly passed real_eval"
         assert res["score"] < 0.60, f"Degenerate mode {mode} scored {res['score']} >= 0.60"
 
+    # Detector-aware boundary_edge_contrast: SE rejects bright ridges without dark valleys; BSE accepts both
+    from sem_env.eval_real import boundary_edge_contrast
+    rng_t = np.random.default_rng(7)
+    base_tex = np.clip(110 + rng_t.normal(0.0, 10.0, size=(128, 128)), 40, 200).astype(np.uint8)
+    syn_g = np.ones((128, 128), dtype=np.int32)
+    syn_g[36:92, 36:92] = 2
+    perim = np.zeros((128, 128), dtype=bool)
+    perim[35:38, 36:92] = perim[91:94, 36:92] = perim[36:92, 35:38] = perim[36:92, 91:94] = True
+
+    syn_halo = base_tex.copy()
+    syn_halo[perim] = 240  # bright ridge/vein without dark valley
+    assert boundary_edge_contrast(syn_halo, syn_g, detector="SE") <= 1.12
+    assert boundary_edge_contrast(syn_halo, syn_g, detector="BSE") > 1.50
+
+    syn_groove = base_tex.copy()
+    syn_groove[perim] = 15  # true dark intergranular groove
+    assert boundary_edge_contrast(syn_groove, syn_g, detector="SE") > 1.50
+    assert boundary_edge_contrast(syn_groove, syn_g, detector="RBSD") > 1.50
+
 
 # ---------------------------------------------------------------------------
 # Check 12: Repo hygiene firewall & zero restricted leaks across sem_env/

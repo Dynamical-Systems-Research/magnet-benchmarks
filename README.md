@@ -28,7 +28,7 @@ High-temperature electric motors usually rely on dysprosium or terbium to keep n
 | `validation/` | Pre-registered Cornell scoring protocol, parser diff, blind scorecard, and December 2026 simulation tables backing the preprint | [`validation/README.md`](validation/README.md) |
 | `releases/sem/` | Public manifest (`v1.1.0`, CC BY 4.0) and CLI download/verification guide for the 155 campaign images and 154 native TIFFs | [`releases/sem/README.md`](releases/sem/README.md) |
 | `skills/sem-grain-mapping/` | Open SEM grain-boundary mapping skill (`SKILL.md`) and independent blinded evaluation rubric (`RUBRIC.md`) | [`SKILL.md`](skills/sem-grain-mapping/SKILL.md) / [`RUBRIC.md`](skills/sem-grain-mapping/RUBRIC.md) |
-| `sem_env/` | Multi-turn multimodal SEM evaluation and RL environment, deterministic process-level grader, real-micrograph transfer checks, and 4-model inference baselines | [`sem_env/README.md`](sem_env/README.md) |
+| `sem_env/` | Multi-turn multimodal SEM evaluation and RL environment, deterministic process-level grader, real-micrograph transfer checks, and 7-model inference baselines | [`sem_env/README.md`](sem_env/README.md) |
 | `magnet_benchmarks/` | `numpy`-only aligned NdFeB demagnetization model across temperature, oblique fields, and machined-surface damage | [`magnet_benchmarks/curves.py`](magnet_benchmarks/curves.py) |
 | `viewer/` | Interactive Three.js 3D motor-magnet viewer and public benchmark bundles | [`viewer/README.md`](viewer/README.md) |
 | `viewer_pipeline/` | 3D nonlinear DOLFINx Maxwell FEM pipeline and bundle builder | [`viewer_pipeline/build_bundles.py`](viewer_pipeline/build_bundles.py) |

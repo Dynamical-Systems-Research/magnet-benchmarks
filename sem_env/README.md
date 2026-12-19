@@ -10,14 +10,24 @@ Automated materials qualification requires deciding whether a micrograph field i
 
 ![Zero-shot baseline overview](results/baseline_overview.png)
 
-Synthetic Style A (`base_seed=3000`, `2` seeds x `2` rollouts, `112` episodes per model, `0` infra errors) and separate real-micrograph transfer (`real_eval`, `base_seed=6000`, `10` episodes per model, gated self-consistency grader). Full scorecards, serving recipe, and sample trajectories live in [`results/`](results/).
+Zero-shot baselines across seven models on synthetic Style A (`base_seed=3000`, `0` infra errors) and separate real-micrograph transfer (`real_eval`, `base_seed=6000`, `10` episodes per model). Native CLI runs use `2` episodes per Core task (`1` per Gate task, `48` synthetic total) while sandboxed 4-tool loop runs use `4` episodes per task (`112` synthetic total). Compare models within each harness block; turns, output tokens, and wallclock are listed as reported by each harness. On real micrographs, `gates cleared` means deterministic physical and bundle checks passed rather than full visual topology review. Full scorecards and serving settings live in [`results/`](results/).
 
-| Model | `job` (8) | `skill` (12) | Core 20 (`p@1`) | Gate 8 | Core p50 turns / tok | Mean wall | `real_eval` job |
-|---|---|---|---|---|---|---|---|
-| `deepseek-v4.1-flash` | **0.518** | 0.731 | **0.645** (`0.46`) | 8 / 8 | 58 / 40k | 662 s | 0.581 (`1 / 2`) |
-| `mistral-5-flash` | 0.412 | **0.744** | 0.611 (`0.49`) | 8 / 8 | 58 / 25k | 825 s | **1.000** (`2 / 2`) |
-| `qwen4-35b-a3b` | 0.409 | 0.705 | 0.587 (`0.38`) | 8 / 8 | 54 / 34k | 287 s | 0.323 (`0 / 2`) |
-| `inkling-2-mini` | 0.093 | 0.430 | 0.295 (`0.17`) | 7 / 8 | 60 / 26k | 303 s | 0.300 (`0 / 2`) |
+### Native CLI (`n=2` per Core task, `high` reasoning)
+
+| Model | `job` (8) | `skill` (12) | Core 20 (`p@1`) | Gate 8 | Core p50 turns / tok | Core mean wall | Real `SEM-038/036` | Real `SEM-043/041` |
+|---|---|---|---|---|---|---|---|---|
+| `gemini-4-neon` | **0.880** | **0.973** | **0.935** (`0.82`) | 8 / 8 | 34 / 46k | 506 s | 1.00 (gates cleared) | 1.00 (gates cleared) |
+| `gpt-6.2-sol` | 0.827 | 0.957 | 0.905 (`0.75`) | 8 / 8 | 19 / 18k | 514 s | 1.00 (gates cleared) | 1.00 (gates cleared) |
+| `claude-sonnet-5-5` | 0.671 | 0.740 | 0.712 (`0.53`) | 8 / 8 | 26 / 13k | 185 s | 0.15 (failed) | 1.00 (gates cleared) |
+
+### Sandboxed 4-tool loop (`n=4` per task, `high` reasoning)
+
+| Model | `job` (8) | `skill` (12) | Core 20 (`p@1`) | Gate 8 | Core p50 turns / tok | Core mean wall | Real `SEM-038/036` | Real `SEM-046/047` |
+|---|---|---|---|---|---|---|---|---|
+| `deepseek-v4.1-flash` | **0.518** | 0.731 | **0.645** (`0.46`) | 8 / 8 | 58 / 39k | 878 s | 0.19 (failed) | 0.15 (failed) |
+| `mistral-5-flash` | 0.412 | **0.744** | 0.611 (`0.49`) | 8 / 8 | 58 / 24k | 1105 s | 1.00 (gates cleared) | 0.18 (failed) |
+| `qwen4-35b-a3b` | 0.409 | 0.705 | 0.587 (`0.38`) | 8 / 8 | 53 / 33k | 363 s | 0.47 (failed) | 0.17 (failed) |
+| `inkling-2-mini` | 0.093 | 0.430 | 0.295 (`0.17`) | 7 / 8 | 60 / 26k | 377 s | 0.18 (failed) | 0.00 (failed) |
 
 ## How It Works
 
@@ -64,10 +74,10 @@ env.close()
 
 ## Reporting
 
-- Headline `job_mean_score` (8 tasks) and `core_mean_score` (Core 20) from `scorecard.py`.
+- Headline `job_mean_score` (8 tasks) and `core_mean_score` (Core 20) from `scorecard.py`, separated by harness block.
 - Report Gate 8 as `n/8` tasks at mean score `>= 0.95`.
-- Report `real_eval` separately and never average it with synthetic scores.
-- Always state exact seeds, style, and episode counts alongside median tokens, turns, and wallclock.
+- Report `real_eval` separately by micrograph pair and never average it with synthetic scores.
+- Always state exact seeds, style, harness, and episode counts alongside median tokens, turns, and wallclock.
 
 ## Navigation
 
@@ -76,4 +86,4 @@ env.close()
 | [`TRAINER_CONTRACT.md`](TRAINER_CONTRACT.md) | `SemEnv` API, horizon and capability tiers, reward formulas, and `episodes.jsonl` schema |
 | [`GUIDE.md`](GUIDE.md) | Plain microscopy instructions and `summary.json` schema staged inside `/work` |
 | [`REAL_DATA_BOUNDARY.md`](REAL_DATA_BOUNDARY.md) | Public real-micrograph split (`60` plumbing vs `94` eval), deny-list, and transfer checks |
-| [`results/`](results/) | Four-model zero-shot scorecards, plotting script, serving recipe, and sanitized sample trajectories |
+| [`results/`](results/) | Seven-model zero-shot scorecards, plotting script, serving recipe, and sanitized sample trajectories |
