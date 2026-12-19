@@ -218,15 +218,6 @@ def render_figure(
     two_panel = len(groups) == 2
     fig = plt.figure(figsize=(11.5, 5.25), dpi=300, facecolor=PAPER)
     fig.text(0.036, 0.956, "Zero-shot score retained under a token budget", fontsize=14.0, fontweight=600, color=INK, ha="left", va="top")
-    fig.text(
-        0.972,
-        0.950,
-        f"{len(loaded)} models, 20 core tasks, {infra_errors_total} infrastructure errors",
-        fontsize=8.8,
-        color=MUTED,
-        ha="right",
-        va="top",
-    )
 
     if two_panel:
         rects = [[0.062, 0.145, 0.335, 0.635], [0.542, 0.145, 0.335, 0.635]]
