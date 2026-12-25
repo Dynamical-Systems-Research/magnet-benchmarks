@@ -67,7 +67,7 @@ def probe_episode_mechanics(ep: dict[str, Any], outputs_dir: Path | None) -> dic
         return {}
     obs = list(ledger.get("observations") or [])
 
-    if task == "investigation/closed-loop-qualification":
+    if task == "lab/qualify-process":
         world = create_qualification_world(seed, style=style)
         rank_map = {rid: idx + 1 for idx, rid in enumerate(world.nearest_routes)}
         levels_seen: dict[str, set[str]] = {k: set() for k in world.lever_names}
@@ -127,7 +127,7 @@ def probe_episode_mechanics(ep: dict[str, Any], outputs_dir: Path | None) -> dic
             "n_supporting_ids_cited": n_cited,
         }
 
-    if task == "investigation/discover-response-mechanism":
+    if task == "lab/discover-mechanism":
         ints = [o for o in obs if o.get("operation") == "intervene"]
         assays = [o for o in obs if o.get("operation") == "assay_archived_run"]
         n_interior = sum(
@@ -225,7 +225,7 @@ def _evaluate_episode_rules(
         })
 
     # Rule 5 (verification): Causal model prediction failure despite running >=3 experiments
-    if task == "investigation/discover-response-mechanism" and not passed and not hard_fails and int(parts.get("n_experiments", 0)) >= 3:
+    if task == "lab/discover-mechanism" and not passed and not hard_fails and int(parts.get("n_experiments", 0)) >= 3:
         findings.append({
             "rule_id": "causal_model_prediction_failure",
             "mast_axis": "verification",
@@ -388,7 +388,7 @@ def _mine_sdl2_dir(root: Path) -> list[dict[str, Any]]:
     return [{
         "source_format": "sdl2_episode",
         "source_path": str(root),
-        "task": str(s.get("task", "investigation/closed-loop-qualification")),
+        "task": str(s.get("task", "lab/qualify-process")),
         "style": str(s.get("style", "A")),
         "seed": int(s.get("seed", 0)),
         "rollout_idx": int(s.get("rollout_idx", 0)),

@@ -1,4 +1,4 @@
-"""Verification tests for the open Cornell MPMS-3 blind validation and December analysis release."""
+"""Verification tests for the open MPMS-3 blind validation and December analysis release."""
 
 from __future__ import annotations
 
@@ -10,13 +10,13 @@ import pathlib
 from magnet_benchmarks.curves import compute_curve_metrics
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
-RAW_DIR = REPO_ROOT / "data/raw/cornell_mpms3"
+RAW_DIR = REPO_ROOT / "data/raw/mpms3"
 CURVE_DIR = REPO_ROOT / "data/curves"
-VAL_CORNELL = REPO_ROOT / "validation/cornell"
+VAL_MPMS3 = REPO_ROOT / "validation/mpms3"
 VAL_DEC = REPO_ROOT / "validation/december_analysis"
 
 
-def test_cornell_raw_checksums_and_scorecard_parity() -> None:
+def test_mpms3_raw_checksums_and_scorecard_parity() -> None:
     sums_lines = [
         ln.strip()
         for ln in (RAW_DIR / "SHA256SUMS.txt").read_text(encoding="utf-8").splitlines()
@@ -31,7 +31,7 @@ def test_cornell_raw_checksums_and_scorecard_parity() -> None:
         assert hashlib.sha256(raw_file.read_bytes()).hexdigest() == digest
         expected_hashes[fname] = digest
 
-    scorecard = json.loads((VAL_CORNELL / "cornell_scorecard.json").read_text(encoding="utf-8"))
+    scorecard = json.loads((VAL_MPMS3 / "scorecard.json").read_text(encoding="utf-8"))
     assert len(scorecard["loops"]) == 6
     assert abs(scorecard["summary"]["mae_hci_all_kOe"]["direct"] - 0.283) < 0.002
     assert abs(scorecard["summary"]["mae_hci_all_kOe"]["linked"] - 0.481) < 0.002
@@ -60,10 +60,10 @@ def test_cornell_raw_checksums_and_scorecard_parity() -> None:
 
 
 def test_frozen_protocol_and_december_tables_present() -> None:
-    tpl = VAL_CORNELL / "PRE_REGISTERED_VERDICT_TEMPLATES.md"
+    tpl = VAL_MPMS3 / "PRE_REGISTERED_VERDICT_TEMPLATES.md"
     assert hashlib.sha256(tpl.read_bytes()).hexdigest() == "41dce313a423f1358a7a64824d6b72fdc05375cfb9091cc74278a7b79945dee3"
-    assert (VAL_CORNELL / "ingest_parser_patch_dec10.diff").is_file()
-    assert (VAL_CORNELL / "ingest_cornell_mpms3.py").is_file()
+    assert (VAL_MPMS3 / "ingest_parser_patch_dec10.diff").is_file()
+    assert (VAL_MPMS3 / "ingest.py").is_file()
 
     expected_dec = (
         "stage_progression_4um_20261204.csv",

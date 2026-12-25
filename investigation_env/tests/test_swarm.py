@@ -1,4 +1,4 @@
-"""Tests for optional 2-3 worker live_swarm adapter via real httpx.MockTransport + scorecard compat."""
+"""Tests for optional 2-3 worker swarm adapter via real httpx.MockTransport + scorecard compat."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from typing import Any
 import httpx
 import pytest
 
-from investigation_env.live_swarm import run_live_swarm_episode
+from investigation_env.swarm import run_live_swarm_episode
 from investigation_env.scorecard import build_scorecard
 
 
@@ -76,8 +76,8 @@ def test_live_swarm_cross_challenge_via_real_http_transport_and_scorecard_compat
         transport = httpx.MockTransport(_handler)
         async with httpx.AsyncClient(transport=transport) as client:
             return await run_live_swarm_episode(
-                protocol="swarm/live-cross-challenge",
-                task="intake/filter-instrument-stream",
+                protocol="swarm/cross-challenge",
+                task="intake/filter-streams",
                 seed=5000,
                 rollout_idx=2,
                 model="mock-model",
@@ -90,9 +90,9 @@ def test_live_swarm_cross_challenge_via_real_http_transport_and_scorecard_compat
 
     rec = asyncio.run(_run())
     assert len(seen_payloads) >= 6
-    assert rec["task"] == "intake/filter-instrument-stream"
+    assert rec["task"] == "intake/filter-streams"
     assert rec["rollout_idx"] == 2
-    assert rec["parts"]["swarm_protocol"] == "swarm/live-cross-challenge"
+    assert rec["parts"]["swarm_protocol"] == "swarm/cross-challenge"
     assert rec["parts"]["n_stages"] == 3
     assert rec["parts"]["board_messages"] >= 2
     assert rec["error"] == ""
@@ -100,7 +100,7 @@ def test_live_swarm_cross_challenge_via_real_http_transport_and_scorecard_compat
 
     sc = build_scorecard([rec])
     assert len(sc["tasks"]) == 1
-    assert sc["tasks"][0]["task"] == "intake/filter-instrument-stream"
+    assert sc["tasks"][0]["task"] == "intake/filter-streams"
 
 
 def test_live_swarm_wave1_budget_reserve_enforced_and_released(tmp_path: Path) -> None:
@@ -168,8 +168,8 @@ def test_live_swarm_wave1_budget_reserve_enforced_and_released(tmp_path: Path) -
         transport = httpx.MockTransport(_handler)
         async with httpx.AsyncClient(transport=transport) as client:
             return await run_live_swarm_episode(
-                protocol="swarm/live-cross-challenge",
-                task="investigation/discover-response-mechanism",
+                protocol="swarm/cross-challenge",
+                task="lab/discover-mechanism",
                 seed=5000,
                 model="mock-model",
                 sandbox_mode="local",
@@ -190,8 +190,8 @@ def test_live_swarm_refuses_local_and_invalid_reserve(tmp_path: Path) -> None:
     with pytest.raises(RuntimeError, match="Refusing local sandbox mode"):
         asyncio.run(
             run_live_swarm_episode(
-                protocol="swarm/live-adversarial-falsification",
-                task="investigation/closed-loop-qualification",
+                protocol="swarm/falsify",
+                task="lab/qualify-process",
                 seed=5000,
                 sandbox_mode="local",
                 allow_local_llm=False,
@@ -201,8 +201,8 @@ def test_live_swarm_refuses_local_and_invalid_reserve(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="challenger_reserve_frac"):
         asyncio.run(
             run_live_swarm_episode(
-                protocol="swarm/live-cross-challenge",
-                task="investigation/closed-loop-qualification",
+                protocol="swarm/cross-challenge",
+                task="lab/qualify-process",
                 seed=5000,
                 sandbox_mode="local",
                 allow_local_llm=True,

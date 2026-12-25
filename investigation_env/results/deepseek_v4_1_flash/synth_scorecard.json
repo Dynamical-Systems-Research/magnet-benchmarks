@@ -76,7 +76,7 @@
       "pass_at_k": 1.0,
       "within_instance_std": 0.0
     },
-    "investigation": {
+    "lab": {
       "n_tasks": 2,
       "mean_score": 0.33,
       "pass_at_1": 0.2969,
@@ -92,7 +92,7 @@
   },
   "tasks": [
     {
-      "task": "intake/filter-instrument-stream",
+      "task": "intake/filter-streams",
       "family": "intake",
       "tier": "short",
       "capability_tier": "prerequisite",
@@ -129,8 +129,8 @@
       "rl_variance_ok": false
     },
     {
-      "task": "investigation/closed-loop-qualification",
-      "family": "investigation",
+      "task": "lab/qualify-process",
+      "family": "lab",
       "tier": "long",
       "capability_tier": "job",
       "turn_cap": 180,
@@ -170,8 +170,8 @@
       "rl_variance_ok": false
     },
     {
-      "task": "investigation/discover-response-mechanism",
-      "family": "investigation",
+      "task": "lab/discover-mechanism",
+      "family": "lab",
       "tier": "long",
       "capability_tier": "job",
       "turn_cap": 140,

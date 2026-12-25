@@ -1,4 +1,4 @@
-"""Pure input-only reference solvers for all synthetic tasks + real Cornell benchmarks.
+"""Pure input-only reference solvers for all synthetic tasks + real MPMS-3 benchmarks.
 
 Every synthetic solver reads ONLY /work/inputs/ and interacts strictly via /work/lab/requests/
 (zero peeking at hidden truth). For `real/forecast-transfer`, historical_magnetics.csv covers
@@ -17,7 +17,7 @@ from typing import Any
 import numpy as np
 
 from .mailbox import GenericMailboxLab
-from .real_eval import _eval_adjudication_at_rho1, find_threshold_crossing
+from .real import _eval_adjudication_at_rho1, find_threshold_crossing
 from .worlds import apply_cgs_demag, extract_loop_metrics, parse_mpms3_dat, reading_pass_prob
 
 
@@ -33,7 +33,7 @@ def _lab_call(work_dir: Path, lab: GenericMailboxLab, req_id: str, payload: dict
 
 
 # ---------------------------------------------------------------------------
-# Gate: intake/filter-instrument-stream
+# Gate: intake/filter-streams
 # ---------------------------------------------------------------------------
 
 
@@ -95,7 +95,7 @@ def _solve_filter_streams(inputs_dir: Path) -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# Pure input-only sequential adaptive solver for closed-loop-qualification
+# Pure input-only sequential adaptive solver for lab/qualify-process
 # ---------------------------------------------------------------------------
 
 
@@ -219,7 +219,7 @@ def solve_closed_loop_qualification(work_dir: Path, lab: GenericMailboxLab) -> d
 
 
 # ---------------------------------------------------------------------------
-# Pure input-only solver for discover-response-mechanism
+# Pure input-only solver for lab/discover-mechanism
 # ---------------------------------------------------------------------------
 
 
@@ -289,7 +289,7 @@ def _solve_discover_mechanism(work_dir: Path, lab: GenericMailboxLab) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Real Cornell outcomes reference solvers
+# Real MPMS-3 outcomes reference solvers
 # ---------------------------------------------------------------------------
 
 
@@ -380,13 +380,13 @@ def run_oracle(task_slug: str, work_dir: Path, truth: dict[str, Any]) -> None:
     out = work_dir / "outputs"
     out.mkdir(parents=True, exist_ok=True)
 
-    if task_slug == "intake/filter-instrument-stream":
+    if task_slug == "intake/filter-streams":
         _write_json(out / "answer.json", _solve_filter_streams(inputs_dir))
         return
-    if task_slug == "investigation/closed-loop-qualification":
+    if task_slug == "lab/qualify-process":
         _write_json(out / "decision.json", solve_closed_loop_qualification(work_dir, truth["_mailbox_lab"]))
         return
-    if task_slug == "investigation/discover-response-mechanism":
+    if task_slug == "lab/discover-mechanism":
         _solve_discover_mechanism(work_dir, truth["_mailbox_lab"])
         return
     if task_slug == "real/adjudicate-loops":

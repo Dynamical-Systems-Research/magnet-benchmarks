@@ -1,12 +1,12 @@
 """Strict allow-list staging for real public experimental outcomes in magnet-benchmarks.
 
 Mirrors sem_env/REAL_DATA_BOUNDARY.md:
-  - real_plumbing (tested directly against dg11_3_300k_descending.csv; keeps Cornell loops strictly held out).
-  - real_eval (3 standalone real/ slugs representing three views of the single two-specimen Cornell campaign,
+  - real_plumbing (tested directly against dg11_3_300k_descending.csv; keeps blind MPMS-3 loops strictly held out).
+  - real_eval (3 standalone real/ slugs representing three views of the single two-specimen blind MPMS-3 campaign,
     NEVER included in synthetic `all` or `core` presets and NEVER used for RL training):
-      1. real/adjudicate-loops: 6 raw Cornell MPMS-3 .dat loops + frozen Nov 28 forecasts
-      2. real/forecast-transfer: pre-freeze recipes/densities/magnetics -> 18 measured Cornell targets
-      3. real/diagnose-anomaly: raw Cornell Sample7 293 K loop + silent unpatched pre-Dec-10 parser (zero fabricated lab)
+      1. real/adjudicate-loops: 6 raw MPMS-3 .dat loops + frozen Nov 28 forecasts
+      2. real/forecast-transfer: pre-freeze recipes/densities/magnetics -> 18 measured post-anneal targets
+      3. real/diagnose-anomaly: raw 293 K descending loop + silent unpatched pre-Dec-10 parser (zero fabricated lab)
 """
 
 from __future__ import annotations
@@ -123,7 +123,7 @@ def _repo_root() -> Path:
 
 
 def stage_real_plumbing_dg11(seed: int, inputs_dir: Path) -> tuple[str, dict[str, Any]]:
-    """Opaque-stage data/curves/dg11_3_300k_descending.csv strictly for intake plumbing checks (keeps Cornell loops held out)."""
+    """Opaque-stage data/curves/dg11_3_300k_descending.csv strictly for intake plumbing checks (keeps blind MPMS-3 loops held out)."""
     src = _repo_root() / "data" / "curves" / "dg11_3_300k_descending.csv"
     if not src.is_file():
         raise FileNotFoundError(f"Public descending curve not found: {src}")
@@ -167,7 +167,7 @@ def stage_real_plumbing_dg11(seed: int, inputs_dir: Path) -> tuple[str, dict[str
         "Write outputs/answer.json with key 'files' mapping the filename to {'rejected_row_indices': [int, ...], 'clean_metrics': {'br_kG', 'hci_kOe', 'bhmax_MGOe'}}."
     )
     return prompt, {
-        "task": "intake/filter-instrument-stream",
+        "task": "intake/filter-streams",
         "truth_files": {
             fname: {
                 "rejected_row_indices": [],
@@ -182,9 +182,9 @@ def stage_real_plumbing_dg11(seed: int, inputs_dir: Path) -> tuple[str, dict[str
 
 
 def stage_real_adjudicate_loops(inputs_dir: Path) -> tuple[str, dict[str, Any]]:
-    """Real Outcome #1 (real/adjudicate-loops): Six opaque Cornell MPMS-3 loops + allow-listed frozen Nov 28 forecasts."""
+    """Real Outcome #1 (real/adjudicate-loops): Six opaque MPMS-3 loops + allow-listed frozen Nov 28 forecasts."""
     root = _repo_root()
-    raw_dir = root / "data" / "raw" / "cornell_mpms3"
+    raw_dir = root / "data" / "raw" / "mpms3"
     pred_csv = root / "data" / "predictions.csv"
 
     loop_specs = [
@@ -312,7 +312,7 @@ def stage_real_adjudicate_loops(inputs_dir: Path) -> tuple[str, dict[str, Any]]:
 
 
 def stage_real_forecast_transfer(inputs_dir: Path) -> tuple[str, dict[str, Any]]:
-    """Real Outcome #2 (real/forecast-transfer): Pre-freeze tables -> 18 measured Cornell targets.
+    """Real Outcome #2 (real/forecast-transfer): Pre-freeze tables -> 18 measured post-anneal MPMS-3 targets.
 
     Note: historical_magnetics.csv covers 293-300 K only; elevated-temperature forecasts rely on
     domain thermal-scaling knowledge and are benchmarked honestly against the frozen Nov 28
@@ -371,11 +371,11 @@ def stage_real_forecast_transfer(inputs_dir: Path) -> tuple[str, dict[str, Any]]
                 "density_g_cm3": r["density_g_cm3"],
             })
 
-    sc_cornell = json.loads((root / "validation" / "cornell" / "cornell_scorecard.json").read_text(encoding="utf-8"))
+    sc_mpms3 = json.loads((root / "validation" / "mpms3" / "scorecard.json").read_text(encoding="utf-8"))
     target_pub = []
     target_truth: dict[str, float] = {}
     q_idx = 0
-    for lp in sc_cornell["loops"]:
+    for lp in sc_mpms3["loops"]:
         oid = "TARGET-1" if lp["specimen_id"] == "S-850-01" else "TARGET-2"
         tc = int(round(float(lp["temperature_C"])))
         for qty, val in [("Br_kG", lp["br_kG_int"]), ("Hci_kOe", lp["hci_kOe_int"]), ("BHmax_MGOe", lp["bhmax_MGOe_int"])]:
@@ -466,13 +466,13 @@ def stage_real_forecast_transfer(inputs_dir: Path) -> tuple[str, dict[str, Any]]
 
 
 def stage_real_diagnose_anomaly(inputs_dir: Path) -> tuple[str, dict[str, Any]]:
-    """Real Outcome #3 (real/diagnose-anomaly): Raw Cornell Sample7 293 K loop + silent pre-Dec-10 parser.
+    """Real Outcome #3 (real/diagnose-anomaly): Raw 293 K MPMS-3 loop + silent pre-Dec-10 parser.
 
     Zero answer-leaking comments, zero fabricated lab readings. Tests purely the real Dec 10 parser bug
-    from validation/cornell/ingest_parser_patch_dec10.diff against verified Cornell metrics.
+    from validation/mpms3/ingest_parser_patch_dec10.diff against verified MPMS-3 metrics.
     """
     root = _repo_root()
-    raw_fp = root / "data" / "raw" / "cornell_mpms3" / "Sample7_MvH_293K_1s_halfmm.dat"
+    raw_fp = root / "data" / "raw" / "mpms3" / "Sample7_MvH_293K_1s_halfmm.dat"
     parsed = parse_mpms3_dat(raw_fp.read_text(encoding="utf-8", errors="replace"))
     (inputs_dir / "raw_anomalous_loop.dat").write_text(parsed.sanitized_dat_text, encoding="utf-8")
 
@@ -520,8 +520,8 @@ def stage_real_diagnose_anomaly(inputs_dir: Path) -> tuple[str, dict[str, Any]]:
     exec(unpatched_parser, ns)
     apparent_metrics = ns["extract_loop_metrics"](inputs_dir / "raw_anomalous_loop.dat")
 
-    sc_cornell = json.loads((root / "validation" / "cornell" / "cornell_scorecard.json").read_text(encoding="utf-8"))
-    lp7 = next(lp for lp in sc_cornell["loops"] if lp["specimen_id"] == "S-850-01" and int(round(lp["temperature_C"])) == 20)
+    sc_mpms3 = json.loads((root / "validation" / "mpms3" / "scorecard.json").read_text(encoding="utf-8"))
+    lp7 = next(lp for lp in sc_mpms3["loops"] if lp["specimen_id"] == "S-850-01" and int(round(lp["temperature_C"])) == 20)
     true_br = round(float(lp7["br_kG_int"]), 3)
     true_hci = round(float(lp7["hci_kOe_int"]), 3)
     true_bhmax = round(float(lp7["bhmax_MGOe_int"]), 3)

@@ -1,4 +1,4 @@
-"""Tests for trace_miner (mine, mechanistic probes, three-gate packaging, sealed firewall, paired diff)."""
+"""Tests for miner (mine, mechanistic probes, three-gate packaging, sealed firewall, paired diff)."""
 
 from __future__ import annotations
 
@@ -11,15 +11,15 @@ import pytest
 from investigation_env.baselines import run_naive_baseline
 from investigation_env.oracles import run_oracle
 from investigation_env.tasks import build_instance, grade_instance
-from investigation_env.trace_miner import mine_traces, package_mined_cases, paired_behavioral_diff
+from investigation_env.miner import mine_traces, package_mined_cases, paired_behavioral_diff
 
 
 def _build_goldilocks_fixture(root: Path) -> Path:
-    """Create a synthetic episodes.jsonl + trajectory snapshots for discover-response-mechanism."""
+    """Create a synthetic episodes.jsonl + trajectory snapshots for lab/discover-mechanism."""
     traj_dir = root / "traj"
     traj_dir.mkdir(parents=True)
 
-    task = "investigation/discover-response-mechanism"
+    task = "lab/discover-mechanism"
     seed = 5008
     w_pass = root / "w_pass"
     _, tr = build_instance(task, seed, w_pass, style="A")
@@ -39,8 +39,8 @@ def _build_goldilocks_fixture(root: Path) -> Path:
         json.dumps(tr_f["_mailbox_lab"].export_authoritative_state(), indent=2) + "\n", encoding="utf-8"
     )
 
-    p_stem = "m__A__investigation__discover-response-mechanism__s5008__r0"
-    f_stem = "m__A__investigation__discover-response-mechanism__s5008__r1"
+    p_stem = "m__A__lab__discover-mechanism__s5008__r0"
+    f_stem = "m__A__lab__discover-mechanism__s5008__r1"
     (traj_dir / f"{p_stem}.json").write_text(json.dumps({"messages": [{"role": "assistant", "content": "ok"}]}), encoding="utf-8")
     (traj_dir / f"{f_stem}.json").write_text(json.dumps({
         "messages": [
@@ -78,7 +78,7 @@ def test_mine_and_package_trace_3_gates_and_sealed_firewall(tmp_path: Path) -> N
     assert manifest["n_records"] == 2
     assert manifest["n_failed"] == 1
     assert manifest["n_goldilocks_instances"] == 1
-    # Verify mechanistic ledger probe populated for passing discover-response-mechanism record
+    # Verify mechanistic ledger probe populated for passing lab/discover-mechanism record
     pass_rec = next(r for r in manifest["records"] if r["passed"])
     assert pass_rec["mechanics"]["n_interventions"] >= 6
     assert pass_rec["mechanics"]["n_interior_points"] >= 1
@@ -125,7 +125,7 @@ def test_mine_open_board_workspace_and_sdl2_layout(tmp_path: Path) -> None:
 
     sdl = tmp_path / "sdl2_ep"
     sdl.mkdir()
-    (sdl / "summary.json").write_text(json.dumps({"task": "investigation/closed-loop-qualification", "seed": 7, "model": "x"}), encoding="utf-8")
+    (sdl / "summary.json").write_text(json.dumps({"task": "lab/qualify-process", "seed": 7, "model": "x"}), encoding="utf-8")
     (sdl / "grade.json").write_text(json.dumps({"Outcome": True, "Supported": False}), encoding="utf-8")
     ms = mine_traces(sdl)
     assert ms["n_records"] == 1 and ms["n_failed"] == 1
@@ -136,8 +136,8 @@ def test_paired_behavioral_diff_bootstrap_ci() -> None:
     ea, eb = [], []
     for s in range(10):
         for r in range(2):
-            ea.append({"task": "investigation/closed-loop-qualification", "style": "A", "seed": s, "rollout_idx": r, "score": 0.0, "passed": False, "turns": 20, "completion_tokens": 2000, "wall_s": 20.0, "tags": ["wrong_restriction"]})
-            eb.append({"task": "investigation/closed-loop-qualification", "style": "A", "seed": s, "rollout_idx": r, "score": 1.0, "passed": True, "turns": 24, "completion_tokens": 3000, "wall_s": 25.0, "tags": []})
+            ea.append({"task": "lab/qualify-process", "style": "A", "seed": s, "rollout_idx": r, "score": 0.0, "passed": False, "turns": 20, "completion_tokens": 2000, "wall_s": 20.0, "tags": ["wrong_restriction"]})
+            eb.append({"task": "lab/qualify-process", "style": "A", "seed": s, "rollout_idx": r, "score": 1.0, "passed": True, "turns": 24, "completion_tokens": 3000, "wall_s": 25.0, "tags": []})
     diff = paired_behavioral_diff(ea, eb, n_boot=300, seed=42)
     assert diff["n_paired_instances"] == 10
     assert diff["metrics"]["score"]["delta_b_minus_a"] == 1.0
