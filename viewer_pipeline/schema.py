@@ -87,8 +87,6 @@ class BinaryBuffer:
         self.data.extend(fragment.data)
         return rebased
 
-    append_fragment = merge
-
     def write(self, directory, manifest):
         directory = Path(directory)
         payload = format_manifest(manifest)

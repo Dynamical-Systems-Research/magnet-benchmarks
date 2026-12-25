@@ -231,10 +231,10 @@ def render_figure(
     groups: list[tuple[str, list[dict[str, Any]], bool]] = []
     if native:
         n_nat = native[0]["core_n_per_task"]
-        groups.append((f"Native CLI ({n_nat} episodes per task)", native, True))
+        groups.append((f"Native CLI (n={n_nat})", native, True))
     if loop:
         n_lp = loop[0]["core_n_per_task"]
-        groups.append((f"Sandboxed four-tool loop ({n_lp} episodes per task)", loop, False))
+        groups.append((f"Four-tool loop (n={n_lp})", loop, False))
 
     all_toks = [
         float(e.get("completion_tokens", 0.0))
@@ -248,7 +248,7 @@ def render_figure(
 
     two_panel = len(groups) == 2
     fig = plt.figure(figsize=(11.5, 5.25), dpi=300, facecolor=PAPER)
-    fig.text(0.036, 0.956, "Zero-shot score retained under a token budget", fontsize=14.0, fontweight=600, color=INK, ha="left", va="top")
+    fig.text(0.036, 0.956, "Score vs token budget", fontsize=14.0, fontweight=600, color=INK, ha="left", va="top")
 
     if two_panel:
         rects = [[0.062, 0.145, 0.335, 0.635], [0.542, 0.145, 0.335, 0.635]]
@@ -357,13 +357,13 @@ def render_figure(
         ax.tick_params(axis="x", labelsize=8.3, labelcolor=MUTED, color=AXIS, length=3, width=0.7)
         ax.tick_params(axis="y", labelsize=8.3, labelcolor=MUTED, length=0, pad=6)
         ax.set_xlabel(
-            "Reported output-token budget per episode (log scale)" if is_native else "Generated-token budget per episode (log scale)",
+            "Output tokens (log)",
             fontsize=8.5,
             color=MUTED,
             labelpad=7,
         )
         if idx_g == 0:
-            ax.set_ylabel("Mean score retained", fontsize=8.9, color=MUTED, labelpad=8)
+            ax.set_ylabel("Score", fontsize=8.9, color=MUTED, labelpad=8)
         else:
             ax.set_yticklabels([])
 
@@ -373,7 +373,7 @@ def render_figure(
             Line2D([], [], ls="none", marker="o", ms=5.2, mfc=PAPER, mec=SLATE, mew=1.4),
             Line2D([], [], ls="none", marker="o", ms=5.2, mfc=SLATE, mec=SLATE, mew=1.0),
         ],
-        ["90% of final score (native CLI)", "90% of final score (four-tool loop); bands show 90% bootstrap CI"],
+        ["90% of final score (CLI)", "90% of final score (loop), 90% CI"],
         loc="center left",
         bbox_to_anchor=(0.032, 0.884),
         ncol=2,

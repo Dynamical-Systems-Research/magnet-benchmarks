@@ -8,9 +8,9 @@ Multi-turn multimodal evaluation and RL environment for scanning electron micros
 
 `sem_env` turns our open [characterization workflow](https://dynamicalsystems.ai/blog/scientist-steered-characterization-skills) ([`SKILL.md`](../skills/sem-grain-mapping/SKILL.md) and [`RUBRIC.md`](../skills/sem-grain-mapping/RUBRIC.md)) into 28 deterministically graded multi-turn tasks, backed by a 2.5D faceted synthetic simulator and 154 real CC BY 4.0 micrographs from [`Dynamical-Systems/magnet-benchmarks-sem`](https://huggingface.co/datasets/Dynamical-Systems/magnet-benchmarks-sem).
 
-![Zero-shot reward curves](results/baseline_overview.png)
+![Score vs token budget](results/baseline_overview.png)
 
-Zero-shot baselines on synthetic Style A (`base_seed=3000`, `0` infra errors) and two-field real-micrograph transfer (`real_eval`, `base_seed=6000`). Turns, output tokens, and wallclock are reported natively by each harness; `p@1` is the Core 20 episode pass rate (`score >= 0.80`). Real-micrograph pairs carry no pixel masks and are scored by physical consistency checks. Full scorecards and serving settings live in [`results/`](results/).
+Zero-shot baselines on synthetic Style A (`base_seed=3000`, `0` infra errors) and two-field real-micrograph transfer (`real_eval`, `base_seed=6000`). Frontier CLI runs (`0.91` to `0.94`) verify spec and grader solvability, while open-weight and Flash four-tool runs expose a wide RL headroom gap between single-step skills (`0.70` to `0.74`), multi-step jobs (`0.41` to `0.53`), and real two-field transfer (`0.00` to `0.18` on pair 2). Turns, output tokens, and wallclock are reported natively by each harness; `p@1` is the Core 20 episode pass rate (`score >= 0.80`). Real-micrograph pairs carry no pixel masks and are scored by physical consistency checks. Full scorecards and serving settings live in [`results/`](results/).
 
 ### Native CLI (`n=2` per core task, `high` reasoning)
 

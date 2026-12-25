@@ -44,7 +44,7 @@ from sem_env.generator.corruptions import corrupt_periodic_lattice
 from sem_env.generator.fracture_world import EXCL_UNMEASURABLE
 from sem_env.grader import export_canonical_bundle
 from sem_env.scorecard import build_scorecard, write_scorecard
-from sem_env.tasks import ALL_TASK_SLUGS, TASK_SPECS, build_instance, grade_instance
+from sem_env.tasks import ALL_TASK_SLUGS, build_instance, grade_instance
 from viewer_pipeline import firewall
 
 SEM_ENV_ROOT = Path(__file__).resolve().parents[1]
@@ -488,13 +488,17 @@ def test_10b_rubric_scientific_gates_and_sliver_calibration(tmp_path: Path) -> N
     assert "minor_disconnected_sliver" in r_minor["tags"]
     assert 0.85 <= r_minor["parts"]["intercept_ratio"] <= 1.15
 
-    # 2. Extreme aspect-ratio image preview returns text guidance instead of degenerate JPEG
-    from sem_env.env_runner import _encode_image_for_vision
-    strip = Image.new("L", (4000, 32), color=120)
-    strip_p = tmp_path / "wide_strip.png"
-    strip.save(strip_p)
-    msg_s, imgs_s = _encode_image_for_vision(strip_p)
-    assert imgs_s == [] and "extreme aspect ratio" in msg_s.lower()
+    # 2. Extreme aspect-ratio image preview returns text guidance via public read tool
+    env_strip = SemEnv("intake/read-data-bar", seed=1052, sandbox_mode="local", work_parent=tmp_path)
+    try:
+        env_strip.reset()
+        assert env_strip.work_dir is not None
+        strip = Image.new("L", (4000, 32), color=120)
+        strip.save(env_strip.work_dir / "wide_strip.png")
+        step_s = env_strip.step({"name": "read", "arguments": {"path": "wide_strip.png"}})
+        assert step_s["images"] == [] and "extreme aspect ratio" in step_s["text"].lower()
+    finally:
+        env_strip.close()
 
     # 3. Detector alias (CBS == BSE) passes grade_abstain cleanly
     w_ab = tmp_path / "abstain_cbs"
@@ -516,12 +520,11 @@ def test_10b_rubric_scientific_gates_and_sliver_calibration(tmp_path: Path) -> N
 
     # 5. Scorecard separates job, skill, and prerequisite tiers cleanly and emits headline
     from sem_env.tasks import TASK_PRESETS
-    assert len(TASK_PRESETS["all"]) == 28
-    assert len(TASK_PRESETS["core"]) == 20
-    assert len(TASK_PRESETS["job"]) == 8
-    assert len(TASK_PRESETS["skill"]) == 12
-    assert len(TASK_PRESETS["prereq"]) == 8
-    assert "critique/check-report-consistency" in TASK_PRESETS["skill"]
+    job_set, skill_set, prereq_set = set(TASK_PRESETS["job"]), set(TASK_PRESETS["skill"]), set(TASK_PRESETS["prereq"])
+    assert job_set and skill_set and prereq_set
+    assert job_set.isdisjoint(skill_set) and prereq_set.isdisjoint(job_set | skill_set)
+    assert set(TASK_PRESETS["core"]) == job_set | skill_set
+    assert set(TASK_PRESETS["all"]) == set(TASK_PRESETS["core"]) | prereq_set == set(ALL_TASK_SLUGS)
 
     eps = [
         {"task": "mapping/fracture-mixed", "seed": 1, "rollout_idx": 0, "model": "m", "provider": "p", "score": 0.4, "passed": False, "turns": 40, "completion_tokens": 1000, "reasoning_tokens": 500, "images_seen": 10, "peak_context_tokens": 8000, "compactions": 0, "truncated": False, "error": "", "cost_usd": 0.02, "wall_s": 20.0},

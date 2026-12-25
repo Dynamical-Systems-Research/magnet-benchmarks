@@ -1,0 +1,4 @@
+task,capability_tier,family,tier,turn_cap,n_episodes,n_instances,mean_score,pass_at_1,pass_at_k,pass_pow_k,rl_variance_ok,within_instance_std,flat_group_share,rl_signal,turns_p50,turns_p90,turns_max,out_tokens_p50,reasoning_tokens_p50,images_p50,peak_ctx_p50,compaction_rate,truncation_rate,error_rate,wall_s_mean,wall_s_p50,wall_s_p90,cost_usd
+intake/filter-instrument-stream,prerequisite,intake,short,60,8,4,1.0,1.0,1.0,1.0,False,0.0,1.0,saturated,7.0,9.3,10,7226.0,3807.5,0.0,15309.0,0.0,0.0,0.0,15.89,14.62,20.26,0.0934
+investigation/closed-loop-qualification,job,investigation,long,180,64,16,0.4636,0.4375,0.75,0.1875,False,0.2337,0.375,live,26.5,34.0,45,36246.0,26142.0,0.0,46308.0,0.0,0.0,0.0,106.72,86.47,177.38,10.6801
+investigation/discover-response-mechanism,job,investigation,long,140,32,8,0.1964,0.1562,0.5,0.0,True,0.2483,0.125,live,53.5,73.9,95,68546.5,48028.5,0.0,82827.5,0.0,0.0,0.0,342.98,252.35,694.74,9.8553
