@@ -1,0 +1,224 @@
+{
+  "models": [
+    "qwen/qwen4-35b-a3b"
+  ],
+  "providers": [
+    "Inworld",
+    "Modal",
+    "NextBit",
+    "PrimeIntellect"
+  ],
+  "n_tasks_scored": 3,
+  "n_episodes": 104,
+  "headline": {
+    "job_mean_score": 0.259,
+    "core_mean_score": 0.259,
+    "core_tasks_scored": "2/2",
+    "gate_passed": "1/1",
+    "gate_failing": [],
+    "core_variance_ok": "1/2"
+  },
+  "tiers": {
+    "job": {
+      "n_tasks": 2,
+      "mean_score": 0.259,
+      "pass_at_1": 0.2422,
+      "pass_at_k": 0.4375,
+      "within_instance_std": 0.1644,
+      "wall_s_mean": 256.16
+    },
+    "prerequisite": {
+      "n_tasks": 1,
+      "mean_score": 1.0,
+      "pass_at_1": 1.0,
+      "pass_at_k": 1.0,
+      "within_instance_std": 0.0,
+      "wall_s_mean": 26.09
+    }
+  },
+  "overall": {
+    "mean_score": 0.506,
+    "live_mean_score": 0.5081,
+    "pass_at_1": 0.4948,
+    "pass_at_k": 0.625,
+    "within_instance_std": 0.1096,
+    "rl_signal_counts": {
+      "saturated": 1,
+      "live": 1,
+      "floor": 1
+    },
+    "turns_p50": 21.0,
+    "turns_p90": 53.5,
+    "turns_max": 140,
+    "out_tokens_p50": 26421.5,
+    "out_tokens_p90": 58989.9,
+    "reasoning_tokens_p50": 17461.0,
+    "images_p50": 0.0,
+    "images_p90": 0.0,
+    "peak_ctx_p50": 33752.5,
+    "peak_ctx_p90": 68419.4,
+    "compaction_rate": 0.0,
+    "truncation_rate": 0.0481,
+    "error_rate": 0.0,
+    "total_cost_usd": 1.1179,
+    "gross_cost_usd": 1.1179,
+    "wall_s_mean": 193.51,
+    "wall_s_p50": 93.13,
+    "wall_s_p90": 451.26,
+    "wall_s_max": 1748.35,
+    "total_wall_s": 20125.18
+  },
+  "families": {
+    "intake": {
+      "n_tasks": 1,
+      "mean_score": 1.0,
+      "pass_at_1": 1.0,
+      "pass_at_k": 1.0,
+      "within_instance_std": 0.0
+    },
+    "investigation": {
+      "n_tasks": 2,
+      "mean_score": 0.259,
+      "pass_at_1": 0.2422,
+      "pass_at_k": 0.4375,
+      "within_instance_std": 0.1644
+    }
+  },
+  "hard_fail_totals": {
+    "missing_decision_json": 2,
+    "exec_missing_predict_py": 3
+  },
+  "tag_totals": {
+    "unsupported_restriction": 21,
+    "wrong_restriction": 21,
+    "failed_nomination": 1,
+    "abstained": 1,
+    "missing_decision_json": 2,
+    "exec_missing_predict_py": 3
+  },
+  "tasks": [
+    {
+      "task": "intake/filter-instrument-stream",
+      "family": "intake",
+      "tier": "short",
+      "capability_tier": "prerequisite",
+      "turn_cap": 60,
+      "n_episodes": 8,
+      "n_instances": 4,
+      "mean_score": 1.0,
+      "pass_at_1": 1.0,
+      "pass_at_k": 1.0,
+      "within_instance_std": 0.0,
+      "flat_group_share": 1.0,
+      "rl_signal": "saturated",
+      "turns_p50": 6.5,
+      "turns_p90": 8.3,
+      "turns_max": 9,
+      "out_tokens_p50": 8613.0,
+      "out_tokens_p90": 11593.1,
+      "reasoning_tokens_p50": 4958.0,
+      "images_p50": 0.0,
+      "images_p90": 0.0,
+      "peak_ctx_p50": 17576.0,
+      "peak_ctx_p90": 23288.3,
+      "compaction_rate": 0.0,
+      "truncation_rate": 0.0,
+      "error_rate": 0.0,
+      "wall_s_mean": 26.09,
+      "wall_s_p50": 24.4,
+      "wall_s_p90": 34.55,
+      "wall_s_max": 44.19,
+      "cost_usd": 0.0176,
+      "hard_fails": {},
+      "tags": {},
+      "pass_pow_k": 1.0,
+      "rl_variance_ok": false
+    },
+    {
+      "task": "investigation/closed-loop-qualification",
+      "family": "investigation",
+      "tier": "long",
+      "capability_tier": "job",
+      "turn_cap": 180,
+      "n_episodes": 64,
+      "n_instances": 16,
+      "mean_score": 0.5081,
+      "pass_at_1": 0.4844,
+      "pass_at_k": 0.875,
+      "within_instance_std": 0.3118,
+      "flat_group_share": 0.25,
+      "rl_signal": "live",
+      "turns_p50": 20.0,
+      "turns_p90": 25.0,
+      "turns_max": 31,
+      "out_tokens_p50": 23391.0,
+      "out_tokens_p90": 50033.7,
+      "reasoning_tokens_p50": 18903.0,
+      "images_p50": 0.0,
+      "images_p90": 0.0,
+      "peak_ctx_p50": 30211.5,
+      "peak_ctx_p90": 59239.7,
+      "compaction_rate": 0.0,
+      "truncation_rate": 0.0312,
+      "error_rate": 0.0,
+      "wall_s_mean": 110.09,
+      "wall_s_p50": 79.03,
+      "wall_s_p90": 194.07,
+      "wall_s_max": 501.29,
+      "cost_usd": 0.5676,
+      "hard_fails": {
+        "missing_decision_json": 2
+      },
+      "tags": {
+        "unsupported_restriction": 21,
+        "wrong_restriction": 21,
+        "failed_nomination": 1,
+        "abstained": 1,
+        "missing_decision_json": 2
+      },
+      "pass_pow_k": 0.125,
+      "rl_variance_ok": true
+    },
+    {
+      "task": "investigation/discover-response-mechanism",
+      "family": "investigation",
+      "tier": "long",
+      "capability_tier": "job",
+      "turn_cap": 140,
+      "n_episodes": 32,
+      "n_instances": 8,
+      "mean_score": 0.0098,
+      "pass_at_1": 0.0,
+      "pass_at_k": 0.0,
+      "within_instance_std": 0.017,
+      "flat_group_share": 0.625,
+      "rl_signal": "floor",
+      "turns_p50": 44.0,
+      "turns_p90": 61.0,
+      "turns_max": 140,
+      "out_tokens_p50": 37385.5,
+      "out_tokens_p90": 67860.5,
+      "reasoning_tokens_p50": 18104.5,
+      "images_p50": 0.0,
+      "images_p90": 0.0,
+      "peak_ctx_p50": 53355.0,
+      "peak_ctx_p90": 82524.3,
+      "compaction_rate": 0.0,
+      "truncation_rate": 0.0938,
+      "error_rate": 0.0,
+      "wall_s_mean": 402.22,
+      "wall_s_p50": 264.65,
+      "wall_s_p90": 907.35,
+      "wall_s_max": 1748.35,
+      "cost_usd": 0.5327,
+      "hard_fails": {
+        "exec_missing_predict_py": 3
+      },
+      "tags": {
+        "exec_missing_predict_py": 3
+      },
+      "pass_pow_k": 0.0,
+      "rl_variance_ok": false
+    }
+  ]
+}

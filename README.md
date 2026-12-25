@@ -2,7 +2,7 @@
 
 # magnet-benchmarks
 
-Open experimental records, blind multi-temperature validation, scanning electron micrographs, a multi-turn SEM agent evaluation environment, a Python demagnetization model, and a 3D motor-magnet viewer for heavy-rare-earth-free permanent magnets.
+Open experimental records, blind multi-temperature validation, scanning electron micrographs, multi-turn scientific and microscopy agent environments, a Python demagnetization model, and a 3D motor-magnet viewer for heavy-rare-earth-free permanent magnets.
 
 High-temperature electric motors usually rely on dysprosium or terbium to keep neodymium magnets from demagnetizing under heat and reverse field. This repository brings together the experimental measurements from our joint sintered NdFeB campaign with Rensselaer Polytechnic Institute (Jie Lian's group) and independent magnetometry at the Cornell Center for Materials Research, alongside pre-measurement forecasts, open microscopy skills, and motor-level physics benchmarks.
 
@@ -18,6 +18,7 @@ High-temperature electric motors usually rely on dysprosium or terbium to keep n
 - **Experimental data and blind validation.** Browse the CSV records and raw Cornell MPMS-3 files in [`data/README.md`](data/README.md) and the pre-registered scoring protocol, parser diff, and December simulation tables in [`validation/README.md`](validation/README.md).
 - **SEM micrographs and grain-mapping skill.** Load 154 campaign SEM micrographs (CC BY 4.0) from [Hugging Face](https://huggingface.co/datasets/Dynamical-Systems/magnet-benchmarks-sem) or GitHub Release [`v1.1.0`](https://github.com/Dynamical-Systems-Research/magnet-benchmarks/releases/tag/v1.1.0) via [`releases/sem/README.md`](releases/sem/README.md), and inspect the open grain-mapping [`SKILL.md`](skills/sem-grain-mapping/SKILL.md) and blinded [`RUBRIC.md`](skills/sem-grain-mapping/RUBRIC.md).
 - **Multimodal SEM agent evaluation and RL environment.** Start in [`sem_env/README.md`](sem_env/README.md) for the 28-task multi-turn Docker benchmark, deterministic process-level grader, real-micrograph transfer split ([`REAL_DATA_BOUNDARY.md`](sem_env/REAL_DATA_BOUNDARY.md)), and trainer API ([`TRAINER_CONTRACT.md`](sem_env/TRAINER_CONTRACT.md)).
+- **Scientific investigation and trace-mining environment.** Start in [`investigation_env/README.md`](investigation_env/README.md) for closed-loop process qualification, confounded response discovery, standalone real Cornell outcomes, deterministic trace mining, and optional multi-worker coordination sharing `rollout_core/`.
 - **Motor-level demagnetization model and 3D viewer.** Run the `numpy`-only Python model below or launch the interactive 3D viewer in [`viewer/README.md`](viewer/README.md).
 
 ## Repository Map
@@ -29,6 +30,8 @@ High-temperature electric motors usually rely on dysprosium or terbium to keep n
 | `releases/sem/` | Public manifest (`v1.1.0`, CC BY 4.0) and CLI download/verification guide for the 155 campaign images and 154 native TIFFs | [`releases/sem/README.md`](releases/sem/README.md) |
 | `skills/sem-grain-mapping/` | Open SEM grain-boundary mapping skill (`SKILL.md`) and independent blinded evaluation rubric (`RUBRIC.md`) | [`SKILL.md`](skills/sem-grain-mapping/SKILL.md) / [`RUBRIC.md`](skills/sem-grain-mapping/RUBRIC.md) |
 | `sem_env/` | Multi-turn multimodal SEM evaluation and RL environment, deterministic process-level grader, real-micrograph transfer checks, and 8-model inference baselines | [`sem_env/README.md`](sem_env/README.md) |
+| `investigation_env/` | Multi-turn scientific investigation jobs, standalone real Cornell transfer outcomes, deterministic trace miner, and optional live-swarm evaluation | [`investigation_env/README.md`](investigation_env/README.md) |
+| `rollout_core/` | Shared isolated four-tool Docker sandbox, OpenAI-compatible rollout loop, and RL variance scorecard library | [`investigation_env/TRAINER_CONTRACT.md`](investigation_env/TRAINER_CONTRACT.md) |
 | `magnet_benchmarks/` | `numpy`-only aligned NdFeB demagnetization model across temperature, oblique fields, and machined-surface damage | [`magnet_benchmarks/curves.py`](magnet_benchmarks/curves.py) |
 | `viewer/` | Interactive Three.js 3D motor-magnet viewer and public benchmark bundles | [`viewer/README.md`](viewer/README.md) |
 | `viewer_pipeline/` | 3D nonlinear DOLFINx Maxwell FEM pipeline and bundle builder | [`viewer_pipeline/build_bundles.py`](viewer_pipeline/build_bundles.py) |

@@ -254,7 +254,7 @@ def test_merge_condition_fragment_matches_serial_bundle(tmp_path):
 
     meshes = bulk_views(bulk)
     local = finished_views(finished)
-    merged = dict(meshes, **bulk.append_fragment(finished, local))
+    merged = dict(meshes, **bulk.merge(finished, local))
     expected = dict(bulk_views(serial), **finished_views(serial))
     assert local["mesh_overrides"]["rotor_back_iron"]["positions"]["byte_offset"] == 0
     assert merged == expected
