@@ -26,8 +26,8 @@ def _rl_status(mean_score: float) -> str:
 
 
 def load_episodes(jsonl_path: Path) -> tuple[list[dict[str, Any]], float]:
-    """Load latest record per (model, style, task, seed, rollout_idx) plus total gross spend across retries."""
-    latest: dict[tuple[str, str, str, int, int], dict[str, Any]] = {}
+    """Load latest record per (model, harness, style, task, seed, rollout_idx) plus total gross spend across retries."""
+    latest: dict[tuple[str, str, str, str, int, int], dict[str, Any]] = {}
     gross_cost = 0.0
     for line in Path(jsonl_path).read_text(encoding="utf-8").splitlines():
         line = line.strip()
@@ -40,6 +40,7 @@ def load_episodes(jsonl_path: Path) -> tuple[list[dict[str, Any]], float]:
         gross_cost += float(rec.get("cost_usd", 0.0) or 0.0)
         key = (
             str(rec.get("model", "")),
+            str(rec.get("harness", "4tool_loop")),
             str(rec.get("style", "A")),
             str(rec["task"]),
             int(rec["seed"]),
@@ -90,10 +91,10 @@ def build_scorecard(
         peak_ctx = [float(e.get("peak_context_tokens", 0)) for e in eps]
         walls = [float(e.get("wall_s", 0.0)) for e in eps]
 
-        # Group by (model, style, seed) so mixed styles or models never contaminate within-instance variance
-        by_inst: dict[tuple[str, str, int], list[dict[str, Any]]] = defaultdict(list)
+        # Group by (model, harness, style, seed) so mixed harnesses/styles/models never contaminate within-instance variance
+        by_inst: dict[tuple[str, str, str, int], list[dict[str, Any]]] = defaultdict(list)
         for e in eps:
-            by_inst[(str(e.get("model", "")), str(e.get("style", "A")), int(e["seed"]))].append(e)
+            by_inst[(str(e.get("model", "")), str(e.get("harness", "4tool_loop")), str(e.get("style", "A")), int(e["seed"]))].append(e)
 
         within_stds: list[float] = []
         flat_groups = 0

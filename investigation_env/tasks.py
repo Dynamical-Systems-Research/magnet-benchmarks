@@ -131,6 +131,7 @@ def _tier_slugs(*names: CapabilityTier) -> list[str]:
 TASK_PRESETS: dict[str, list[str]] = {
     "all": _tier_slugs("prerequisite", "job", "skill"),
     "core": _tier_slugs("job", "skill"),
+    "core_v1": ["lab/qualify-process", "lab/discover-mechanism"],
     "job": _tier_slugs("job"),
     "prereq": _tier_slugs("prerequisite"),
     "real_eval": _tier_slugs("real_eval"),

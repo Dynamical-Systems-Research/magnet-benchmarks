@@ -22,7 +22,7 @@ from rollout_core.sandbox import (
     safe_read_output_json,
     safe_read_output_text,
 )
-from rollout_core.scorecard import build_scorecard
+from rollout_core.scorecard import build_scorecard, load_episodes
 
 
 def _docker_available() -> bool:
@@ -203,7 +203,7 @@ def test_fresh_container_execution_grader_and_forged_exit_code_guard(tmp_path: P
         {"x.json": json.dumps({"xs": [2, 5, 10]}).encode("utf-8")},
         sandbox_mode="docker",
         container_prefix="inv-grade-",
-        cpuset_cpus="0-4,10-14",
+        cpuset_cpus="0",
         work_parent=tmp_path,
     )
     assert res["ok"] is True
@@ -216,8 +216,77 @@ def test_fresh_container_execution_grader_and_forged_exit_code_guard(tmp_path: P
     bad_res = run_in_fresh_container(bad_sub, bad_harness, {}, sandbox_mode="docker", container_prefix="inv-grade-", work_parent=tmp_path)
     assert bad_res["ok"] is False
 
+    # tmpfs_exec=True supports executable files inside /tmp (needed by compiled solver caches)
+    exec_sub = tmp_path / "exec_mod.py"
+    exec_sub.write_text(
+        "import os, subprocess\n"
+        "def run_check():\n"
+        "    p = '/tmp/ok.sh'\n"
+        "    open(p, 'w').write('#!/bin/sh\\necho EXEC_OK\\n')\n"
+        "    os.chmod(p, 0o755)\n"
+        "    return subprocess.check_output([p], text=True).strip()\n",
+        encoding="utf-8",
+    )
+    exec_harness = (
+        "import json, os, sys\n"
+        "sys.path.insert(0, os.environ['GRADE_SUBMISSION_DIR'])\n"
+        "import exec_mod\n"
+        "open(os.path.join(os.environ['GRADE_OUT_DIR'], 'result.json'), 'w').write(json.dumps({'out': exec_mod.run_check()}))\n"
+    )
+    exec_res = run_in_fresh_container(
+        exec_sub,
+        exec_harness,
+        {},
+        sandbox_mode="docker",
+        container_prefix="inv-grade-",
+        tmpfs_exec=True,
+        work_parent=tmp_path,
+    )
+    assert exec_res["ok"] is True and exec_res["result"] == {"out": "EXEC_OK"}
+
+    # BaseFourToolEnv mounts /work/inputs read-only inside Docker
+    ro_env = _DummyEnv(sandbox_mode="docker", work_parent=tmp_path)
+    try:
+        ro_env.reset()
+        step_ro = ro_env.step({"name": "bash", "arguments": {"command": "touch /work/inputs/tamper.txt"}})
+        assert "exit_code=0" not in step_ro["text"]
+    finally:
+        ro_env.close()
+
     leaked = subprocess.check_output(["docker", "ps", "-aq", "--filter", "name=inv-grade-"], text=True).strip()
     assert leaked == ""
+    leaked_env = subprocess.check_output(["docker", "ps", "-aq", "--filter", "name=inv-test-"], text=True).strip()
+    assert leaked_env == ""
+
+
+def test_snapshot_skips_underscore_entries_and_load_episodes_separates_harnesses(tmp_path: Path) -> None:
+    env = _DummyEnv(work_parent=tmp_path)
+    try:
+        env.reset()
+        assert env.work_dir is not None
+        out = env.work_dir / "outputs"
+        (out / "answer.json").write_text('{"ok": true}\n', encoding="utf-8")
+        (out / "_host_lab_ledger.json").mkdir()
+        (out / "_internal_note.txt").write_text("ignore\n", encoding="utf-8")
+        snap = tmp_path / "snap_out"
+        env.snapshot_outputs(snap)
+        assert (snap / "answer.json").is_file()
+        assert not (snap / "_host_lab_ledger.json").exists()
+        assert not (snap / "_internal_note.txt").exists()
+    finally:
+        env.close()
+
+    ep_path = tmp_path / "mixed_harness.jsonl"
+    rows = [
+        {"task": "a/live", "model": "m1", "style": "A", "seed": 1, "rollout_idx": 0, "score": 0.4, "passed": False, "cost_usd": 0.1},
+        {"task": "a/live", "model": "m1", "harness": "native_cli", "style": "A", "seed": 1, "rollout_idx": 0, "score": 0.9, "passed": True, "cost_usd": 0.0},
+    ]
+    ep_path.write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
+    loaded, gross = load_episodes(ep_path)
+    assert len(loaded) == 2
+    assert gross == 0.1
+    by_h = {r.get("harness", "4tool_loop"): r["score"] for r in loaded}
+    assert by_h == {"4tool_loop": 0.4, "native_cli": 0.9}
 
 
 def test_scorecard_unknown_task_grouping_variance_and_pass_pow_k() -> None:

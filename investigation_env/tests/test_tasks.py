@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import csv
 import io
 import json
@@ -16,6 +17,7 @@ import numpy as np
 import pytest
 
 from investigation_env.baselines import run_naive_baseline
+from investigation_env.env_runner import run_sweep
 from investigation_env.oracles import run_oracle
 from investigation_env.real import stage_real_plumbing_dg11
 from investigation_env.styles import get_style_config
@@ -366,6 +368,22 @@ def test_qualification_mailbox_resilience_and_symlink_safety(tmp_path: Path) -> 
     resp_str = json.loads((w / "lab" / "responses" / "r_str.json").read_text(encoding="utf-8"))
     for m_name in world.metric_names:
         assert m_name in resp_str["measurements"] and resp_str["measurements"][m_name] > 0.0
+    # Authoritative observations record request_id
+    state = lab.export_authoritative_state()
+    assert state["observations"][0]["request_id"] == "r_str"
+
+    # Partial-write debounce skips an in-flight invalid JSON write instead of caching permanent rejection
+    (req_dir / "r_inflight.json").write_text('{"operation": "manufacture_and_screen",', encoding="utf-8")
+    assert lab.process_pending(debounce_partial_s=5.0) == ""
+    assert not (w / "lab" / "responses" / "r_inflight.json").exists()
+    (req_dir / "r_inflight.json").write_text(json.dumps({"operation": "manufacture_and_screen", "route": rid0}), encoding="utf-8")
+    assert "r_inflight: complete" in lab.process_pending(debounce_partial_s=5.0)
+
+    # freeze() locks the lab against further request processing
+    lab.freeze()
+    (req_dir / "r_after_freeze.json").write_text(json.dumps({"operation": "manufacture_and_screen", "route": rid0}), encoding="utf-8")
+    assert lab.process_pending() == ""
+    assert not (w / "lab" / "responses" / "r_after_freeze.json").exists()
 
     # Mailbox writes must never follow agent-planted symlinks onto host files
     for slug in ("lab/qualify-process", "lab/discover-mechanism"):
@@ -413,6 +431,35 @@ def test_firewall_and_hygiene_clean_across_rollout_core_and_investigation_env() 
             for label, pat in HYGIENE_PATTERNS:
                 m = re.search(pat, txt)
                 assert m is None, f"Hygiene pattern {label} matched in {fp}: {m.group(0)!r}"
+
+
+def test_core_v1_preset_and_explicit_seeds_forwarding(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    assert TASK_PRESETS["core_v1"] == ["lab/qualify-process", "lab/discover-mechanism"]
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+
+    # Pre-populate out_jsonl for explicit seeds [9123, 9456]; if run_sweep drops explicit_seeds,
+    # it will try to run default base_seed jobs and raise because OPENROUTER_API_KEY is unset.
+    out_jsonl = tmp_path / "resumed.jsonl"
+    existing = [
+        {"model": "mock-model", "harness": "4tool_loop", "style": "A", "task": "intake/filter-streams", "seed": s, "rollout_idx": 0, "score": 1.0, "passed": True, "error": ""}
+        for s in (9123, 9456)
+    ]
+    out_jsonl.write_text("\n".join(json.dumps(r) for r in existing) + "\n", encoding="utf-8")
+    records = asyncio.run(
+        run_sweep(
+            tasks=["intake/filter-streams"],
+            seeds_per_task=1,
+            rollouts_per_instance=1,
+            base_seed=4000,
+            model="mock-model",
+            provider=None,
+            out_jsonl=out_jsonl,
+            sandbox_mode="local",
+            allow_local_llm=True,
+            explicit_seeds=[9123, 9456],
+        )
+    )
+    assert sorted(int(r["seed"]) for r in records) == [9123, 9456]
 
 
 def test_cross_process_determinism_all_slugs(tmp_path: Path) -> None:

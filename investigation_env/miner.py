@@ -31,6 +31,7 @@ from rollout_core.scorecard import load_episodes
 from viewer_pipeline.firewall import HYGIENE_PATTERNS, check_tree
 
 from .grader import to_finite_float
+from .sealed import is_inside_git_repo
 from .tasks import ALL_TASK_SLUGS, build_instance, grade_instance
 from .worlds import LeverPermutation, create_qualification_world, generate_response_mechanism_world
 
@@ -497,20 +498,6 @@ def mine_traces(source: Path) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 
-def _inside_git_repo(path: Path) -> bool:
-    cur = path.resolve()
-    repo_root = Path(__file__).resolve().parents[1].resolve()
-    if cur == repo_root or repo_root in cur.parents:
-        return True
-    home = Path.home().resolve()
-    for p in (cur, *cur.parents):
-        if p == home:
-            continue
-        if (p / ".git").exists():
-            return True
-    return False
-
-
 def _mutate_presentation_dir(out_dir: Path) -> None:
     """Apply harmless presentation mutations across JSON, CSV, and Python deliverables."""
     for jf in out_dir.glob("*.json"):
@@ -574,7 +561,7 @@ def package_mined_cases(
         out_dir = Path(env_dir)
     out_dir = Path(out_dir)
 
-    if vis == "sealed" and _inside_git_repo(out_dir):
+    if vis == "sealed" and is_inside_git_repo(out_dir):
         raise ValueError(
             f"Refusing to write sealed mined bundle inside a git repository ({out_dir}). "
             "Use an external directory outside git or pass --visibility public for verified public traces."
@@ -588,6 +575,9 @@ def package_mined_cases(
         task = g["task"]
         style = g["style"]
         seed = int(g["seed"])
+        if str(task).startswith("sealed/"):
+            rejected.append({"task": task, "seed": seed, "reason": "sealed_eval_blocked"})
+            continue
         pass_snap = g["pass_example"].get("outputs_snapshot")
         fail_snap = g["fail_example"].get("outputs_snapshot")
         if task not in ALL_TASK_SLUGS or not pass_snap or not fail_snap:
