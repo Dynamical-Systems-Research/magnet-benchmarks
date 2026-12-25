@@ -588,6 +588,9 @@ def package_mined_cases(
         task = g["task"]
         style = g["style"]
         seed = int(g["seed"])
+        if str(task).startswith("sealed/"):
+            rejected.append({"task": task, "seed": seed, "reason": "sealed_eval_blocked"})
+            continue
         pass_snap = g["pass_example"].get("outputs_snapshot")
         fail_snap = g["fail_example"].get("outputs_snapshot")
         if task not in ALL_TASK_SLUGS or not pass_snap or not fail_snap:

@@ -11,6 +11,7 @@ import io
 import json
 import os
 import shutil
+import site
 import stat
 import subprocess
 import sys
@@ -77,6 +78,13 @@ def _sanitized_local_env(extra: dict[str, str] | None = None) -> dict[str, str]:
         clean[k] = v
     if extra:
         clean.update(extra)
+    if "PYTHONUSERBASE" not in clean:
+        try:
+            ub = site.getuserbase()
+            if ub:
+                clean["PYTHONUSERBASE"] = ub
+        except Exception:
+            pass
     return clean
 
 
@@ -312,6 +320,7 @@ def safe_copy_regular_tree(
     max_file_bytes: int = 32_000_000,
     max_total_bytes: int = 128_000_000,
     max_files: int = 512,
+    skip_underscore_top: bool = False,
 ) -> dict[str, Any]:
     """Copy regular files from src_dir to dst_dir without ever dereferencing symlinks."""
     src = Path(src_dir)
@@ -331,9 +340,12 @@ def safe_copy_regular_tree(
 
     for dirpath, dirnames, filenames in os.walk(src, followlinks=False):
         dp = Path(dirpath)
+        at_top = dp.resolve() == src_root
         # Prune symlinked directories in-place so walk never enters them
         kept_dirs: list[str] = []
         for dn in sorted(dirnames):
+            if skip_underscore_top and at_top and dn.startswith("_"):
+                continue
             cand = dp / dn
             if cand.is_symlink():
                 stats["skipped_symlinks"] += 1
@@ -342,6 +354,8 @@ def safe_copy_regular_tree(
         dirnames[:] = kept_dirs
 
         for fn in sorted(filenames):
+            if skip_underscore_top and at_top and fn.startswith("_"):
+                continue
             fp = dp / fn
             if fp.is_symlink():
                 stats["skipped_symlinks"] += 1
@@ -387,6 +401,8 @@ def run_in_fresh_container(
     container_prefix: str = "grade-exec-",
     cpuset_cpus: str | None = None,
     memory_limit: str = "2g",
+    pids_limit: int = 64,
+    tmpfs_exec: bool = False,
     timeout_s: int = 30,
     work_parent: Path | None = None,
 ) -> dict[str, Any]:
@@ -440,6 +456,7 @@ def run_in_fresh_container(
         if mode is SandboxMode.DOCKER:
             cname = f"{container_prefix}{uuid.uuid4().hex[:12]}"
             uid, gid = os.getuid(), os.getgid()
+            tmpfs_spec = "/tmp:rw,exec,nosuid,size=512m" if tmpfs_exec else "/tmp:rw,nosuid,size=256m"
             cmd = [
                 "docker", "run", "--rm", "--init",
                 "--name", cname,
@@ -448,15 +465,18 @@ def run_in_fresh_container(
                 "--cap-drop", "ALL",
                 "--security-opt", "no-new-privileges",
                 "--memory", memory_limit,
-                "--pids-limit", "64",
+                "--pids-limit", str(int(pids_limit)),
                 "--user", f"{uid}:{gid}",
                 "-e", "MPLCONFIGDIR=/tmp/mpl",
+                "-e", "XDG_CACHE_HOME=/tmp/.cache",
+                "-e", "OMP_NUM_THREADS=1",
+                "-e", "OPENBLAS_NUM_THREADS=1",
                 "-e", "HOME=/tmp",
                 "-e", "PYTHONDONTWRITEBYTECODE=1",
                 "-e", "GRADE_SUBMISSION_DIR=/submission",
                 "-e", "GRADE_HIDDEN_DIR=/hidden_in",
                 "-e", "GRADE_OUT_DIR=/grade_out",
-                "--tmpfs", "/tmp:rw,nosuid,size=256m",
+                "--tmpfs", tmpfs_spec,
                 "-v", f"{sub_copy.resolve()}:/submission:ro",
                 "-v", f"{hid_dir.resolve()}:/hidden_in:ro",
                 "-v", f"{out_dir.resolve()}:/grade_out:rw",
@@ -662,10 +682,16 @@ class BaseFourToolEnv:
             "--pids-limit", "128",
             "--user", f"{uid}:{gid}",
             "-e", "MPLCONFIGDIR=/tmp/mpl",
+            "-e", "XDG_CACHE_HOME=/tmp/.cache",
+            "-e", "OMP_NUM_THREADS=1",
+            "-e", "OPENBLAS_NUM_THREADS=1",
             "-e", "HOME=/tmp",
             "-v", f"{self.work_dir.resolve()}:/work",
             "-w", "/work",
         ]
+        inputs_dir = self.work_dir / "inputs"
+        if inputs_dir.is_dir() and not inputs_dir.is_symlink():
+            cmd.extend(["-v", f"{inputs_dir.resolve()}:/work/inputs:ro"])
         if self.cpuset_cpus:
             cmd.extend(["--cpuset-cpus", self.cpuset_cpus])
         cmd.extend([self.docker_image, "sleep", "infinity"])
@@ -819,14 +845,24 @@ class BaseFourToolEnv:
     def stop_container(self) -> None:
         """Stop and remove the agent container before snapshotting/grading (freezes /work/outputs)."""
         if self._container_name:
-            subprocess.run(
-                ["docker", "rm", "-f", self._container_name],
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
+            cname = self._container_name
+            res = subprocess.run(
+                ["docker", "rm", "-f", cname],
+                capture_output=True,
+                text=True,
                 check=False,
             )
-            _ACTIVE_CONTAINERS.discard(self._container_name)
+            _ACTIVE_CONTAINERS.discard(cname)
             self._container_name = None
+            if res.returncode != 0 and "No such container" not in (res.stderr or ""):
+                chk = subprocess.run(
+                    ["docker", "inspect", "-f", "{{.State.Running}}", cname],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                if chk.returncode == 0 and chk.stdout.strip().lower() == "true":
+                    raise InfraGradingError(f"Failed to stop agent container {cname}: {res.stderr.strip()[:200]}")
 
     def grade(self) -> dict[str, Any]:
         """Grade /work/outputs against host-side truth (never exposed inside /work)."""
@@ -847,7 +883,7 @@ class BaseFourToolEnv:
         try:
             if src.is_symlink() or not src.is_dir() or not any(src.iterdir()):
                 return
-            safe_copy_regular_tree(src, dest_dir)
+            safe_copy_regular_tree(src, dest_dir, skip_underscore_top=True)
         except OSError:
             return
 

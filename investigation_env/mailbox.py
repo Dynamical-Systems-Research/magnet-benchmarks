@@ -7,6 +7,8 @@ The agent cannot tamper with authoritative host state or escape /work through sy
 from __future__ import annotations
 
 import json
+import threading
+import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
@@ -59,6 +61,8 @@ class GenericMailboxLab:
         self.credit_budget = int(credit_budget)
         self.extra_budget = extra_budget
         self._handler = handler
+        self._lock = threading.Lock()
+        self._frozen = False
 
         self.state: dict[str, Any] = {
             "credits_used": 0,
@@ -75,12 +79,19 @@ class GenericMailboxLab:
         """Atomically update active credit and secondary caps in both host state and ledger."""
         if int(credit_budget) <= 0:
             raise ValueError(f"credit_budget must be positive, got {credit_budget}")
-        self.credit_budget = int(credit_budget)
-        self.state["credit_budget"] = self.credit_budget
-        if self.extra_budget is not None and extra_budget_max is not None:
-            self.extra_budget = ExtraBudget(self.extra_budget.key, int(extra_budget_max))
-            self.state["extra_budget_max"] = self.extra_budget.maximum
-        self._write_ledger()
+        with self._lock:
+            self.credit_budget = int(credit_budget)
+            self.state["credit_budget"] = self.credit_budget
+            if self.extra_budget is not None and extra_budget_max is not None:
+                self.extra_budget = ExtraBudget(self.extra_budget.key, int(extra_budget_max))
+                self.state["extra_budget_max"] = self.extra_budget.maximum
+            self._write_ledger()
+
+    def freeze(self) -> None:
+        """Drain any pending complete requests and lock the lab against further mutations before snapshot/grade."""
+        self.process_pending(debounce_partial_s=0.0)
+        with self._lock:
+            self._frozen = True
 
     def _safe_write_lab(self, rel_path: str, text: str) -> None:
         try:
@@ -105,64 +116,92 @@ class GenericMailboxLab:
 
     def export_authoritative_state(self) -> dict[str, Any]:
         """Host-only authoritative record used by grade() and saved for offline re-grading."""
-        return self._public_ledger()
+        with self._lock:
+            return self._public_ledger()
 
     def _store_response(self, req_id: str, resp: dict[str, Any]) -> None:
         self.responses_cache[req_id] = resp
         self._safe_write_lab(f"lab/responses/{req_id}.json", json.dumps(resp, indent=2) + "\n")
 
-    def process_pending(self) -> str:
-        """Process any new JSON request files safely using O_NOFOLLOW beneath work_dir."""
-        try:
-            lab_dir = self.work_dir / "lab"
-            if lab_dir.is_symlink() or self.req_dir.is_symlink() or not self.req_dir.is_dir():
+    def process_pending(self, *, debounce_partial_s: float = 0.0) -> str:
+        """Process any new JSON request files safely using O_NOFOLLOW beneath work_dir.
+
+        When debounce_partial_s > 0 (async polling mode), very recently modified files that fail
+        JSON parsing are skipped until settled so in-flight writes are not permanently rejected.
+        """
+        with self._lock:
+            if self._frozen:
                 return ""
-            req_files = sorted(self.req_dir.glob("*.json"))
-        except OSError:
-            return ""
-
-        processed_msgs: list[str] = []
-        for req_fp in req_files:
             try:
-                if req_fp.is_symlink() or not req_fp.is_file():
-                    continue
+                lab_dir = self.work_dir / "lab"
+                if lab_dir.is_symlink() or self.req_dir.is_symlink() or not self.req_dir.is_dir():
+                    return ""
+                req_files = sorted(self.req_dir.glob("*.json"))
             except OSError:
-                continue
-            req_id = req_fp.stem
-            if not req_id or "/" in req_id or "\\" in req_id or ".." in req_id:
-                continue
-            if req_id in self.responses_cache:
-                resp_fp = self.resp_dir / f"{req_id}.json"
+                return ""
+
+            processed_msgs: list[str] = []
+            now = time.time()
+            for req_fp in req_files:
                 try:
-                    if not resp_fp.exists() and not resp_fp.is_symlink():
-                        self._safe_write_lab(f"lab/responses/{req_id}.json", json.dumps(self.responses_cache[req_id], indent=2) + "\n")
+                    if req_fp.is_symlink() or not req_fp.is_file():
+                        continue
+                    mtime = req_fp.lstat().st_mtime
                 except OSError:
-                    pass
-                continue
+                    continue
+                req_id = req_fp.stem
+                if not req_id or "/" in req_id or "\\" in req_id or ".." in req_id or req_id.startswith("."):
+                    continue
+                if req_id in self.responses_cache:
+                    resp_fp = self.resp_dir / f"{req_id}.json"
+                    try:
+                        if not resp_fp.exists() and not resp_fp.is_symlink():
+                            self._safe_write_lab(f"lab/responses/{req_id}.json", json.dumps(self.responses_cache[req_id], indent=2) + "\n")
+                    except OSError:
+                        pass
+                    continue
 
-            try:
-                raw_bytes = safe_read_beneath(self.work_dir, f"lab/requests/{req_fp.name}", max_bytes=256_000)
-                req = json.loads(raw_bytes.decode("utf-8"))
-                if not isinstance(req, dict):
-                    raise ValueError("request must be a JSON object")
-                resp = self._handler(req, self.state)
-                resp = {"request_id": req_id, **resp}
-            except Exception as exc:
-                resp = {"request_id": req_id, "status": "rejected", "reason": f"malformed_request: {type(exc).__name__}"}
+                try:
+                    raw_bytes = safe_read_beneath(self.work_dir, f"lab/requests/{req_fp.name}", max_bytes=256_000)
+                    req = json.loads(raw_bytes.decode("utf-8"))
+                except json.JSONDecodeError:
+                    if debounce_partial_s > 0.0 and (now - mtime) < debounce_partial_s:
+                        continue
+                    resp = {"request_id": req_id, "status": "rejected", "reason": "malformed_request: JSONDecodeError"}
+                    self._store_response(req_id, resp)
+                    processed_msgs.append(f"{req_id}: rejected")
+                    continue
+                except Exception as exc:
+                    resp = {"request_id": req_id, "status": "rejected", "reason": f"malformed_request: {type(exc).__name__}"}
+                    self._store_response(req_id, resp)
+                    processed_msgs.append(f"{req_id}: rejected")
+                    continue
 
-            self._store_response(req_id, resp)
-            processed_msgs.append(f"{req_id}: {resp.get('status', 'unknown')}")
+                try:
+                    if not isinstance(req, dict):
+                        raise ValueError("request must be a JSON object")
+                    obs_before = len(self.state["observations"])
+                    resp = self._handler(req, self.state)
+                    for obs_item in self.state["observations"][obs_before:]:
+                        if isinstance(obs_item, dict):
+                            obs_item.setdefault("request_id", req_id)
+                    resp = {"request_id": req_id, **resp}
+                except Exception as exc:
+                    resp = {"request_id": req_id, "status": "rejected", "reason": f"malformed_request: {type(exc).__name__}"}
 
-        if processed_msgs:
-            self._write_ledger()
-            rem_c = self.credit_budget - int(self.state["credits_used"])
-            extra_txt = ""
-            if self.extra_budget is not None:
-                rem_e = self.extra_budget.maximum - int(self.state.get(self.extra_budget.key, 0))
-                extra_txt = f", {self.extra_budget.label} remaining: {rem_e}"
-            return (
-                f"[Lab mailbox processed {len(processed_msgs)} request(s): {', '.join(processed_msgs)}. "
-                f"Credits remaining: {rem_c}{extra_txt}. "
-                "Read /work/lab/responses/<id>.json or /work/lab/ledger.json.]"
-            )
-        return ""
+                self._store_response(req_id, resp)
+                processed_msgs.append(f"{req_id}: {resp.get('status', 'unknown')}")
+
+            if processed_msgs:
+                self._write_ledger()
+                rem_c = self.credit_budget - int(self.state["credits_used"])
+                extra_txt = ""
+                if self.extra_budget is not None:
+                    rem_e = self.extra_budget.maximum - int(self.state.get(self.extra_budget.key, 0))
+                    extra_txt = f", {self.extra_budget.label} remaining: {rem_e}"
+                return (
+                    f"[Lab mailbox processed {len(processed_msgs)} request(s): {', '.join(processed_msgs)}. "
+                    f"Credits remaining: {rem_c}{extra_txt}. "
+                    "Read /work/lab/responses/<id>.json or /work/lab/ledger.json.]"
+                )
+            return ""

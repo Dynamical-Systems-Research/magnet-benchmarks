@@ -544,6 +544,10 @@ async def run_openrouter_episode(
     except Exception as exc:
         error_msg = str(exc)
         grade_res = {"score": 0.0, "passed": False, "hard_fails": ["runner_error"], "parts": {}, "tags": ["runner_error"]}
+        try:
+            await asyncio.to_thread(env.stop_container)
+        except Exception:
+            pass
         if trajectories_dir is not None and env.work_dir is not None:
             try:
                 await asyncio.to_thread(env.snapshot_outputs, trajectories_dir / f"{safe_stem}__outputs")
@@ -593,6 +597,7 @@ async def run_openrouter_episode(
         "rollout_idx": rollout_idx,
         "model": model,
         "provider": actual_provider,
+        "harness": "4tool_loop",
         "score": float(grade_res.get("score", 0.0)),
         "passed": bool(grade_res.get("passed", False)),
         "hard_fails": list(grade_res.get("hard_fails") or []),
@@ -646,7 +651,7 @@ async def run_sweep(
     """Run a resumable concurrent rollout sweep and stream each completed episode to out_jsonl."""
     out_jsonl.parent.mkdir(parents=True, exist_ok=True)
 
-    done_keys: set[tuple[str, str, str, int, int]] = set()
+    done_keys: set[tuple[str, str, str, str, int, int]] = set()
     existing_records: list[dict[str, Any]] = []
     if out_jsonl.is_file():
         for line in out_jsonl.read_text(encoding="utf-8").splitlines():
@@ -656,7 +661,14 @@ async def run_sweep(
             try:
                 rec = json.loads(line)
                 if not rec.get("error"):
-                    k = (str(rec.get("model", "")), str(rec.get("style", "A")), str(rec["task"]), int(rec["seed"]), int(rec["rollout_idx"]))
+                    k = (
+                        str(rec.get("model", "")),
+                        str(rec.get("harness", "4tool_loop")),
+                        str(rec.get("style", "A")),
+                        str(rec["task"]),
+                        int(rec["seed"]),
+                        int(rec["rollout_idx"]),
+                    )
                     done_keys.add(k)
                     existing_records.append(rec)
             except Exception:
@@ -672,7 +684,7 @@ async def run_sweep(
             seed_list = [base_seed + t_idx * 100 + s_idx for s_idx in range(seeds_per_task)]
         for seed in seed_list:
             for r_idx in range(rollouts_per_instance):
-                key = (model, style, slug, seed, r_idx)
+                key = (model, "4tool_loop", style, slug, seed, r_idx)
                 if key not in done_keys:
                     jobs.append((slug, seed, r_idx))
 

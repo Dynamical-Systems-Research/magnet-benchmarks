@@ -87,9 +87,14 @@ class InvestigationEnv(BaseFourToolEnv):
             return self._mailbox_lab.process_pending()
         return ""
 
+    def stop_container(self) -> None:
+        super().stop_container()
+        if self._mailbox_lab is not None:
+            self._mailbox_lab.freeze()
+
     def _grade_instance(self, outputs_dir: Path, truth: dict[str, Any]) -> dict[str, Any]:
         if self._mailbox_lab is not None:
-            self._mailbox_lab.process_pending()
+            self._mailbox_lab.freeze()
         return grade_instance(
             self.task,
             outputs_dir,
@@ -232,6 +237,7 @@ async def run_sweep(
         x_title="investigation_env",
         trajectories_dir=trajectories_dir,
         allow_local_llm=allow_local_llm,
+        explicit_seeds=explicit_seeds,
     )
 
 
