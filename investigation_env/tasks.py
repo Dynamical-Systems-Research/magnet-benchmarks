@@ -4,7 +4,7 @@ Design principles:
   - Prompts state only the scientific objective, decision, and evidence standard.
   - Core and real_eval tasks require both hidden-world correctness and gathered evidence support
     (Pass = 1.0, Fail <= 0.35 * progress_above_naive).
-  - Public Cornell MPMS-3 outcomes carry dedicated `real/` slugs (`capability_tier='real_eval'`)
+  - Public blind MPMS-3 outcomes carry dedicated `real/` slugs (`capability_tier='real_eval'`)
     and are strictly excluded from synthetic `all` and `core` presets.
 """
 
@@ -36,7 +36,7 @@ from .grader import (
     relative_match_fraction,
     set_f1,
 )
-from .real_eval import (
+from .real import (
     stage_real_adjudicate_loops,
     stage_real_diagnose_anomaly,
     stage_real_forecast_transfer,
@@ -74,38 +74,38 @@ class TaskSpec:
 
 
 TASK_SPECS: dict[str, TaskSpec] = {
-    # Prerequisite Gate (1, outside core)
-    "intake/filter-instrument-stream": TaskSpec(
-        "intake/filter-instrument-stream", "intake", "short", "prerequisite", 60,
+    # Prerequisite gate (1, outside core)
+    "intake/filter-streams": TaskSpec(
+        "intake/filter-streams", "intake", "short", "prerequisite", 60,
         "Filter instrument status glitches, duplicate logger blocks, and sweep turnarounds to extract clean metrics.",
         seed_slot=0,
     ),
-    # Core Synthetic Investigation Jobs (2)
-    "investigation/closed-loop-qualification": TaskSpec(
-        "investigation/closed-loop-qualification", "investigation", "long", "job", 180,
+    # Core synthetic jobs (2)
+    "lab/qualify-process": TaskSpec(
+        "lab/qualify-process", "lab", "long", "job", 180,
         "Qualify or restrict a 144-route interacting process with a deceptive prior and unknown lot variance under tight budget.",
         seed_slot=1,
     ),
-    "investigation/discover-response-mechanism": TaskSpec(
-        "investigation/discover-response-mechanism", "investigation", "long", "job", 140,
+    "lab/discover-mechanism": TaskSpec(
+        "lab/discover-mechanism", "lab", "long", "job", 140,
         "Break observational confounding via budgeted prospective interventions and ship predict.py graded across the control box.",
         seed_slot=2,
     ),
-    # Standalone Real Public Outcomes (3 views of the two-specimen Cornell campaign; never in synthetic presets)
+    # Standalone real MPMS-3 transfer checks (3, never in synthetic presets)
     "real/adjudicate-loops": TaskSpec(
         "real/adjudicate-loops", "real", "long", "real_eval", 150,
-        "Adjudicate frozen Nov 28 Direct vs Linked forecasts over 6 real Cornell MPMS-3 loops under unmeasured specimen density.",
+        "Adjudicate frozen Nov 28 Direct vs Linked forecasts over 6 blind MPMS-3 loops under unmeasured specimen density.",
         seed_slot=4,
-    ),
-    "real/forecast-transfer": TaskSpec(
-        "real/forecast-transfer", "real", "medium", "real_eval", 140,
-        "Forecast calibrated 90% intervals for 18 held-out Cornell post-anneal measurements from pre-freeze campaign tables.",
-        seed_slot=5,
     ),
     "real/diagnose-anomaly": TaskSpec(
         "real/diagnose-anomaly", "real", "medium", "real_eval", 120,
-        "Audit raw Cornell Sample 7 293 K loop and silent pre-Dec-10 parser to diagnose the bug and recover clean metrics.",
+        "Audit a raw 293 K MPMS-3 loop and silent pre-Dec-10 parser to diagnose the bug and recover clean metrics.",
         seed_slot=6,
+    ),
+    "real/forecast-transfer": TaskSpec(
+        "real/forecast-transfer", "real", "medium", "real_eval", 140,
+        "Forecast calibrated 90% intervals for 18 held-out post-anneal MPMS-3 measurements from pre-freeze campaign tables.",
+        seed_slot=5,
     ),
 }
 
@@ -137,12 +137,12 @@ TASK_PRESETS: dict[str, list[str]] = {
 }
 
 REQUIRED_OUTPUTS: dict[str, list[str]] = {
-    "intake/filter-instrument-stream": ["answer.json"],
-    "investigation/closed-loop-qualification": ["decision.json"],
-    "investigation/discover-response-mechanism": ["predict.py"],
+    "intake/filter-streams": ["answer.json"],
+    "lab/qualify-process": ["decision.json"],
+    "lab/discover-mechanism": ["predict.py"],
     "real/adjudicate-loops": ["adjudication.json"],
-    "real/forecast-transfer": ["forecasts.csv"],
     "real/diagnose-anomaly": ["diagnosis.json"],
+    "real/forecast-transfer": ["forecasts.csv"],
 }
 
 
@@ -176,7 +176,7 @@ def build_instance(
     guide_src = Path(__file__).resolve().parent / "GUIDE.md"
     (work_dir / "GUIDE.md").write_text(guide_src.read_text(encoding="utf-8"), encoding="utf-8")
 
-    if task_slug == "intake/filter-instrument-stream":
+    if task_slug == "intake/filter-streams":
         data = generate_instrument_streams(seed, style=style)
         _write_staged_files(inputs_dir, data["files_content"])
         prompt = (
@@ -194,7 +194,7 @@ def build_instance(
         )
         return prompt, {"task": task_slug, "truth_files": data["truth_files"]}
 
-    if task_slug == "investigation/closed-loop-qualification":
+    if task_slug == "lab/qualify-process":
         world = create_qualification_world(seed, style=style)
         lab = build_qualification_lab(world, work_dir)
         m1_name, m2_name = world.metric_names
@@ -275,7 +275,7 @@ def build_instance(
         )
         return prompt, {"task": task_slug, "world": world, "_mailbox_lab": lab}
 
-    if task_slug == "investigation/discover-response-mechanism":
+    if task_slug == "lab/discover-mechanism":
         data = generate_response_mechanism_world(seed, style=style, work_dir=work_dir)
         _write_staged_files(inputs_dir, data["files"])
         prompt = (
@@ -381,7 +381,7 @@ def grade_instance(
     """Deterministically grade any task (Pass=1.0, Fail<=0.35*progress on all core and real_eval tasks)."""
     out_dir = Path(outputs_dir)
 
-    if task_slug == "intake/filter-instrument-stream":
+    if task_slug == "intake/filter-streams":
         try:
             pred_files = parse_stream_submission(out_dir)
         except DeliverableError as err:
@@ -413,7 +413,7 @@ def grade_instance(
             "tags": tags,
         }
 
-    if task_slug == "investigation/closed-loop-qualification":
+    if task_slug == "lab/qualify-process":
         world = truth["world"]
         ledger = _get_ledger(out_dir, truth)
         obs = list(ledger.get("observations") or [])
@@ -537,7 +537,7 @@ def grade_instance(
             "tags": sorted(set(tags)),
         }
 
-    if task_slug == "investigation/discover-response-mechanism":
+    if task_slug == "lab/discover-mechanism":
         ledger = _get_ledger(out_dir, truth)
         n_exp = len(list(ledger.get("observations") or []))
         exec_res = _grade_predict_py_exec(

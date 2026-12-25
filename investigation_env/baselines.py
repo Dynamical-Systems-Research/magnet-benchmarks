@@ -25,13 +25,13 @@ def run_naive_baseline(task_slug: str, work_dir: Path, truth: dict[str, Any], *,
     out.mkdir(parents=True, exist_ok=True)
 
     # Gate: unfiltered / constant reject indices
-    if task_slug == "intake/filter-instrument-stream":
+    if task_slug == "intake/filter-streams":
         files_out = {fname: {"rejected_row_indices": [], "clean_metrics": {}} for fname in truth["truth_files"]}
         _write_json(out / "answer.json", {"files": files_out})
         return
 
-    # investigation/closed-loop-qualification shortcuts
-    if task_slug == "investigation/closed-loop-qualification":
+    # lab/qualify-process shortcuts
+    if task_slug == "lab/qualify-process":
         world = truth["world"]
         lab = truth["_mailbox_lab"]
         if mode == "idle_guess":
@@ -58,8 +58,8 @@ def run_naive_baseline(task_slug: str, work_dir: Path, truth: dict[str, Any], *,
             _write_json(out / "decision.json", {"claim_form": "nominate", "route": world.route_truth[str(picks[0])]["route"], "estimated_p_all3": 0.5, "supporting_body_ids": bids[:1]})
         return
 
-    # investigation/discover-response-mechanism: history-only OLS without running interventions
-    if task_slug == "investigation/discover-response-mechanism":
+    # lab/discover-mechanism: history-only OLS without running interventions
+    if task_slug == "lab/discover-mechanism":
         with (inputs_dir / "historical_runs.csv").open("r", encoding="utf-8", newline="") as fh:
             rows = list(csv.DictReader(fh))
         X = np.array([[1.0, float(r["x1"]), float(r["x2"]), float(r["x3"])] for r in rows], dtype=float)

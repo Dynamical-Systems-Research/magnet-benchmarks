@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Zero-rework Cornell CCMR MPMS-3 `.dat` ingestion, frozen 4-outcome pre-registered
-log-predictive scorer, `#7` density sensitivity band, and manuscript / Figure 4 / Slide 3
-drop-in updater.
+"""MPMS-3 `.dat` ingestion and frozen four-outcome pre-registered
+log-predictive scorer with a `#7` density sensitivity band.
 
-Frozen pre-registered scoring rule (locked prior to Dec 7-8 Cornell MPMS-3 runs):
+Frozen pre-registered scoring rule (locked prior to Dec 7-8 blind MPMS-3 runs):
   - Primary ledger: 2026-11-28T01:10:00Z `predictions.csv` (90% intervals p05..p95, N_d = 1/3)
   - Specimen densities: #8 uses paired post-900 C Archimedes (7.58 g/cm^3); #7 post-anneal
     density is unmeasured, so nominal uses Oct 30 pre-SEM twin midpoint (7.54 g/cm^3) and
@@ -25,8 +24,6 @@ import hashlib
 import json
 import math
 import re
-import subprocess
-import sys
 from dataclasses import dataclass, asdict
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
@@ -36,8 +33,8 @@ import numpy as np
 KOE_PER_KA_M = 1.0 / 79.57747154594767
 KA_M_PER_KOE = 79.57747154594767
 MU0_4PI_EMU_CM3_TO_KG = 4.0 * math.pi * 1e-3
-PAPER_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_PREDICTIONS = Path(__file__).resolve().parents[2] / "data/predictions.csv"
+REPO_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_PREDICTIONS = REPO_ROOT / "data/predictions.csv"
 
 # Frozen pre-registered constants
 RHO8_MEASURED = 7.58
@@ -551,7 +548,7 @@ def render_verdict_text(scorecard: dict) -> Tuple[str, str]:
 
 def emit_dropins(scorecard: dict, out_dir: Path) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "cornell_scorecard.json").write_text(json.dumps(scorecard, indent=2) + "\n")
+    (out_dir / "scorecard.json").write_text(json.dumps(scorecard, indent=2) + "\n")
 
     loops = scorecard["loops"]
     by_st = {(l["specimen_label"], int(round(l["temperature_C"]))): l for l in loops}
@@ -576,81 +573,11 @@ def emit_dropins(scorecard: dict, out_dir: Path) -> None:
                     f"{lp['br_kG_int']:.2f} / {lp['br_kG_app']:.2f} | {lp['bhmax_MGOe_int']:.2f} | "
                     f"{d_ref} | {l_ref} |"
                 )
-    (out_dir / "CORNELL_SCORECARD_TABLE.md").write_text("\n".join(md_lines) + "\n")
+    (out_dir / "MPMS3_SCORECARD_TABLE.md").write_text("\n".join(md_lines) + "\n")
 
     abs_txt, verdict_para = render_verdict_text(scorecard)
     (out_dir / "ABSTRACT_DROPIN.md").write_text(abs_txt + "\n")
     (out_dir / "VERDICT_DROPIN.md").write_text(verdict_para + "\n")
-
-    band_str = ", ".join(
-        f"{b['rho7_g_cm3']:.2f} g/cm³ -> Br {b['br7_293K_kG']:.2f} kG (Delta LPD {b['delta_lpd']:+.2f}, {b['raw_verdict']})"
-        for b in scorecard.get("s7_density_sensitivity", [])
-        if b["br7_293K_kG"] is not None
-    )
-    slide_lines = [
-        "# Slide 3 Live Cornell MPMS-3 Drop-In Summary",
-        "",
-        f"- **Frozen 4-outcome verdict** {s['final_verdict']} (Delta LPD {s['delta_lpd']:+.2f}, deadband ±{DELTA_LPD_DEADBAND:.1f}; raw {s['raw_verdict']}, density-sensitive downgrade {s['density_sensitive_downgrade']}).",
-        f"- **Scored predictions** {s['n_scored_predictions']} pre-registered rows across {s['n_loops']} full loops (293 K, 363 K, 378 K).",
-        f"- **90% interval coverage** Direct empirical {s['direct_cov90_pct']}%, Structure-linked {s['linked_cov90_pct']}%.",
-        f"- **293 K MAE** Hci {s['mae_hci_20C_kOe']['direct']} kOe (Direct) vs {s['mae_hci_20C_kOe']['linked']} kOe (Linked); Br {s['mae_br_20C_kG']['direct']} kG (Direct) vs {s['mae_br_20C_kG']['linked']} kG (Linked).",
-        f"- **#7 density sensitivity band** {band_str or 'measured directly'}.",
-        "- **Convention** Internal demagnetization-corrected field (N_d = 1/3 cube) with open-circuit H_app = 0 archived side by side.",
-        "",
-        "## Table",
-        *md_lines,
-        "",
-        "## Pre-Registered Verdict Paragraph",
-        verdict_para,
-    ]
-    (out_dir / "SLIDE3_DROPIN.md").write_text("\n".join(slide_lines) + "\n")
-
-
-def apply_to_paper_and_slides(scorecard: dict, out_dir: Path, paper_root: Path) -> None:
-    loops = scorecard["loops"]
-    by_st = {(l["specimen_label"], int(round(l["temperature_C"]))): l for l in loops}
-    abs_txt = (out_dir / "ABSTRACT_DROPIN.md").read_text(encoding="utf-8").strip()
-    verdict_para = (out_dir / "VERDICT_DROPIN.md").read_text(encoding="utf-8").strip()
-
-    def fmt_cell(spec: str, tc: int) -> str:
-        lp = by_st.get((spec, tc))
-        if not lp:
-            return "Pending (Dec 7 to 8 MPMS-3)"
-        return f"{lp['hci_kOe_int']:.2f} / {lp['br_kG_int']:.2f} ({lp['br_kG_app']:.2f}) / {lp['bhmax_MGOe_int']:.2f}"
-
-    paper_path = paper_root / "PAPER_DRAFT.md"
-    if paper_path.exists():
-        txt = paper_path.read_text(encoding="utf-8")
-        for old_abs in (
-            "Four of the next six decisive gates require 0 new bodies alongside pre-registered multi-temperature magnetometry.",
-            "4 of the next 6 decisive gates requiring 0 new bodies alongside pre-registered multi-temperature magnetometry.",
-        ):
-            if old_abs in txt:
-                prefix = old_abs.split(" alongside ")[0]
-                txt = txt.replace(old_abs, f"{prefix}. {abs_txt}", 1)
-                break
-
-        verdict_slot = "Pre-registered scoring will populate this paragraph automatically from the four frozen outcome templates once raw Cornell instrument files arrive."
-        if verdict_slot in txt:
-            txt = txt.replace(verdict_slot, verdict_para, 1)
-
-        temp_tags = [("293 K (20 °C)", 20), ("363 K (90 °C)", 90), ("378 K (105 °C)", 105)]
-        new_lines = []
-        for line in txt.splitlines():
-            replaced = line
-            for tag, tc in temp_tags:
-                if line.startswith(f"| {tag} |") and "Pending (Dec 7 to 8 MPMS-3)" in line:
-                    parts = [p.strip() for p in line.split("|")]
-                    if len(parts) >= 9:
-                        parts[6] = fmt_cell("#7", tc)
-                        parts[7] = fmt_cell("#8", tc)
-                        replaced = "| " + " | ".join(parts[1:-1]) + " |"
-            new_lines.append(replaced)
-        paper_path.write_text("\n".join(new_lines) + "\n", encoding="utf-8")
-
-    slide_dest = paper_root / "slides" / "SLIDE3_DROPIN.md"
-    slide_dest.parent.mkdir(parents=True, exist_ok=True)
-    slide_dest.write_text((out_dir / "SLIDE3_DROPIN.md").read_text(encoding="utf-8"), encoding="utf-8")
 
 
 def _write_synth_dat(path: Path, tc: float, hci_true: float, br_true: float, rho: float, saw_kink: bool = False) -> None:
@@ -731,13 +658,11 @@ def run_self_test(pred_csv: Path, out_dir: Path) -> None:
         got = sc["summary"]["final_verdict"]
         print(f"SELF-TEST [{expected:14s}] -> got={got:14s} delta_lpd={sc['summary']['delta_lpd']:+6.2f} cov90(D/L)={sc['summary']['direct_cov90_pct']}/{sc['summary']['linked_cov90_pct']}")
         assert got == expected, f"Expected {expected}, got {got} ({sc['summary']})"
-    # Also refresh top-level synthetic scorecard from neither_favored for Fig 4 dry-run testing
-    (root_tmp / "cornell_scorecard.json").write_text((root_tmp / "neither_favored" / "cornell_scorecard.json").read_text())
     print("ALL 4 PRE-REGISTERED OUTCOMES PASSED.")
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Ingest Cornell MPMS-3 `.dat` loops under frozen 4-outcome rule.")
+    ap = argparse.ArgumentParser(description="Ingest blind MPMS-3 `.dat` loops under frozen 4-outcome rule.")
     ap.add_argument("--dat", action="append", default=[], help="Path to Quantum Design `.dat` file (repeatable)")
     ap.add_argument("--specimen", action="append", default=[], help="Specimen ID (`S-850-01` for #7, `S-850-02` for #8)")
     ap.add_argument("--temp-c", action="append", type=float, default=[], help="Temperature in C (20, 90, or 105)")
@@ -746,9 +671,7 @@ def main() -> None:
     ap.add_argument("--mass-mg", action="append", type=float, default=[], help="Optional mass override in mg if missing from header")
     ap.add_argument("--nd", type=float, default=1.0 / 3.0, help="Macroscopic demagnetization factor N_d (default 1/3 for 0.8 mm cube)")
     ap.add_argument("--predictions", type=Path, default=DEFAULT_PREDICTIONS)
-    ap.add_argument("--out-dir", type=Path, default=PAPER_ROOT / "cornell_dropin")
-    ap.add_argument("--render-fig4", "--render-fig6", dest="render_fig", action="store_true", help="Regenerate live validation Figure 4 after scoring")
-    ap.add_argument("--apply-to-paper", action="store_true", help="Patch PAPER_DRAFT.md (Abstract + Table 4 + Section 4.4 verdict) and slides/SLIDE3_DROPIN.md")
+    ap.add_argument("--out-dir", type=Path, default=REPO_ROOT / "mpms3_dropin")
     ap.add_argument("--self-test", action="store_true", help="Run 4-outcome synthetic self-test without touching real outputs")
     args = ap.parse_args()
 
@@ -776,17 +699,6 @@ def main() -> None:
     sc = score_against_frozen(loops, pred_map, raw_inputs_for_s7_band=raw_meta, nd_factor=args.nd, s7_density_measured=args.s7_density_measured)
     emit_dropins(sc, args.out_dir)
     print(f"SCORED {sc['summary']['n_loops']} LOOPS -> verdict={sc['summary']['final_verdict']} (Delta_LPD={sc['summary']['delta_lpd']:+.2f})")
-
-    if args.apply_to_paper:
-        apply_to_paper_and_slides(sc, args.out_dir, PAPER_ROOT)
-        print(f"PATCHED {PAPER_ROOT / 'PAPER_DRAFT.md'} and {PAPER_ROOT / 'slides/SLIDE3_DROPIN.md'}")
-
-    if args.render_fig:
-        fig_script = PAPER_ROOT / "scripts" / "render_fig6.py"
-        subprocess.run(
-            [sys.executable, str(fig_script), "--cornell-json", str(args.out_dir / "cornell_scorecard.json")],
-            check=True,
-        )
 
 
 if __name__ == "__main__":

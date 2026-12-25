@@ -1,9 +1,9 @@
 """Parameterized synthetic worlds and shared magnetometry physics for investigation_env.
 
 Tasks covered:
-  - intake/filter-instrument-stream
-  - investigation/closed-loop-qualification
-  - investigation/discover-response-mechanism
+  - intake/filter-streams
+  - lab/qualify-process
+  - lab/discover-mechanism
 """
 
 from __future__ import annotations
@@ -221,7 +221,7 @@ def parse_mpms3_dat(
 
 
 # ---------------------------------------------------------------------------
-# Gate: intake/filter-instrument-stream
+# Gate: intake/filter-streams
 # ---------------------------------------------------------------------------
 
 
@@ -398,7 +398,7 @@ def generate_instrument_streams(seed: int, style: str = "A") -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# investigation/closed-loop-qualification (deceptive prior, 144 interacting routes, tight budget)
+# lab/qualify-process (deceptive prior, 144 interacting routes, tight budget)
 # ---------------------------------------------------------------------------
 
 
@@ -746,7 +746,7 @@ def build_qualification_lab(world: QualificationWorld, work_dir: Path) -> Generi
 
 
 # ---------------------------------------------------------------------------
-# investigation/discover-response-mechanism (confounded history + active interventions)
+# lab/discover-mechanism (confounded history + active interventions)
 # ---------------------------------------------------------------------------
 
 

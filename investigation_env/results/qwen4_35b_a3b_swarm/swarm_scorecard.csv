@@ -1,2 +1,2 @@
 task,capability_tier,family,tier,turn_cap,n_episodes,n_instances,mean_score,pass_at_1,pass_at_k,pass_pow_k,rl_variance_ok,within_instance_std,flat_group_share,rl_signal,turns_p50,turns_p90,turns_max,out_tokens_p50,reasoning_tokens_p50,images_p50,peak_ctx_p50,compaction_rate,truncation_rate,error_rate,wall_s_mean,wall_s_p50,wall_s_p90,cost_usd
-investigation/closed-loop-qualification,job,investigation,long,180,32,8,0.1305,0.0625,0.25,0.0,True,0.1659,0.25,live,48.5,61.9,70,59103.5,25592.0,0.0,37049.5,0.0,0.125,0.0,211.52,196.47,295.04,0.7233
+lab/qualify-process,job,lab,long,180,32,8,0.1305,0.0625,0.25,0.0,True,0.1659,0.25,live,48.5,61.9,70,59103.5,25592.0,0.0,37049.5,0.0,0.125,0.0,211.52,196.47,295.04,0.7233

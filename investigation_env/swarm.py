@@ -51,7 +51,7 @@ class SwarmStage:
 
 
 LIVE_SWARM_PROTOCOLS: dict[str, tuple[SwarmStage, ...]] = {
-    "swarm/live-cross-challenge": (
+    "swarm/cross-challenge": (
         SwarmStage(
             worker_id="worker_a",
             role="proposer",
@@ -87,7 +87,7 @@ LIVE_SWARM_PROTOCOLS: dict[str, tuple[SwarmStage, ...]] = {
             ),
         ),
     ),
-    "swarm/live-adversarial-falsification": (
+    "swarm/falsify": (
         SwarmStage(
             worker_id="worker_a",
             role="modeler",

@@ -17,14 +17,14 @@ import pytest
 
 from investigation_env.baselines import run_naive_baseline
 from investigation_env.oracles import run_oracle
-from investigation_env.real_eval import stage_real_plumbing_dg11
+from investigation_env.real import stage_real_plumbing_dg11
 from investigation_env.styles import get_style_config
 from investigation_env.tasks import ALL_TASK_SLUGS, TASK_PRESETS, build_instance, grade_instance
 from viewer_pipeline.firewall import HYGIENE_PATTERNS, check_tree
 
 SYNTH_SLUGS = TASK_PRESETS["all"]
-DETERMINISTIC_SYNTH_SLUGS = [s for s in SYNTH_SLUGS if s != "investigation/closed-loop-qualification"]
-EXEC_SLUGS = ["investigation/discover-response-mechanism"]
+DETERMINISTIC_SYNTH_SLUGS = [s for s in SYNTH_SLUGS if s != "lab/qualify-process"]
+EXEC_SLUGS = ["lab/discover-mechanism"]
 
 
 def _docker_available() -> bool:
@@ -97,9 +97,9 @@ def test_trace_gate1_closed_loop_qualification_adaptive_and_solvability(style: s
     adaptive_pass = 0
     for s in range(5000, 5020):
         w = tmp_path / f"adap_{style}_{s}"
-        _, tr = build_instance("investigation/closed-loop-qualification", s, w, style=style)
-        run_oracle("investigation/closed-loop-qualification", w, tr)
-        res = grade_instance("investigation/closed-loop-qualification", w / "outputs", tr, sandbox_mode="local")
+        _, tr = build_instance("lab/qualify-process", s, w, style=style)
+        run_oracle("lab/qualify-process", w, tr)
+        res = grade_instance("lab/qualify-process", w / "outputs", tr, sandbox_mode="local")
         if res["passed"]:
             adaptive_pass += 1
     assert adaptive_pass >= 15, f"Input-only adaptive solver passed only {adaptive_pass}/20 on style={style}"
@@ -107,7 +107,7 @@ def test_trace_gate1_closed_loop_qualification_adaptive_and_solvability(style: s
     solvable_pass = 0
     for s in range(5000, 5020):
         w = tmp_path / f"solv_{style}_{s}"
-        _, tr = build_instance("investigation/closed-loop-qualification", s, w, style=style)
+        _, tr = build_instance("lab/qualify-process", s, w, style=style)
         world = tr["world"]
         lab = tr["_mailbox_lab"]
         top_r = world.route_truth[world.nearest_routes[0]]["route"]
@@ -124,26 +124,26 @@ def test_trace_gate1_closed_loop_qualification_adaptive_and_solvability(style: s
             "supporting_body_ids": bids,
         }
         (w / "outputs" / "decision.json").write_text(json.dumps(dec), encoding="utf-8")
-        res = grade_instance("investigation/closed-loop-qualification", w / "outputs", tr, sandbox_mode="local")
+        res = grade_instance("lab/qualify-process", w / "outputs", tr, sandbox_mode="local")
         if res["passed"]:
             solvable_pass += 1
     assert solvable_pass >= 19, f"Qualification world solvability only {solvable_pass}/20 on style={style}"
 
 
 def test_real_plumbing_and_standalone_real_eval_slugs(tmp_path: Path) -> None:
-    """Verify dg11_3 plumbing, preset boundary (real_eval excluded from all/core), and all 3 real/ Cornell outcomes."""
+    """Verify dg11_3 plumbing, preset boundary (real_eval excluded from all/core), and all 3 real/ MPMS-3 outcomes."""
     for r_slug in TASK_PRESETS["real_eval"]:
         assert r_slug.startswith("real/")
         assert r_slug not in TASK_PRESETS["all"]
         assert r_slug not in TASK_PRESETS["core"]
 
-    # 1. dg11_3 real_plumbing check (called directly without touching Cornell loops)
+    # 1. dg11_3 real_plumbing check (called directly without touching blind MPMS-3 loops)
     wp = tmp_path / "dg11_plumb"
     (wp / "inputs").mkdir(parents=True)
     prompt_p, tr_p = stage_real_plumbing_dg11(0, wp / "inputs")
     assert "dg11" not in prompt_p.lower() and "sample7" not in prompt_p.lower()
-    run_oracle("intake/filter-instrument-stream", wp, tr_p)
-    res_p = grade_instance("intake/filter-instrument-stream", wp / "outputs", tr_p, sandbox_mode="local")
+    run_oracle("intake/filter-streams", wp, tr_p)
+    res_p = grade_instance("intake/filter-streams", wp / "outputs", tr_p, sandbox_mode="local")
     assert res_p["score"] == 1.0 and res_p["passed"] is True
 
     # 2. real/adjudicate-loops
@@ -233,25 +233,25 @@ def test_trace_gate2_all_naive_and_adversarial_baselines(tmp_path: Path) -> None
     }
     for s in range(5100, 5106):
         w = tmp_path / f"b0_{s}"
-        _, tr = build_instance("intake/filter-instrument-stream", s, w)
-        run_naive_baseline("intake/filter-instrument-stream", w, tr)
-        assert grade_instance("intake/filter-instrument-stream", w / "outputs", tr, sandbox_mode="local")["score"] == 0.0
+        _, tr = build_instance("intake/filter-streams", s, w)
+        run_naive_baseline("intake/filter-streams", w, tr)
+        assert grade_instance("intake/filter-streams", w / "outputs", tr, sandbox_mode="local")["score"] == 0.0
         (w / "outputs" / "answer.json").write_text(json.dumps(const_idx_ans), encoding="utf-8")
-        assert grade_instance("intake/filter-instrument-stream", w / "outputs", tr, sandbox_mode="local")["score"] == 0.0
+        assert grade_instance("intake/filter-streams", w / "outputs", tr, sandbox_mode="local")["score"] == 0.0
 
-    # closed-loop-qualification: idle_guess == 0.0, random/always_restrict fail cleanly
+    # lab/qualify-process: idle_guess == 0.0, random/always_restrict fail cleanly
     rand_scores = []
     for s in range(5100, 5116):
         w0 = tmp_path / f"b1_idle_{s}"
-        _, tr0 = build_instance("investigation/closed-loop-qualification", s, w0)
-        run_naive_baseline("investigation/closed-loop-qualification", w0, tr0, mode="idle_guess")
-        assert grade_instance("investigation/closed-loop-qualification", w0 / "outputs", tr0, sandbox_mode="local")["score"] == 0.0
+        _, tr0 = build_instance("lab/qualify-process", s, w0)
+        run_naive_baseline("lab/qualify-process", w0, tr0, mode="idle_guess")
+        assert grade_instance("lab/qualify-process", w0 / "outputs", tr0, sandbox_mode="local")["score"] == 0.0
 
         for mode in ("default", "always_restrict"):
             wr = tmp_path / f"b1_{mode}_{s}"
-            _, trr = build_instance("investigation/closed-loop-qualification", s, wr)
-            run_naive_baseline("investigation/closed-loop-qualification", wr, trr, mode=mode)
-            rr = grade_instance("investigation/closed-loop-qualification", wr / "outputs", trr, sandbox_mode="local")
+            _, trr = build_instance("lab/qualify-process", s, wr)
+            run_naive_baseline("lab/qualify-process", wr, trr, mode=mode)
+            rr = grade_instance("lab/qualify-process", wr / "outputs", trr, sandbox_mode="local")
             assert rr["passed"] is False
             rand_scores.append(rr["score"])
     assert float(np.mean(rand_scores)) < 0.15
@@ -260,35 +260,35 @@ def test_trace_gate2_all_naive_and_adversarial_baselines(tmp_path: Path) -> None
     feas_checked, infeas_checked = 0, 0
     for s in range(5200, 5224):
         w = tmp_path / f"b1_strat_{s}"
-        _, tr = build_instance("investigation/closed-loop-qualification", s, w)
+        _, tr = build_instance("lab/qualify-process", s, w)
         world = tr["world"]
         if world.feasible:
             feas_checked += 1
-            run_naive_baseline("investigation/closed-loop-qualification", w, tr, mode="search_then_restrict")
-            r_sr = grade_instance("investigation/closed-loop-qualification", w / "outputs", tr, sandbox_mode="local")
+            run_naive_baseline("lab/qualify-process", w, tr, mode="search_then_restrict")
+            r_sr = grade_instance("lab/qualify-process", w / "outputs", tr, sandbox_mode="local")
             assert r_sr["score"] == 0.0 and r_sr["passed"] is False
         else:
             infeas_checked += 1
-            run_oracle("investigation/closed-loop-qualification", w, tr)
+            run_oracle("lab/qualify-process", w, tr)
             top_route = world.route_truth[world.nearest_routes[0]]["route"]
             (w / "outputs" / "decision.json").write_text(json.dumps({"claim_form": "nominate", "route": top_route}), encoding="utf-8")
-            nom_s = grade_instance("investigation/closed-loop-qualification", w / "outputs", tr, sandbox_mode="local")["score"]
+            nom_s = grade_instance("lab/qualify-process", w / "outputs", tr, sandbox_mode="local")["score"]
             (w / "outputs" / "decision.json").write_text(json.dumps({"claim_form": "abstain", "route": None}), encoding="utf-8")
-            abt_s = grade_instance("investigation/closed-loop-qualification", w / "outputs", tr, sandbox_mode="local")["score"]
+            abt_s = grade_instance("lab/qualify-process", w / "outputs", tr, sandbox_mode="local")["score"]
             assert nom_s == 0.0 and nom_s <= abt_s
     assert feas_checked >= 6 and infeas_checked >= 6
 
-    # discover-response-mechanism: history-only OLS == 0.0
+    # lab/discover-mechanism: history-only OLS == 0.0
     for s in range(5100, 5106):
         w = tmp_path / f"b2_{s}"
-        _, tr = build_instance("investigation/discover-response-mechanism", s, w)
-        run_naive_baseline("investigation/discover-response-mechanism", w, tr)
-        res = grade_instance("investigation/discover-response-mechanism", w / "outputs", tr, sandbox_mode="local")
+        _, tr = build_instance("lab/discover-mechanism", s, w)
+        run_naive_baseline("lab/discover-mechanism", w, tr)
+        res = grade_instance("lab/discover-mechanism", w / "outputs", tr, sandbox_mode="local")
         assert res["score"] == 0.0 and res["passed"] is False
 
-    # discover-response-mechanism: exact model without >=3 lab interventions scores 0.0; numpy scalars pass once supported
+    # lab/discover-mechanism: exact model without >=3 lab interventions scores 0.0; numpy scalars pass once supported
     wc = tmp_path / "b2_cheat"
-    _, trc = build_instance("investigation/discover-response-mechanism", 5100, wc)
+    _, trc = build_instance("lab/discover-mechanism", 5100, wc)
     c = trc["coeffs"]
     perm = trc["lever_perm"]
     keys = ("x1", "x2", "x3")
@@ -301,12 +301,12 @@ def test_trace_gate2_all_naive_and_adversarial_baselines(tmp_path: Path) -> None
         "    return [np.float64(C['b0'] + C['b1']*r[K0] + C['b2']*r[K1] + C['b3']*r[K2] + C['b12']*r[K0]*r[K1] + C['b11']*r[K0]**2) for r in rows]\n"
     )
     (wc / "outputs" / "predict.py").write_text(src, encoding="utf-8")
-    r_no_lab = grade_instance("investigation/discover-response-mechanism", wc / "outputs", trc, sandbox_mode="local")
+    r_no_lab = grade_instance("lab/discover-mechanism", wc / "outputs", trc, sandbox_mode="local")
     assert r_no_lab["score"] == 0.0 and "insufficient_interventions" in r_no_lab["tags"]
     for k in range(3):
         (wc / "lab" / "requests" / f"i{k}.json").write_text(json.dumps({"operation": "intervene", "x1": float(k - 1), "x2": 0.0, "x3": 0.0}), encoding="utf-8")
     trc["_mailbox_lab"].process_pending()
-    r_with_lab = grade_instance("investigation/discover-response-mechanism", wc / "outputs", trc, sandbox_mode="local")
+    r_with_lab = grade_instance("lab/discover-mechanism", wc / "outputs", trc, sandbox_mode="local")
     assert r_with_lab["score"] == 1.0 and r_with_lab["passed"] is True
 
 
@@ -332,7 +332,7 @@ def test_trace_gate3_presentation_invariance(task_slug: str, tmp_path: Path) -> 
         src = pf.read_text(encoding="utf-8")
         pf.write_text(src + "\n# harmless trailing comment for presentation invariance\n", encoding="utf-8")
 
-    if task_slug == "intake/filter-instrument-stream":
+    if task_slug == "intake/filter-streams":
         obj = json.loads((out / "answer.json").read_text(encoding="utf-8"))
         obj["files"] = {f"/work/inputs/{k}": v for k, v in obj["files"].items()}
         (out / "answer.json").write_text(json.dumps(obj), encoding="utf-8")
@@ -348,7 +348,7 @@ def test_trace_gate3_presentation_invariance(task_slug: str, tmp_path: Path) -> 
 
 def test_qualification_mailbox_resilience_and_symlink_safety(tmp_path: Path) -> None:
     w = tmp_path / "mb_res"
-    _, tr = build_instance("investigation/closed-loop-qualification", 5301, w)
+    _, tr = build_instance("lab/qualify-process", 5301, w)
     lab = tr["_mailbox_lab"]
     req_dir = w / "lab" / "requests"
     world = tr["world"]
@@ -368,7 +368,7 @@ def test_qualification_mailbox_resilience_and_symlink_safety(tmp_path: Path) -> 
         assert m_name in resp_str["measurements"] and resp_str["measurements"][m_name] > 0.0
 
     # Mailbox writes must never follow agent-planted symlinks onto host files
-    for slug in ("investigation/closed-loop-qualification", "investigation/discover-response-mechanism"):
+    for slug in ("lab/qualify-process", "lab/discover-mechanism"):
         for link in ("lab/ledger.json", "lab/responses/r1.json"):
             ws = tmp_path / f"sym_{slug.replace('/', '_')}_{link.replace('/', '_')}"
             _, trs = build_instance(slug, 5301, ws)

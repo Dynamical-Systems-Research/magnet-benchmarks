@@ -1,4 +1,4 @@
 task,capability_tier,family,tier,turn_cap,n_episodes,n_instances,mean_score,pass_at_1,pass_at_k,pass_pow_k,rl_variance_ok,within_instance_std,flat_group_share,rl_signal,turns_p50,turns_p90,turns_max,out_tokens_p50,reasoning_tokens_p50,images_p50,peak_ctx_p50,compaction_rate,truncation_rate,error_rate,wall_s_mean,wall_s_p50,wall_s_p90,cost_usd
 real/adjudicate-loops,real_eval,real,long,150,4,1,1.0,1.0,1.0,1.0,False,0.0,1.0,saturated,20.0,20.0,20,10730.5,5998.0,0.0,33051.5,0.0,0.0,0.0,131.22,123.47,179.5,0.0445
-real/forecast-transfer,real_eval,real,medium,140,4,1,0.7536,0.75,1.0,0.0,True,0.4268,0.0,live,11.0,14.5,16,20602.5,17427.0,0.0,25900.0,0.0,0.0,0.0,164.66,153.76,218.88,0.0505
 real/diagnose-anomaly,real_eval,real,medium,120,4,1,1.0,1.0,1.0,1.0,False,0.0,1.0,saturated,14.0,16.8,18,12394.5,8014.5,0.0,28366.5,0.0,0.0,0.0,164.24,163.83,165.77,0.045
+real/forecast-transfer,real_eval,real,medium,140,4,1,0.7536,0.75,1.0,0.0,True,0.4268,0.0,live,11.0,14.5,16,20602.5,17427.0,0.0,25900.0,0.0,0.0,0.0,164.66,153.76,218.88,0.0505

@@ -1,4 +1,4 @@
 task,capability_tier,family,tier,turn_cap,n_episodes,n_instances,mean_score,pass_at_1,pass_at_k,pass_pow_k,rl_variance_ok,within_instance_std,flat_group_share,rl_signal,turns_p50,turns_p90,turns_max,out_tokens_p50,reasoning_tokens_p50,images_p50,peak_ctx_p50,compaction_rate,truncation_rate,error_rate,wall_s_mean,wall_s_p50,wall_s_p90,cost_usd
-intake/filter-instrument-stream,prerequisite,intake,short,60,4,2,1.0,1.0,1.0,1.0,False,0.0,1.0,saturated,9.5,10.0,10,8837.5,1516.5,0.0,20718.0,0.0,0.0,0.0,87.75,88.88,97.9,1.0469
-investigation/closed-loop-qualification,job,investigation,long,180,8,4,0.875,0.875,1.0,0.75,False,0.125,0.75,live,40.5,50.3,51,26056.0,100.0,0.0,46013.0,0.0,0.0,0.0,529.51,412.59,944.93,8.9119
-investigation/discover-response-mechanism,job,investigation,long,140,8,4,1.0,1.0,1.0,1.0,False,0.0,1.0,saturated,50.5,68.0,68,95948.5,5165.5,0.0,137390.5,0.0,0.0,0.0,982.5,1059.25,1352.15,19.3201
+intake/filter-streams,prerequisite,intake,short,60,4,2,1.0,1.0,1.0,1.0,False,0.0,1.0,saturated,9.5,10.0,10,8837.5,1516.5,0.0,20718.0,0.0,0.0,0.0,87.75,88.88,97.9,1.0469
+lab/qualify-process,job,lab,long,180,8,4,0.875,0.875,1.0,0.75,False,0.125,0.75,live,40.5,50.3,51,26056.0,100.0,0.0,46013.0,0.0,0.0,0.0,529.51,412.59,944.93,8.9119
+lab/discover-mechanism,job,lab,long,140,8,4,1.0,1.0,1.0,1.0,False,0.0,1.0,saturated,50.5,68.0,68,95948.5,5165.5,0.0,137390.5,0.0,0.0,0.0,982.5,1059.25,1352.15,19.3201

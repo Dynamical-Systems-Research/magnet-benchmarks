@@ -1,6 +1,6 @@
 {
   "models": [
-    "qwen/qwen4-35b-a3b@swarm/live-cross-challenge"
+    "qwen/qwen4-35b-a3b@swarm/cross-challenge"
   ],
   "providers": [
     "PrimeIntellect"
@@ -56,7 +56,7 @@
     "total_wall_s": 6768.67
   },
   "families": {
-    "investigation": {
+    "lab": {
       "n_tasks": 1,
       "mean_score": 0.1305,
       "pass_at_1": 0.0625,
@@ -72,8 +72,8 @@
   },
   "tasks": [
     {
-      "task": "investigation/closed-loop-qualification",
-      "family": "investigation",
+      "task": "lab/qualify-process",
+      "family": "lab",
       "tier": "long",
       "capability_tier": "job",
       "turn_cap": 180,

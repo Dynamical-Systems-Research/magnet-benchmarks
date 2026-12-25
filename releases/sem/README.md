@@ -6,7 +6,7 @@ The image files behind [`data/images.csv`](../../data/images.csv) are kept outsi
 
 ## What Is Included
 
-- **155 campaign images (released under CC BY 4.0).** 154 scanning electron micrographs and 1 macroscopic optical photograph from our joint sintered NdFeB campaign with Rensselaer Polytechnic Institute, plus 154 metadata-sanitized native TIFF acquisitions.
+- **155 campaign images (released under CC BY 4.0).** 154 scanning electron micrographs and 1 macroscopic optical photograph from our sintered NdFeB campaign, plus 154 metadata-sanitized native TIFF acquisitions.
 - **15 historical images (`HIST-A` through `HIST-E`, held).** Listed in `data/images.csv` and `manifest.json` for catalog completeness, but withheld pending partner publication and excluded from all archives and Hugging Face rows.
 
 ## Get the Images
@@ -51,6 +51,10 @@ Before writing any file to disk, `magnet_benchmarks.sem_release` checks the foll
 To run the test suite offline against local release archives, set `MAGNET_SEM_STAGED_DIR` to the archive directory and run `pytest tests/test_sem_release.py` (or pass `--allow-staged DIR` to `fetch` and `extract` when testing local builds).
 
 </details>
+
+## Attribution
+
+Campaign images were collected jointly with Rensselaer Polytechnic Institute (Ziyi Wu, Nicolas Fox, Saurabh Sharma, and Jie Lian).
 
 ## License
 
