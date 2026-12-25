@@ -203,7 +203,7 @@ def test_fresh_container_execution_grader_and_forged_exit_code_guard(tmp_path: P
         {"x.json": json.dumps({"xs": [2, 5, 10]}).encode("utf-8")},
         sandbox_mode="docker",
         container_prefix="inv-grade-",
-        cpuset_cpus="0-4,10-14",
+        cpuset_cpus="0",
         work_parent=tmp_path,
     )
     assert res["ok"] is True
@@ -240,7 +240,6 @@ def test_fresh_container_execution_grader_and_forged_exit_code_guard(tmp_path: P
         sandbox_mode="docker",
         container_prefix="inv-grade-",
         tmpfs_exec=True,
-        cpuset_cpus="0-4,10-14",
         work_parent=tmp_path,
     )
     assert exec_res["ok"] is True and exec_res["result"] == {"out": "EXEC_OK"}

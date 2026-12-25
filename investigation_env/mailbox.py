@@ -164,20 +164,6 @@ class GenericMailboxLab:
                 try:
                     raw_bytes = safe_read_beneath(self.work_dir, f"lab/requests/{req_fp.name}", max_bytes=256_000)
                     req = json.loads(raw_bytes.decode("utf-8"))
-                except json.JSONDecodeError:
-                    if debounce_partial_s > 0.0 and (now - mtime) < debounce_partial_s:
-                        continue
-                    resp = {"request_id": req_id, "status": "rejected", "reason": "malformed_request: JSONDecodeError"}
-                    self._store_response(req_id, resp)
-                    processed_msgs.append(f"{req_id}: rejected")
-                    continue
-                except Exception as exc:
-                    resp = {"request_id": req_id, "status": "rejected", "reason": f"malformed_request: {type(exc).__name__}"}
-                    self._store_response(req_id, resp)
-                    processed_msgs.append(f"{req_id}: rejected")
-                    continue
-
-                try:
                     if not isinstance(req, dict):
                         raise ValueError("request must be a JSON object")
                     obs_before = len(self.state["observations"])
@@ -186,6 +172,10 @@ class GenericMailboxLab:
                         if isinstance(obs_item, dict):
                             obs_item.setdefault("request_id", req_id)
                     resp = {"request_id": req_id, **resp}
+                except json.JSONDecodeError:
+                    if debounce_partial_s > 0.0 and (now - mtime) < debounce_partial_s:
+                        continue
+                    resp = {"request_id": req_id, "status": "rejected", "reason": "malformed_request: JSONDecodeError"}
                 except Exception as exc:
                     resp = {"request_id": req_id, "status": "rejected", "reason": f"malformed_request: {type(exc).__name__}"}
 
