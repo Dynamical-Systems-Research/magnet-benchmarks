@@ -1,4 +1,4 @@
-"""Generalized race-free host-side file-mailbox lab shared by interactive investigation tasks.
+"""Generalized race-free host-side lab interface shared by interactive investigation tasks.
 
 Enforces budgets, deterministic caching, and symlink-safe O_NOFOLLOW I/O strictly on the host.
 The agent cannot tamper with authoritative host state or escape /work through symlinks.
@@ -38,7 +38,7 @@ class ExtraBudget:
         return self.key.removesuffix("_used")
 
 
-class GenericMailboxLab:
+class InteractiveLab:
     """Host-side interactive lab dispatching JSON requests in /work/lab/requests/*.json."""
 
     def __init__(
@@ -190,7 +190,7 @@ class GenericMailboxLab:
                     rem_e = self.extra_budget.maximum - int(self.state.get(self.extra_budget.key, 0))
                     extra_txt = f", {self.extra_budget.label} remaining: {rem_e}"
                 return (
-                    f"[Lab mailbox processed {len(processed_msgs)} request(s): {', '.join(processed_msgs)}. "
+                    f"[Lab processed {len(processed_msgs)} request(s): {', '.join(processed_msgs)}. "
                     f"Credits remaining: {rem_c}{extra_txt}. "
                     "Read /work/lab/responses/<id>.json or /work/lab/ledger.json.]"
                 )

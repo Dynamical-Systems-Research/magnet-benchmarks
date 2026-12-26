@@ -20,7 +20,7 @@ Open experimental records, blind multi-temperature MPMS-3 validation, SEM microg
 | `releases/sem/` | Public manifest (`v1.1.0`, CC BY 4.0) and CLI fetcher for 155 campaign images and 154 metadata-sanitized TIFFs | [`releases/sem/README.md`](releases/sem/README.md) |
 | `skills/sem-grain-mapping/` | Open SEM grain-mapping skill and blinded judge rubric | [`SKILL.md`](skills/sem-grain-mapping/SKILL.md) / [`RUBRIC.md`](skills/sem-grain-mapping/RUBRIC.md) |
 | `sem_env/` | 28-task multimodal SEM agent benchmark, RL environment, and 8-model baselines | [`sem_env/README.md`](sem_env/README.md) |
-| `investigation_env/` | Multi-turn scientific investigation RL jobs, real MPMS-3 transfer checks, trace miner, and swarm adapter | [`investigation_env/README.md`](investigation_env/README.md) |
+| `investigation_env/` | Multi-turn scientific investigation RL jobs, real MPMS-3 transfer checks, trace diagnostics, and swarm adapter | [`investigation_env/README.md`](investigation_env/README.md) |
 | `rollout_core/` | `--network none` four-tool Docker sandbox, rollout loop, and scorecard library shared by `sem_env/` and `investigation_env/` | [`sem_env/TRAINER_CONTRACT.md`](sem_env/TRAINER_CONTRACT.md) / [`investigation_env/TRAINER_CONTRACT.md`](investigation_env/TRAINER_CONTRACT.md) |
 | `magnet_benchmarks/` | `numpy`-only aligned NdFeB demagnetization model (temperature, oblique fields, surface damage) | [`magnet_benchmarks/curves.py`](magnet_benchmarks/curves.py) |
 | `viewer/` | Interactive Three.js 3D motor-magnet viewer and public benchmark bundles | [`viewer/README.md`](viewer/README.md) |

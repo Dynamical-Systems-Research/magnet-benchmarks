@@ -7,7 +7,7 @@ Real outcomes in `investigation_env` come strictly from the public campaign file
 1. Never train RL on `real_eval`. Train on synthetic Styles `A` and `B`, hold out external Style `C`, and keep `real/` strictly for transfer checks.
 2. Keep `real_eval` isolated from synthetic presets (`--tasks all` and `--tasks core` exclude `real/`; log real runs separately).
 3. Report the three `real/` checks individually rather than pooling them as independent trials (all three come from one two-specimen MPMS-3 campaign, `S-850-01` and `S-850-02`).
-4. Keep private mined bundles outside git. `investigation_env/miner.py package` defaults to `--visibility sealed` and refuses any path inside a git repository (pass `--out-dir` or set `INVESTIGATION_ENV_SEALED_MINED_DIR` to an outside path). `--visibility public` enforces `viewer_pipeline/firewall.py` and hygiene checks.
+4. Keep private regression bundles outside git. `investigation_env/traces.py package` defaults to `--visibility sealed` and refuses any path inside a git repository (pass `--out-dir` or set `INVESTIGATION_ENV_SEALED_BUNDLES_DIR` to an outside path). `--visibility public` enforces `viewer_pipeline/firewall.py` and hygiene checks.
 
 ## Split
 
@@ -33,4 +33,4 @@ Real outcomes in `investigation_env` come strictly from the public campaign file
 - Set `INVESTIGATION_ENV_SEALED_REAL_DIR` to an external directory outside any git repository. When unset, `load_sealed_campaigns()` returns `UNAVAILABLE` and never falls back to synthetic data.
 - Each campaign directory supplies a `manifest.json` declaring pre-registered SHA-256 digests (`split_sha256`), typed CSV column schemas (`id`, `float`, `int`, `enum`, `relative_time_s`), an external ID salt, and a deterministic grader (`interval_forecast` or `scalar_prediction`).
 - `stage_sealed_campaign()` verifies every source digest, rebuilds staged CSVs from declared typed fields only (rejecting unknown columns, remapping raw IDs, and shifting timestamps to relative seconds), and keeps the truth CSV strictly in host memory.
-- Sealed evaluation workspaces and output logs are refused inside any git repository, and [`miner.py`](miner.py) blocks `sealed/` tasks from replay packaging.
+- Sealed evaluation workspaces and output logs are refused inside any git repository, and [`traces.py`](traces.py) blocks `sealed/` tasks from replay packaging.

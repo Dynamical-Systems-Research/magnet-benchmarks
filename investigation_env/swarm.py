@@ -200,7 +200,7 @@ async def run_live_swarm_episode(
         # Hold back a fraction of lab credits + secondary budget during Wave 1 so Challenger can run tests
         orig_credit_budget: int | None = None
         orig_extra_max: int | None = None
-        lab = env._mailbox_lab
+        lab = env._lab
         if lab is not None and challenger_reserve_frac > 0.0:
             orig_credit_budget = lab.credit_budget
             orig_extra_max = lab.extra_budget.maximum if lab.extra_budget is not None else None

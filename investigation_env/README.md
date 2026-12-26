@@ -2,7 +2,7 @@
 
 Multi-turn scientific investigation and RL post-training environment sharing `rollout_core/` and `sem-env:latest` with [`sem_env/`](../sem_env/README.md).
 
-Built for RL post-training and failure diagnostics on fast open-weight and Flash models rather than frontier-ceiling leaderboards. Episodes run in `--network none` Docker containers at `/work` with four tools (`bash`, `read`, `write`, `edit`), pure-Python grading with hidden truth outside `/work`, host-side experimental mailboxes for the two synthetic jobs, and fresh-container execution for submitted code (`outputs/predict.py`).
+Built for RL post-training and failure diagnostics on fast open-weight and Flash models rather than frontier-ceiling leaderboards. Episodes run in `--network none` Docker containers at `/work` with four tools (`bash`, `read`, `write`, `edit`), pure-Python grading with hidden truth outside `/work`, a host-side lab interface for the two synthetic jobs, and fresh-container execution for submitted code (`outputs/predict.py`).
 
 ## Tasks
 
@@ -40,7 +40,7 @@ Three procedural synthetic tasks accept arbitrary `--base-seed` values across op
 - **Qualification.** High exploration (`p@4` `0.75` to `0.88`) with low reliability (`p^4` `0.13` to `0.19`). Local one-lever search near the prior still hits top-10 routes on infeasible lots (`0.69` to `0.75` `p@1`) but misses shifted feasible optima (`0.19` to `0.28` `p@1`), falsely restricting `66%` to `78%` of feasible lots. Across all `64` qualification episodes per model, batch-probability MAE stays `0.32` to `0.37` despite `95%` to `100%` valid specimen ID citations.
 - **Mechanism discovery.** DeepSeek and Mistral pass when running full-rank interior designs (`p@4` `0.50` and `0.63`), whereas `qwen4-35b-a3b` spends its budget assaying archived runs (`0/32` pass, `0.010` mean even with partial credit, needing denser shaping or SFT warm-start).
 - **Real checks.** DeepSeek (`1.00 / 1.00 / 1.00`) and Mistral (`1.00 / 1.00 / 0.75` across `adj / diag / fcst`) sit near ceiling, so `real/` serves as a synthetic-to-real anti-overfitting gate (excluded from RL training, with headroom remaining on smaller open-weight models like `qwen4-35b-a3b`).
-- **Swarm probe (`swarm.py`).** Paired on `8` qualification seeds (`4` Style `A` + `4` Style `B`, hashing to `7` feasible / `1` infeasible, `n = 32`, same decoding and total lab budget split `70/30` Proposer/Challenger, [`results/qwen4_35b_a3b_swarm/`](results/qwen4_35b_a3b_swarm/)), a 3-stage Proposer-Challenger-Synthesizer loop dropped `qwen4-35b-a3b` `p@1` from `0.250` to `0.063` (90% seed-clustered bootstrap CI from `miner.py diff` `[-0.281, -0.094]`) and raised mean total turns across all stages from `19.9` to `49.7`.
+- **Swarm probe (`swarm.py`).** Paired on `8` qualification seeds (`4` Style `A` + `4` Style `B`, hashing to `7` feasible / `1` infeasible, `n = 32`, same decoding and total lab budget split `70/30` Proposer/Challenger, [`results/qwen4_35b_a3b_swarm/`](results/qwen4_35b_a3b_swarm/)), a 3-stage Proposer-Challenger-Synthesizer loop dropped `qwen4-35b-a3b` `p@1` from `0.250` to `0.063` (90% seed-clustered bootstrap CI from `traces.py diff` `[-0.281, -0.094]`) and raised mean total turns across all stages from `19.9` to `49.7`.
 
 ## Quick Start
 
@@ -57,10 +57,10 @@ python -m investigation_env.env_runner --model mistralai/mistral-5-flash \
   --concurrency 6 --sandbox docker --out-jsonl runs/core.jsonl --trajectories-dir runs/traj
 python -m investigation_env.scorecard runs/core.jsonl --out-json runs/sc.json --out-csv runs/sc.csv
 
-# Mine failures, package regression bundles outside git, diff runs, or run swarm eval
-python -m investigation_env.miner mine runs/core.jsonl --out runs/mined.json
-python -m investigation_env.miner package runs/mined.json --out-dir /path/outside/git/sealed_mined
-python -m investigation_env.miner diff a/synth_episodes.jsonl b/synth_episodes.jsonl
+# Analyze failures, package regression bundles outside git, diff runs, or run swarm eval
+python -m investigation_env.traces analyze runs/core.jsonl --out runs/analysis.json
+python -m investigation_env.traces package runs/analysis.json --out-dir /path/outside/git/sealed_bundles
+python -m investigation_env.traces diff a/synth_episodes.jsonl b/synth_episodes.jsonl
 python -m investigation_env.swarm --protocol swarm/cross-challenge --task lab/qualify-process --seed 9100 --model qwen/qwen4-35b-a3b --out-jsonl runs/swarm.jsonl
 ```
 
@@ -69,6 +69,6 @@ python -m investigation_env.swarm --protocol swarm/cross-challenge --task lab/qu
 | File | Contents |
 |---|---|
 | [`TRAINER_CONTRACT.md`](TRAINER_CONTRACT.md) | `InvestigationEnv` API, sandbox rules, rewards, and telemetry schema |
-| [`GUIDE.md`](GUIDE.md) | `/work` layout and mailbox protocol staged inside containers |
+| [`GUIDE.md`](GUIDE.md) | `/work` layout and lab request protocol staged inside containers |
 | [`REAL_DATA_BOUNDARY.md`](REAL_DATA_BOUNDARY.md) | Public MPMS-3 split, allow-list staging, and external holdout rules |
 | [`results/`](results/) | Baseline logs, scorecards, plotting script, and swarm comparison |

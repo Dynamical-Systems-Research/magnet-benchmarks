@@ -11,7 +11,7 @@ from typing import Any
 
 import pytest
 
-from investigation_env.miner import package_mined_cases
+from investigation_env.traces import package_regression_cases
 from investigation_env.sealed import (
     assert_sealed_output_safe,
     grade_sealed_campaign,
@@ -133,7 +133,7 @@ def test_sealed_typed_rebuilder_hash_and_column_guards(tmp_path: Path) -> None:
         stage_sealed_campaign(bad_dir, tmp_path / "work_bad_col")
 
 
-def test_sealed_interval_and_scalar_grading_plus_miner_block(tmp_path: Path) -> None:
+def test_sealed_interval_and_scalar_grading_plus_packager_block(tmp_path: Path) -> None:
     root = tmp_path / "external_sealed"
 
     # Interval forecast + presentation invariance + naive fail
@@ -161,7 +161,7 @@ def test_sealed_interval_and_scalar_grading_plus_miner_block(tmp_path: Path) -> 
     g_dup = grade_sealed_campaign(w_sc / "outputs", tr_sc)
     assert g_dup["score"] == 0.0 and "invalid_predictions_json" in g_dup["hard_fails"]
 
-    # Miner packager blocks sealed/ tasks
-    fake_manifest = {"goldilocks": [{"task": "sealed/bench_int", "style": "A", "seed": 0, "pass_example": {"outputs_snapshot": str(w_int / "outputs")}, "fail_example": {"outputs_snapshot": str(w_int / "outputs")}}]}
-    pkg = package_mined_cases(fake_manifest, tmp_path / "pkg_out", visibility="sealed", sandbox_mode="local")
+    # Regression packager blocks sealed/ tasks
+    fake_report = {"contrast_pairs": [{"task": "sealed/bench_int", "style": "A", "seed": 0, "pass_example": {"outputs_snapshot": str(w_int / "outputs")}, "fail_example": {"outputs_snapshot": str(w_int / "outputs")}}]}
+    pkg = package_regression_cases(fake_report, tmp_path / "pkg_out", visibility="sealed", sandbox_mode="local")
     assert pkg["n_admitted"] == 0 and pkg["rejected"][0]["reason"] == "sealed_eval_blocked"
