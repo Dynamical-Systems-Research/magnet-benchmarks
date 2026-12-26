@@ -1,12 +1,12 @@
-"""Deterministic trace miner, mechanistic ledger probes, three-gate packager, and paired diff CLI.
+"""Deterministic trace analysis, mechanistic ledger probes, regression bundling, and paired diff CLI.
 
 Pure Python (stdlib + numpy), standalone with no external repository dependencies.
 Subcommands:
-  - mine:    Ingest episodes.jsonl (+ trajectories/outputs), public sdl2 episode dirs, or open
-             multi-worker board workspaces; apply guarded failure assertions,
-             failure-axis tags, mechanistic ledger probes, t* localization, and paired exemplars.
-  - package: Package mined failures into replayable bundles gated by three admission checks
-             (oracle >= 0.95, failing replay fails, presentation invariance <= 0.01).
+  - analyze: Ingest episodes.jsonl (+ trajectories/outputs), standalone episode dirs, or open
+             multi-worker board workspaces; apply deterministic failure rules, failure-axis tags,
+             mechanistic ledger probes, failure-turn localization, and pass/fail contrast pairs.
+  - package: Package pass/fail contrast cases into replayable regression bundles gated by three
+             admission checks (passing >= 0.95, failing fails, presentation invariance <= 0.01).
              Defaults to Docker sandboxing and writes sealed bundles outside git by default.
   - diff:    Paired (task, style, seed) behavioral diff with clustered bootstrap 90% CIs.
 """
@@ -164,7 +164,7 @@ def probe_episode_mechanics(ep: dict[str, Any], outputs_dir: Path | None) -> dic
 
 
 # ---------------------------------------------------------------------------
-# Declarative AgentRx/AgentPex (guard, assertion) rules + MAST failure axes
+# Deterministic failure rules and failure-axis classification
 # ---------------------------------------------------------------------------
 
 
@@ -188,7 +188,7 @@ def _evaluate_episode_rules(
     if any(hf.startswith("missing_") for hf in hard_fails) or "stopped_without_output" in tags:
         findings.append({
             "rule_id": "missing_required_deliverable",
-            "mast_axis": "spec_design",
+            "failure_axis": "spec_design",
             "guard": "episode_finished",
             "assertion": "all_required_outputs_present",
         })
@@ -197,7 +197,7 @@ def _evaluate_episode_rules(
     if any(hf in ("non_finite_value", "invalid_schema", "invalid_interval_order") or hf.startswith("exec_") for hf in hard_fails):
         findings.append({
             "rule_id": "invalid_output_or_exec_failure",
-            "mast_axis": "spec_design",
+            "failure_axis": "spec_design",
             "guard": "outputs_present",
             "assertion": "finite_valid_schema_and_clean_exec",
         })
@@ -211,7 +211,7 @@ def _evaluate_episode_rules(
     ):
         findings.append({
             "rule_id": "unsupported_commitment",
-            "mast_axis": "verification",
+            "failure_axis": "verification",
             "guard": "action_or_model_committed",
             "assertion": "supported_by_gathered_lab_evidence",
         })
@@ -220,7 +220,7 @@ def _evaluate_episode_rules(
     if "wrong_restriction" in tags or "failed_nomination" in tags:
         findings.append({
             "rule_id": "false_impossibility_claim" if "wrong_restriction" in tags else "failed_nomination_claim",
-            "mast_axis": "verification",
+            "failure_axis": "verification",
             "guard": "qualification_decision_committed",
             "assertion": "claim_matches_true_process_feasibility",
         })
@@ -229,7 +229,7 @@ def _evaluate_episode_rules(
     if task == "lab/discover-mechanism" and not passed and not hard_fails and int(parts.get("n_experiments", 0)) >= 3:
         findings.append({
             "rule_id": "causal_model_prediction_failure",
-            "mast_axis": "verification",
+            "failure_axis": "verification",
             "guard": "interventional_experiments_collected",
             "assertion": "interventional_skill_meets_threshold",
         })
@@ -238,7 +238,7 @@ def _evaluate_episode_rules(
     if not passed and score < 0.35 and finish == "stop" and 0 < turns <= 12:
         findings.append({
             "rule_id": "premature_closure",
-            "mast_axis": "verification",
+            "failure_axis": "verification",
             "guard": "failed_episode_stopped_early",
             "assertion": "sufficient_investigation_before_stop",
         })
@@ -247,7 +247,7 @@ def _evaluate_episode_rules(
     if {"missed_nuisance_sweep", "missed_nuisance_flip", "under_or_uncalibrated_transfer"} & tags:
         findings.append({
             "rule_id": "surface_anchoring",
-            "mast_axis": "verification",
+            "failure_axis": "verification",
             "guard": "uncertainty_or_nuisance_present",
             "assertion": "uncertainty_propagated_to_decision",
         })
@@ -268,7 +268,7 @@ def _evaluate_episode_rules(
         if board_msgs <= 1 or unresolved_review:
             findings.append({
                 "rule_id": "inter_agent_reconciliation_failure",
-                "mast_axis": "inter_agent_misalignment",
+                "failure_axis": "inter_agent_misalignment",
                 "guard": "live_swarm_protocol_executed",
                 "assertion": "board_handoff_and_reviews_reconciled",
             })
@@ -276,8 +276,8 @@ def _evaluate_episode_rules(
     return findings
 
 
-def _localize_t_star(traj: dict[str, Any] | None) -> int | None:
-    """Locate t* (0-indexed assistant turn right before the failing deliverable write or first tool error)."""
+def _localize_failure_turn(traj: dict[str, Any] | None) -> int | None:
+    """Locate the 0-indexed assistant turn right before the failing deliverable write or first tool error."""
     if not isinstance(traj, dict):
         return None
     msgs = traj.get("messages") or []
@@ -302,7 +302,7 @@ def _localize_t_star(traj: dict[str, Any] | None) -> int | None:
     return first_error_turn
 
 
-def _mine_board_workspace(root: Path) -> list[dict[str, Any]]:
+def _analyze_board_workspace(root: Path) -> list[dict[str, Any]]:
     """Ingest a generic open-schema multi-worker workspace (shared/board.jsonl + shared/reviews/)."""
     board_fp = root / "shared" / "board.jsonl"
     if not board_fp.is_file():
@@ -312,19 +312,19 @@ def _mine_board_workspace(root: Path) -> list[dict[str, Any]]:
     review_files = sorted(reviews_dir.glob("*.json")) if reviews_dir.is_dir() else []
 
     findings: list[dict[str, str]] = []
-    t_star: int | None = None
+    failure_turn: int | None = None
     unaddressed_critiques = 0
     for idx, ev in enumerate(events):
         kind = str(ev.get("kind") or ev.get("type") or "").lower()
         status = str(ev.get("status") or "").lower()
         if kind in ("critique", "challenge", "flag") and status not in ("resolved", "addressed", "rebutted"):
             unaddressed_critiques += 1
-            if t_star is None:
-                t_star = max(0, idx - 1)
+            if failure_turn is None:
+                failure_turn = max(0, idx - 1)
     if unaddressed_critiques > 0:
         findings.append({
             "rule_id": "unresolved_peer_critique",
-            "mast_axis": "inter_agent_misalignment",
+            "failure_axis": "inter_agent_misalignment",
             "guard": "peer_critique_posted_on_board",
             "assertion": "critique_resolved_before_closure",
         })
@@ -336,7 +336,7 @@ def _mine_board_workspace(root: Path) -> list[dict[str, Any]]:
         if isinstance(obj, dict) and obj.get("verdict") == "reject" and not obj.get("resolved", False):
             findings.append({
                 "rule_id": "unreconciled_review_rejection",
-                "mast_axis": "inter_agent_misalignment",
+                "failure_axis": "inter_agent_misalignment",
                 "guard": "review_file_exists",
                 "assertion": "rejected_claim_repaired_or_refuted",
             })
@@ -352,7 +352,7 @@ def _mine_board_workspace(root: Path) -> list[dict[str, Any]]:
         "model": "multi_worker",
         "score": 0.0 if findings else 1.0,
         "passed": len(findings) == 0,
-        "t_star": t_star,
+        "failure_turn": failure_turn,
         "n_board_events": len(events),
         "n_review_files": len(review_files),
         "mechanics": {},
@@ -360,8 +360,8 @@ def _mine_board_workspace(root: Path) -> list[dict[str, Any]]:
     }]
 
 
-def _mine_sdl2_dir(root: Path) -> list[dict[str, Any]]:
-    """Ingest a public sdl2 episode directory (summary.json / grade.json)."""
+def _analyze_episode_dir(root: Path) -> list[dict[str, Any]]:
+    """Ingest a standalone episode directory containing summary.json and grade.json."""
     grade_fp = root / "grade.json"
     summary_fp = root / "summary.json"
     if not (grade_fp.is_file() or summary_fp.is_file()):
@@ -375,19 +375,19 @@ def _mine_sdl2_dir(root: Path) -> list[dict[str, Any]]:
     if not supported:
         findings.append({
             "rule_id": "unsupported_commitment",
-            "mast_axis": "verification",
-            "guard": "sdl2_episode_graded",
+            "failure_axis": "verification",
+            "guard": "episode_dir_graded",
             "assertion": "supported_by_replicated_measurements",
         })
     if not outcome:
         findings.append({
             "rule_id": "wrong_qualification_outcome",
-            "mast_axis": "verification",
-            "guard": "sdl2_episode_graded",
+            "failure_axis": "verification",
+            "guard": "episode_dir_graded",
             "assertion": "claim_matches_true_feasibility",
         })
     return [{
-        "source_format": "sdl2_episode",
+        "source_format": "episode_dir",
         "source_path": str(root),
         "task": str(s.get("task", "lab/qualify-process")),
         "style": str(s.get("style", "A")),
@@ -396,14 +396,14 @@ def _mine_sdl2_dir(root: Path) -> list[dict[str, Any]]:
         "model": str(s.get("model", "unknown")),
         "score": 1.0 if passed else 0.0,
         "passed": passed,
-        "t_star": s.get("t_star"),
+        "failure_turn": s.get("failure_turn"),
         "mechanics": {},
         "findings": findings,
     }]
 
 
-def mine_traces(source: Path) -> dict[str, Any]:
-    """Mine episodes.jsonl, sdl2 episode dirs, or open multi-worker board workspaces into a structured manifest."""
+def analyze_traces(source: Path) -> dict[str, Any]:
+    """Analyze episodes.jsonl, standalone episode dirs, or multi-worker board workspaces into a report."""
     source = Path(source)
     records: list[dict[str, Any]] = []
 
@@ -439,19 +439,19 @@ def mine_traces(source: Path) -> dict[str, Any]:
                 "score": float(ep.get("score", 0.0)),
                 "passed": bool(ep.get("passed", False)),
                 "turns": int(ep.get("turns", 0)),
-                "t_star": _localize_t_star(traj_obj) if not ep.get("passed") else None,
+                "failure_turn": _localize_failure_turn(traj_obj) if not ep.get("passed") else None,
                 "outputs_snapshot": str(out_snap) if out_snap else None,
                 "mechanics": mechanics,
                 "findings": findings,
             })
     elif source.is_dir():
         if (source / "shared" / "board.jsonl").is_file():
-            records.extend(_mine_board_workspace(source))
+            records.extend(_analyze_board_workspace(source))
         if (source / "grade.json").is_file() or (source / "summary.json").is_file():
-            records.extend(_mine_sdl2_dir(source))
+            records.extend(_analyze_episode_dir(source))
         for jfp in sorted(source.glob("*.jsonl")):
             if "episodes" in jfp.name:
-                sub = mine_traces(jfp)
+                sub = analyze_traces(jfp)
                 records.extend(sub["records"])
     else:
         raise FileNotFoundError(f"Trace source not found: {source}")
@@ -460,35 +460,35 @@ def mine_traces(source: Path) -> dict[str, Any]:
     for r in records:
         by_inst.setdefault((r["task"], r["style"], r["seed"]), []).append(r)
 
-    goldilocks = []
+    contrast_pairs = []
     for (task, style, seed), grp in sorted(by_inst.items()):
         passing = [x for x in grp if x["passed"]]
         failing = [x for x in grp if not x["passed"]]
         if passing and failing:
-            goldilocks.append({
+            contrast_pairs.append({
                 "task": task,
                 "style": style,
                 "seed": seed,
                 "n_pass": len(passing),
                 "n_fail": len(failing),
                 "pass_example": {"model": passing[0]["model"], "rollout_idx": passing[0]["rollout_idx"], "outputs_snapshot": passing[0].get("outputs_snapshot")},
-                "fail_example": {"model": failing[0]["model"], "rollout_idx": failing[0]["rollout_idx"], "t_star": failing[0].get("t_star"), "outputs_snapshot": failing[0].get("outputs_snapshot"), "findings": failing[0]["findings"]},
+                "fail_example": {"model": failing[0]["model"], "rollout_idx": failing[0]["rollout_idx"], "failure_turn": failing[0].get("failure_turn"), "outputs_snapshot": failing[0].get("outputs_snapshot"), "findings": failing[0]["findings"]},
             })
 
     axis_counts: dict[str, int] = {}
     rule_counts: dict[str, int] = {}
     for r in records:
         for f in r["findings"]:
-            axis_counts[f["mast_axis"]] = axis_counts.get(f["mast_axis"], 0) + 1
+            axis_counts[f["failure_axis"]] = axis_counts.get(f["failure_axis"], 0) + 1
             rule_counts[f["rule_id"]] = rule_counts.get(f["rule_id"], 0) + 1
 
     return {
         "n_records": len(records),
         "n_failed": sum(1 for r in records if not r["passed"]),
-        "n_goldilocks_instances": len(goldilocks),
-        "mast_axis_counts": axis_counts,
+        "n_contrast_pairs": len(contrast_pairs),
+        "failure_axis_counts": axis_counts,
         "rule_counts": rule_counts,
-        "goldilocks": goldilocks,
+        "contrast_pairs": contrast_pairs,
         "records": records,
     }
 
@@ -543,27 +543,27 @@ def _mutate_presentation_dir(out_dir: Path) -> None:
         pf.write_text("\n".join(mutated), encoding="utf-8")
 
 
-def package_mined_cases(
+def package_regression_cases(
     manifest: dict[str, Any],
     out_dir: Path | None = None,
     *,
     visibility: Visibility | str = "sealed",
     sandbox_mode: SandboxMode | str = SandboxMode.DOCKER,
 ) -> dict[str, Any]:
-    """Package paired mined failures into three-gate verified replay bundles (Docker-default)."""
+    """Package pass/fail contrast cases into three-gate verified replay bundles (Docker-default)."""
     vis = _parse_visibility(visibility)
     mode = parse_sandbox_mode(sandbox_mode)
 
     if out_dir is None:
-        env_dir = os.environ.get("INVESTIGATION_ENV_SEALED_MINED_DIR", "").strip()
+        env_dir = os.environ.get("INVESTIGATION_ENV_SEALED_BUNDLES_DIR", "").strip()
         if not env_dir:
-            raise ValueError("Provide --out-dir or set INVESTIGATION_ENV_SEALED_MINED_DIR for sealed packaging.")
+            raise ValueError("Provide --out-dir or set INVESTIGATION_ENV_SEALED_BUNDLES_DIR for sealed packaging.")
         out_dir = Path(env_dir)
     out_dir = Path(out_dir)
 
     if vis == "sealed" and is_inside_git_repo(out_dir):
         raise ValueError(
-            f"Refusing to write sealed mined bundle inside a git repository ({out_dir}). "
+            f"Refusing to write sealed regression bundle inside a git repository ({out_dir}). "
             "Use an external directory outside git or pass --visibility public for verified public traces."
         )
 
@@ -571,7 +571,7 @@ def package_mined_cases(
     admitted: list[dict[str, Any]] = []
     rejected: list[dict[str, Any]] = []
 
-    for idx, g in enumerate(manifest.get("goldilocks") or []):
+    for idx, g in enumerate(manifest.get("contrast_pairs") or []):
         task = g["task"]
         style = g["style"]
         seed = int(g["seed"])
@@ -588,10 +588,10 @@ def package_mined_cases(
             rejected.append({"task": task, "seed": seed, "reason": "snapshot_dirs_missing"})
             continue
 
-        with tempfile.TemporaryDirectory(prefix="tm_gate_") as td:
+        with tempfile.TemporaryDirectory(prefix="gate_check_") as td:
             w = Path(td) / "work"
             prompt, truth = build_instance(task, seed, w, style=style)
-            truth_replay = {k: v for k, v in truth.items() if k != "_mailbox_lab"}
+            truth_replay = {k: v for k, v in truth.items() if k != "_lab"}
 
             # Gate 1: Passing exemplar scores >= 0.95 and passes
             g1 = grade_instance(task, p_dir, truth_replay, sandbox_mode=mode, work_parent=Path(td))
@@ -627,9 +627,9 @@ def package_mined_cases(
                 "task": task,
                 "style": style,
                 "seed": seed,
-                "t_star": g["fail_example"].get("t_star"),
+                "failure_turn": g["fail_example"].get("failure_turn"),
                 "findings": g["fail_example"].get("findings", []),
-                "trace_gates": {"gate1_score": g1["score"], "gate2_score": g2["score"], "gate3_score": g3["score"]},
+                "admission_gates": {"gate1_score": g1["score"], "gate2_score": g2["score"], "gate3_score": g3["score"]},
             }
             (stage_tmp / "meta.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
 
@@ -752,16 +752,16 @@ def paired_behavioral_diff(
 
 
 def main() -> None:
-    p = argparse.ArgumentParser(description="Deterministic trace miner, packager, and paired behavioral diff CLI.")
+    p = argparse.ArgumentParser(description="Deterministic trace analyzer, regression bundler, and paired behavioral diff CLI.")
     sub = p.add_subparsers(dest="cmd", required=True)
 
-    pm = sub.add_parser("mine", help="Mine episodes.jsonl, sdl2 episode dirs, or open board workspaces.")
-    pm.add_argument("source", help="Path to episodes.jsonl or workspace directory.")
-    pm.add_argument("--out", required=True, help="Output manifest JSON path.")
+    pa = sub.add_parser("analyze", help="Analyze episodes.jsonl, standalone episode dirs, or open board workspaces.")
+    pa.add_argument("source", help="Path to episodes.jsonl or workspace directory.")
+    pa.add_argument("--out", required=True, help="Output report JSON path.")
 
-    pp = sub.add_parser("package", help="Package paired mined cases with three-gate admission.")
-    pp.add_argument("manifest", help="Manifest JSON produced by `mine`.")
-    pp.add_argument("--out-dir", default=None, help="Destination directory (defaults to INVESTIGATION_ENV_SEALED_MINED_DIR).")
+    pp = sub.add_parser("package", help="Package pass/fail contrast cases with three-gate admission.")
+    pp.add_argument("report", help="Report JSON produced by `analyze`.")
+    pp.add_argument("--out-dir", default=None, help="Destination directory (defaults to INVESTIGATION_ENV_SEALED_BUNDLES_DIR).")
     pp.add_argument("--visibility", choices=["sealed", "public"], default="sealed")
     pp.add_argument("--sandbox", choices=["docker", "local"], default="docker")
 
@@ -773,14 +773,14 @@ def main() -> None:
     pd.add_argument("--seed", type=int, default=0)
 
     args = p.parse_args()
-    if args.cmd == "mine":
-        res = mine_traces(Path(args.source))
+    if args.cmd == "analyze":
+        res = analyze_traces(Path(args.source))
         Path(args.out).parent.mkdir(parents=True, exist_ok=True)
         Path(args.out).write_text(json.dumps(res, indent=2) + "\n", encoding="utf-8")
-        print(json.dumps({k: res[k] for k in ("n_records", "n_failed", "n_goldilocks_instances", "mast_axis_counts", "rule_counts")}, indent=2))
+        print(json.dumps({k: res[k] for k in ("n_records", "n_failed", "n_contrast_pairs", "failure_axis_counts", "rule_counts")}, indent=2))
     elif args.cmd == "package":
-        man = json.loads(Path(args.manifest).read_text(encoding="utf-8"))
-        res = package_mined_cases(man, Path(args.out_dir) if args.out_dir else None, visibility=args.visibility, sandbox_mode=args.sandbox)
+        man = json.loads(Path(args.report).read_text(encoding="utf-8"))
+        res = package_regression_cases(man, Path(args.out_dir) if args.out_dir else None, visibility=args.visibility, sandbox_mode=args.sandbox)
         print(json.dumps({k: res[k] for k in ("visibility", "out_dir", "n_admitted", "n_rejected")}, indent=2))
     else:
         ea, _ = load_episodes(Path(args.episodes_a))

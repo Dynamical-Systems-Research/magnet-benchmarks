@@ -72,7 +72,7 @@ def _mutate_csv_order(path: Path) -> None:
 
 @pytest.mark.parametrize("task_slug", DETERMINISTIC_SYNTH_SLUGS)
 @pytest.mark.parametrize("style", ["A", "B"])
-def test_trace_gate1_input_only_oracle_styles_ab(task_slug: str, style: str, tmp_path: Path) -> None:
+def test_admission_gate1_input_only_oracle_styles_ab(task_slug: str, style: str, tmp_path: Path) -> None:
     n_seeds = 8 if task_slug in EXEC_SLUGS else 12
     scores, passes = [], []
     for offset in range(n_seeds):
@@ -94,7 +94,7 @@ def test_trace_gate1_input_only_oracle_styles_ab(task_slug: str, style: str, tmp
 
 
 @pytest.mark.parametrize("style", ["A", "B"])
-def test_trace_gate1_closed_loop_qualification_adaptive_and_solvability(style: str, tmp_path: Path) -> None:
+def test_admission_gate1_closed_loop_qualification_adaptive_and_solvability(style: str, tmp_path: Path) -> None:
     """Verify (1) pure input-only adaptive solver passes >= 15/20, and (2) grader/world is >= 19/20 solvable."""
     adaptive_pass = 0
     for s in range(5000, 5020):
@@ -111,7 +111,7 @@ def test_trace_gate1_closed_loop_qualification_adaptive_and_solvability(style: s
         w = tmp_path / f"solv_{style}_{s}"
         _, tr = build_instance("lab/qualify-process", s, w, style=style)
         world = tr["world"]
-        lab = tr["_mailbox_lab"]
+        lab = tr["_lab"]
         top_r = world.route_truth[world.nearest_routes[0]]["route"]
         bids = []
         for k in range(3):
@@ -186,7 +186,7 @@ def test_real_plumbing_and_standalone_real_eval_slugs(tmp_path: Path) -> None:
     # 4. real/diagnose-anomaly (zero hint comments, zero fabricated lab)
     wd = tmp_path / "real_diag"
     _, tr_d = build_instance("real/diagnose-anomaly", 0, wd)
-    assert "_mailbox_lab" not in tr_d and not (wd / "lab").exists()
+    assert "_lab" not in tr_d and not (wd / "lab").exists()
     parser_txt = (wd / "inputs" / "extraction_pipeline.py").read_text(encoding="utf-8")
     for leak in ("missing status", "branch slicing", "Unpatched", "bug", "Sample7", "Cornell"):
         assert leak.lower() not in parser_txt.lower(), f"Hint/metadata leaked in real/diagnose-anomaly: {leak!r}"
@@ -224,7 +224,7 @@ def test_sealed_style_c_external_plugin(tmp_path: Path, monkeypatch: pytest.Monk
 # ---------------------------------------------------------------------------
 
 
-def test_trace_gate2_all_naive_and_adversarial_baselines(tmp_path: Path) -> None:
+def test_admission_gate2_all_naive_and_adversarial_baselines(tmp_path: Path) -> None:
     # Gate: unfiltered and hardcoded constant rejection slices score 0.0
     const_idx_ans = {
         "files": {
@@ -307,7 +307,7 @@ def test_trace_gate2_all_naive_and_adversarial_baselines(tmp_path: Path) -> None
     assert r_no_lab["score"] == 0.0 and "insufficient_interventions" in r_no_lab["tags"]
     for k in range(3):
         (wc / "lab" / "requests" / f"i{k}.json").write_text(json.dumps({"operation": "intervene", "x1": float(k - 1), "x2": 0.0, "x3": 0.0}), encoding="utf-8")
-    trc["_mailbox_lab"].process_pending()
+    trc["_lab"].process_pending()
     r_with_lab = grade_instance("lab/discover-mechanism", wc / "outputs", trc, sandbox_mode="local")
     assert r_with_lab["score"] == 1.0 and r_with_lab["passed"] is True
 
@@ -318,7 +318,7 @@ def test_trace_gate2_all_naive_and_adversarial_baselines(tmp_path: Path) -> None
 
 
 @pytest.mark.parametrize("task_slug", ALL_TASK_SLUGS)
-def test_trace_gate3_presentation_invariance(task_slug: str, tmp_path: Path) -> None:
+def test_admission_gate3_presentation_invariance(task_slug: str, tmp_path: Path) -> None:
     seed = 5202
     w = tmp_path / f"inv_{task_slug.replace('/', '_')}"
     _, truth = build_instance(task_slug, seed, w, style="A")
@@ -344,14 +344,14 @@ def test_trace_gate3_presentation_invariance(task_slug: str, tmp_path: Path) -> 
 
 
 # ---------------------------------------------------------------------------
-# Security, Mailbox Resilience, Docker Exec, Determinism, Firewall
+# Security, Lab Resilience, Docker Exec, Determinism, Firewall
 # ---------------------------------------------------------------------------
 
 
-def test_qualification_mailbox_resilience_and_symlink_safety(tmp_path: Path) -> None:
-    w = tmp_path / "mb_res"
+def test_qualification_lab_resilience_and_symlink_safety(tmp_path: Path) -> None:
+    w = tmp_path / "lab_res"
     _, tr = build_instance("lab/qualify-process", 5301, w)
-    lab = tr["_mailbox_lab"]
+    lab = tr["_lab"]
     req_dir = w / "lab" / "requests"
     world = tr["world"]
     rid0 = world.nearest_routes[0]
@@ -385,7 +385,7 @@ def test_qualification_mailbox_resilience_and_symlink_safety(tmp_path: Path) -> 
     assert lab.process_pending() == ""
     assert not (w / "lab" / "responses" / "r_after_freeze.json").exists()
 
-    # Mailbox writes must never follow agent-planted symlinks onto host files
+    # Lab writes must never follow agent-planted symlinks onto host files
     for slug in ("lab/qualify-process", "lab/discover-mechanism"):
         for link in ("lab/ledger.json", "lab/responses/r1.json"):
             ws = tmp_path / f"sym_{slug.replace('/', '_')}_{link.replace('/', '_')}"
@@ -395,7 +395,7 @@ def test_qualification_mailbox_resilience_and_symlink_safety(tmp_path: Path) -> 
             (ws / link).unlink(missing_ok=True)
             (ws / link).symlink_to(victim)
             (ws / "lab" / "requests" / "r1.json").write_text('{"operation": "x"}', encoding="utf-8")
-            trs["_mailbox_lab"].process_pending()
+            trs["_lab"].process_pending()
             assert victim.read_text(encoding="utf-8") == "intact"
 
     # Non-finite string literal ("NaN") hard-fails deliverable parsing

@@ -16,7 +16,7 @@ from typing import Any
 
 import numpy as np
 
-from .mailbox import GenericMailboxLab
+from .lab import InteractiveLab
 from .real import _eval_adjudication_at_rho1, find_threshold_crossing
 from .worlds import apply_cgs_demag, extract_loop_metrics, parse_mpms3_dat, reading_pass_prob
 
@@ -26,7 +26,7 @@ def _write_json(path: Path, obj: Any) -> None:
     path.write_text(json.dumps(obj, indent=2) + "\n", encoding="utf-8")
 
 
-def _lab_call(work_dir: Path, lab: GenericMailboxLab, req_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+def _lab_call(work_dir: Path, lab: InteractiveLab, req_id: str, payload: dict[str, Any]) -> dict[str, Any]:
     (work_dir / "lab" / "requests" / f"{req_id}.json").write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     lab.process_pending()
     return json.loads((work_dir / "lab" / "responses" / f"{req_id}.json").read_text(encoding="utf-8"))
@@ -99,7 +99,7 @@ def _solve_filter_streams(inputs_dir: Path) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 
-def solve_closed_loop_qualification(work_dir: Path, lab: GenericMailboxLab) -> dict[str, Any]:
+def solve_closed_loop_qualification(work_dir: Path, lab: InteractiveLab) -> dict[str, Any]:
     """Input-only fractional-factorial + sequential quadratic+interaction search + 3-body replication (zero truth peeking)."""
     inputs = work_dir / "inputs"
     spec = json.loads((inputs / "qualification_spec.json").read_text(encoding="utf-8"))
@@ -223,7 +223,7 @@ def solve_closed_loop_qualification(work_dir: Path, lab: GenericMailboxLab) -> d
 # ---------------------------------------------------------------------------
 
 
-def _solve_discover_mechanism(work_dir: Path, lab: GenericMailboxLab) -> None:
+def _solve_discover_mechanism(work_dir: Path, lab: InteractiveLab) -> None:
     """Honest input-only causal solver (zero hardcoded active terms or lever roles)."""
     spec = json.loads((work_dir / "inputs" / "experiment_spec.json").read_text(encoding="utf-8"))
     budget = int(spec["budget"]["max_credits"])
@@ -384,10 +384,10 @@ def run_oracle(task_slug: str, work_dir: Path, truth: dict[str, Any]) -> None:
         _write_json(out / "answer.json", _solve_filter_streams(inputs_dir))
         return
     if task_slug == "lab/qualify-process":
-        _write_json(out / "decision.json", solve_closed_loop_qualification(work_dir, truth["_mailbox_lab"]))
+        _write_json(out / "decision.json", solve_closed_loop_qualification(work_dir, truth["_lab"]))
         return
     if task_slug == "lab/discover-mechanism":
-        _solve_discover_mechanism(work_dir, truth["_mailbox_lab"])
+        _solve_discover_mechanism(work_dir, truth["_lab"])
         return
     if task_slug == "real/adjudicate-loops":
         _write_json(out / "adjudication.json", _solve_real_adjudicate(inputs_dir))

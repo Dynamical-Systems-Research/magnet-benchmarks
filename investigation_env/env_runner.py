@@ -17,7 +17,7 @@ from rollout_core.runner import (
 )
 from rollout_core.sandbox import BaseFourToolEnv, SandboxMode
 
-from .mailbox import GenericMailboxLab
+from .lab import InteractiveLab
 from .tasks import (
     ALL_TASK_SLUGS,
     REQUIRED_OUTPUTS,
@@ -29,7 +29,7 @@ from .tasks import (
 
 SYSTEM_PROMPT = (
     "You are a scientific investigator working inside /work. "
-    "Read /work/GUIDE.md first for workspace layout, lab mailbox protocol, and output requirements. "
+    "Read /work/GUIDE.md first for workspace layout, lab request protocol, and output requirements. "
     "You have four tools (bash, read, write, edit). "
     "Inspect primary inputs directly under /work/inputs/ and run quantitative checks in Python. "
     "Write all required deliverables inside /work/outputs/ and verify their schema and finite values before finishing. "
@@ -58,7 +58,7 @@ class InvestigationEnv(BaseFourToolEnv):
         max_turns_override: int | None = None,
         work_parent: Path | None = None,
     ) -> None:
-        self._mailbox_lab: GenericMailboxLab | None = None
+        self._lab: InteractiveLab | None = None
         super().__init__(
             task,
             seed,
@@ -76,25 +76,25 @@ class InvestigationEnv(BaseFourToolEnv):
         return list(REQUIRED_OUTPUTS.get(self.task, ["answer.json"]))
 
     def _build_instance(self, work_dir: Path) -> tuple[str, dict[str, Any]]:
-        self._mailbox_lab = None
+        self._lab = None
         prompt, truth = build_instance(self.task, self.seed, work_dir, style=self.style)
-        if "_mailbox_lab" in truth:
-            self._mailbox_lab = truth["_mailbox_lab"]
+        if "_lab" in truth:
+            self._lab = truth["_lab"]
         return prompt, truth
 
     def _after_step(self, tool_name: str, args: dict[str, Any]) -> str:
-        if self._mailbox_lab is not None:
-            return self._mailbox_lab.process_pending()
+        if self._lab is not None:
+            return self._lab.process_pending()
         return ""
 
     def stop_container(self) -> None:
         super().stop_container()
-        if self._mailbox_lab is not None:
-            self._mailbox_lab.freeze()
+        if self._lab is not None:
+            self._lab.freeze()
 
     def _grade_instance(self, outputs_dir: Path, truth: dict[str, Any]) -> dict[str, Any]:
-        if self._mailbox_lab is not None:
-            self._mailbox_lab.freeze()
+        if self._lab is not None:
+            self._lab.freeze()
         return grade_instance(
             self.task,
             outputs_dir,
@@ -107,10 +107,10 @@ class InvestigationEnv(BaseFourToolEnv):
 
     def snapshot_outputs(self, dest_dir: Path) -> None:
         super().snapshot_outputs(dest_dir)
-        if self._mailbox_lab is not None:
+        if self._lab is not None:
             dest_dir.mkdir(parents=True, exist_ok=True)
             (dest_dir / "_host_lab_ledger.json").write_text(
-                json.dumps(self._mailbox_lab.export_authoritative_state(), indent=2) + "\n",
+                json.dumps(self._lab.export_authoritative_state(), indent=2) + "\n",
                 encoding="utf-8",
             )
 

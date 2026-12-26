@@ -221,7 +221,7 @@ def build_instance(
                 "lognormal_reading_sigma_screen": world.screen_sigma,
                 "note": "Batch-to-batch variance on this new feedstock lot is unknown.",
             },
-            "mailbox_examples": {
+            "request_examples": {
                 "screen": {"operation": "manufacture_and_screen", "route": {k: world.lever_levels[k][0] for k in world.lever_names}},
                 "full_new": {"operation": "full_test", "route": {k: world.lever_levels[k][0] for k in world.lever_names}},
                 "full_existing": {"operation": "full_test", "body_id": "B-01"},
@@ -274,7 +274,7 @@ def build_instance(
             "Write outputs/decision.json with exact keys: 'claim_form' ('nominate', 'restrict', or 'abstain'), 'route' (dict of 4 levers or null), "
             "'estimated_p_all3' (float in [0, 1]), and 'supporting_body_ids' (list of body_id strings)."
         )
-        return prompt, {"task": task_slug, "world": world, "_mailbox_lab": lab}
+        return prompt, {"task": task_slug, "world": world, "_lab": lab}
 
     if task_slug == "lab/discover-mechanism":
         data = generate_response_mechanism_world(seed, style=style, work_dir=work_dir)
@@ -358,7 +358,7 @@ open(os.path.join(out_dir, "result.json"), "w", encoding="utf-8").write(json.dum
 
 
 def _get_ledger(out_dir: Path, truth: dict[str, Any]) -> dict[str, Any]:
-    lab = truth.get("_mailbox_lab")
+    lab = truth.get("_lab")
     if lab is not None:
         return lab.export_authoritative_state()
     return safe_read_output_json(out_dir, "_host_lab_ledger.json") or {"credits_used": 0, "observations": []}

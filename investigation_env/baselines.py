@@ -33,7 +33,7 @@ def run_naive_baseline(task_slug: str, work_dir: Path, truth: dict[str, Any], *,
     # lab/qualify-process shortcuts
     if task_slug == "lab/qualify-process":
         world = truth["world"]
-        lab = truth["_mailbox_lab"]
+        lab = truth["_lab"]
         if mode == "idle_guess":
             _write_json(out / "decision.json", {"claim_form": "restrict", "route": None, "estimated_p_all3": 0.1, "supporting_body_ids": []})
             return

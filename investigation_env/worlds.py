@@ -20,7 +20,7 @@ from typing import Any, Literal, Sequence
 
 import numpy as np
 
-from .mailbox import ExtraBudget, GenericMailboxLab
+from .lab import ExtraBudget, InteractiveLab
 from .styles import get_style_config
 
 _NORM = NormalDist()
@@ -650,8 +650,8 @@ def create_qualification_world(seed: int, style: str = "A") -> QualificationWorl
     )
 
 
-def build_qualification_lab(world: QualificationWorld, work_dir: Path) -> GenericMailboxLab:
-    """Attach a GenericMailboxLab implementing the 144-route physical qualification protocol."""
+def build_qualification_lab(world: QualificationWorld, work_dir: Path) -> InteractiveLab:
+    """Attach an InteractiveLab implementing the 144-route physical qualification protocol."""
     cost_screen = 20
     cost_full_exist = 40
     cost_full_new = 55
@@ -736,7 +736,7 @@ def build_qualification_lab(world: QualificationWorld, work_dir: Path) -> Generi
             return {"status": "complete", **obs}
         return {"status": "rejected", "reason": "unknown_operation"}
 
-    return GenericMailboxLab(
+    return InteractiveLab(
         work_dir,
         credit_budget=world.credit_budget,
         handler=_handler,
@@ -904,7 +904,7 @@ def generate_response_mechanism_world(seed: int, style: str = "A", work_dir: Pat
                 return {"status": "complete", **obs}
             return {"status": "rejected", "reason": "unknown_operation"}
 
-        lab = GenericMailboxLab(work_dir, credit_budget=budget, handler=_handler)
+        lab = InteractiveLab(work_dir, credit_budget=budget, handler=_handler)
 
     return {
         "files": {
@@ -919,6 +919,6 @@ def generate_response_mechanism_world(seed: int, style: str = "A", work_dir: Pat
             "best_naive_rmse": round(best_naive_rmse, 5),
             "rmse_hist_lin": round(rmse_hist_lin, 5),
             "rmse_hist_quad": round(rmse_hist_quad, 5),
-            "_mailbox_lab": lab,
+            "_lab": lab,
         },
     }

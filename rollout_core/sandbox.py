@@ -50,7 +50,7 @@ MAX_IMG_H = 684
 MAX_BASH_CHARS = 24000
 MAX_READ_CHARS = 32000
 
-_SENSITIVE_ENV_PREFIXES = ("OPENROUTER_", "OPENAI_", "ANTHROPIC_", "GEMINI_", "GOOGLE_", "GIBBS_", "HF_", "GH_", "GITHUB_", "AWS_")
+_SENSITIVE_ENV_PREFIXES = ("OPENROUTER_", "OPENAI_", "ANTHROPIC_", "GEMINI_", "GOOGLE_", "HF_", "GH_", "GITHUB_", "AWS_")
 _SENSITIVE_ENV_EXACT = frozenset({"API_KEY", "TOKEN", "SECRET"})
 
 _ACTIVE_CONTAINERS: set[str] = set()
@@ -599,7 +599,7 @@ class BaseFourToolEnv:
         raise NotImplementedError
 
     def _after_step(self, tool_name: str, args: dict[str, Any]) -> str:
-        """Optional host-side hook executed after each tool call (e.g., file-mailbox lab)."""
+        """Optional host-side hook executed after each tool call (e.g., host-side lab interface)."""
         return ""
 
     def required_output_files(self) -> list[str]:

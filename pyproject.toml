@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "magnet-benchmarks"
 version = "0.1.0"
-description = "Open experimental magnet records and a standalone 0% heavy-rare-earth demagnetization model"
+description = "Open magnet records, blind MPMS-3 validation, SEM and scientific investigation RL environments, demagnetization model, and 3D viewer"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "Apache-2.0"
