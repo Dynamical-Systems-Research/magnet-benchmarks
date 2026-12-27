@@ -1,6 +1,6 @@
 # Real Data Boundary
 
-Real outcomes in `investigation_env` come strictly from the public campaign files committed in `data/` and `validation/mpms3/`.
+The three public `real/` tasks use only the campaign files committed in `data/` and `validation/mpms3/`.
 
 ## Rules
 
@@ -32,5 +32,20 @@ Real outcomes in `investigation_env` come strictly from the public campaign file
 
 - Set `INVESTIGATION_ENV_SEALED_REAL_DIR` to an external directory outside any git repository. When unset, `load_sealed_campaigns()` returns `UNAVAILABLE` and never falls back to synthetic data.
 - Each campaign directory supplies a `manifest.json` declaring pre-registered SHA-256 digests (`split_sha256`), typed CSV column schemas (`id`, `float`, `int`, `enum`, `relative_time_s`), an external ID salt, and a deterministic grader (`interval_forecast` or `scalar_prediction`).
-- `stage_sealed_campaign()` verifies every source digest, rebuilds staged CSVs from declared typed fields only (rejecting unknown columns, remapping raw IDs, and shifting timestamps to relative seconds), and keeps the truth CSV strictly in host memory.
-- Sealed evaluation workspaces and output logs are refused inside any git repository, and [`traces.py`](traces.py) blocks `sealed/` tasks from replay packaging.
+- `stage_sealed_campaign()` verifies source and truth digests before writing a fresh workspace. It rebuilds CSVs from declared typed fields, rejects unknown columns, remaps raw IDs and leaves the originals, manifest and answer key on the host.
+- Select a manifest by its exact ID with `InvestigationEnv(task="sealed/<campaign_id>", seed=0)`. A missing mount or ID raises an error. Seeds do not generate new evidence. Sealed IDs are absent from the public catalog, presets, model sweeps and training defaults. [`traces.py`](traces.py) blocks replay packaging.
+- Use Docker for participants. Local sealed episodes expose only file tools for trusted scripts. `grade()` ends tool access and stops the container before reading the final regular file and scoring once. Keep workspaces, snapshots and host logs outside Git. Save each snapshot to a new or empty directory. Never provide participants the host environment, score history or fixture code.
+
+### Observations at a fixed decision time
+
+By default, each `relative_time_s` column starts at its own minimum. For recordings on the same clock, set the manifest's `time_origin_s` to the shared source timestamp in seconds. Set `observation_cutoff_s` to the last **elapsed** second available to the participant, inclusive. The cutoff requires an origin and at least one `relative_time_s` field per file. Staging excludes a row if any such timestamp exceeds the deadline, before formatting. With a cutoff, staged float values retain their input precision up to a round trip through a Python float. Use availability times, including the issue time for a query. Keep the forecast time in the prompt.
+
+Use distinct truth columns and one value per query. Scalar grading retains the original decimal reference at the tolerance boundary. Choose tolerances that round-trip through the manifest’s float fields or the campaign will be rejected.
+
+The campaign author must verify the clock, the time each field became available, the target row and the prompt. Digests bind the declared bytes. They cannot establish that an earlier row excludes retrospective information.
+
+[`test_sealed_env.py`](tests/test_sealed_env.py) generates a synthetic printer campaign outside Git. A probe occurs at zero and temperature recording starts at 13.647 s. The single query issued at 20 s asks for the printer-reported bed temperature at exactly 45 s. Submit `outputs/predictions.json` as `{"predictions":{"<opaque ID from query.csv>": <number in °C>}}`. The only prediction must be finite and within 0.25 °C inclusive, with zero relative tolerance. The scripted checks establish staging and scoring behavior only.
+
+```bash
+python -m pytest -q investigation_env/tests/test_sealed*.py --basetemp "$(mktemp -d /var/tmp/sealed.XXXXXXXX)/tests"
+```

@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -18,11 +19,18 @@ from rollout_core.runner import (
 from rollout_core.sandbox import BaseFourToolEnv, SandboxMode
 
 from .lab import InteractiveLab
+from .sealed import (
+    assert_sealed_output_safe,
+    grade_sealed_campaign,
+    load_sealed_campaigns,
+    stage_sealed_campaign,
+)
 from .tasks import (
     ALL_TASK_SLUGS,
     REQUIRED_OUTPUTS,
     TASK_PRESETS,
     TASK_SPECS,
+    TaskSpec,
     build_instance,
     grade_instance,
 )
@@ -59,10 +67,23 @@ class InvestigationEnv(BaseFourToolEnv):
         work_parent: Path | None = None,
     ) -> None:
         self._lab: InteractiveLab | None = None
+        self._sealed = None
+        self._stopped = self._graded = False
+        specs = TASK_SPECS
+        if task.startswith("sealed/"):
+            # Resolve only on explicit request. Never add external tasks to the public catalog.
+            loaded = load_sealed_campaigns()
+            if loaded["status"] == "UNAVAILABLE":
+                raise ValueError("Sealed campaigns unavailable. Set INVESTIGATION_ENV_SEALED_REAL_DIR.")
+            if task not in loaded["campaigns"]:
+                raise ValueError(f"Unknown sealed campaign: {task}")
+            self._sealed = loaded["campaigns"][task]
+            work_parent = assert_sealed_output_safe(work_parent or Path(tempfile.gettempdir()))
+            specs = {task: TaskSpec(task, "sealed", "short", "sealed_eval", 60, "Evaluate a sealed campaign.")}
         super().__init__(
             task,
             seed,
-            task_specs=TASK_SPECS,
+            task_specs=specs,
             style=style,
             sandbox_mode=sandbox_mode,
             docker_image=docker_image,
@@ -73,14 +94,56 @@ class InvestigationEnv(BaseFourToolEnv):
         )
 
     def required_output_files(self) -> list[str]:
+        if self._sealed is not None:
+            return ["predictions.json" if self._sealed[1].grader_kind == "scalar_prediction" else "forecasts.csv"]
         return list(REQUIRED_OUTPUTS.get(self.task, ["answer.json"]))
 
     def _build_instance(self, work_dir: Path) -> tuple[str, dict[str, Any]]:
         self._lab = None
+        if self._sealed is not None:
+            path, manifest = self._sealed
+            self._truth = None
+            instance = stage_sealed_campaign(path, work_dir, expected_manifest=manifest)
+            self._stopped = self._graded = False
+            return instance
         prompt, truth = build_instance(self.task, self.seed, work_dir, style=self.style)
         if "_lab" in truth:
             self._lab = truth["_lab"]
         return prompt, truth
+
+    def reset(self) -> dict[str, Any]:
+        initial = super().reset()
+        if self._sealed is not None and self.sandbox_mode is SandboxMode.LOCAL:
+            # Local bash would run on the host, with access to the campaign directory.
+            initial["tools"] = [t for t in initial["tools"] if t["function"]["name"] != "bash"]
+            initial["messages"][0]["content"] = (
+                "Read /work/GUIDE.md first. Only read, write and edit are available. "
+                "Inspect /work/inputs and submit your prediction under /work/outputs."
+            )
+        return initial
+
+    def step(self, tool_call: dict[str, Any]) -> dict[str, Any]:
+        if self._sealed is not None and self._stopped:
+            return {"text": "Episode closed.", "images": [], "done": True}
+        return super().step(tool_call)
+
+    def _tool_bash(self, command: str, timeout_s: int) -> str:
+        if self._sealed is not None and self.sandbox_mode is SandboxMode.LOCAL:
+            return "Shell unavailable for local sealed campaigns."
+        return super()._tool_bash(command, timeout_s)
+
+    def _check_write_path(self, raw_path: str) -> None:
+        # File tools run on the host, outside Docker's read-only inputs mount.
+        if self._sealed is not None and self._parse_work_rel(raw_path).split("/", 1)[0] == "inputs":
+            raise ValueError("Campaign inputs are read-only.")
+
+    def _tool_write(self, raw_path: str, content: str) -> str:
+        self._check_write_path(raw_path)
+        return super()._tool_write(raw_path, content)
+
+    def _tool_edit(self, raw_path: str, old_text: str, new_text: str) -> str:
+        self._check_write_path(raw_path)
+        return super()._tool_edit(raw_path, old_text, new_text)
 
     def _after_step(self, tool_name: str, args: dict[str, Any]) -> str:
         if self._lab is not None:
@@ -89,10 +152,22 @@ class InvestigationEnv(BaseFourToolEnv):
 
     def stop_container(self) -> None:
         super().stop_container()
+        self._stopped = True
         if self._lab is not None:
             self._lab.freeze()
 
+    def grade(self) -> dict[str, Any]:
+        if self._sealed is not None:
+            if self._graded:
+                raise RuntimeError("Sealed episode already graded.")
+            # End shell processes and file-tool access before the grader reads the submission once.
+            self.stop_container()
+            self._graded = True
+        return super().grade()
+
     def _grade_instance(self, outputs_dir: Path, truth: dict[str, Any]) -> dict[str, Any]:
+        if self._sealed is not None:
+            return grade_sealed_campaign(outputs_dir, truth)
         if self._lab is not None:
             self._lab.freeze()
         return grade_instance(
@@ -106,6 +181,11 @@ class InvestigationEnv(BaseFourToolEnv):
         )
 
     def snapshot_outputs(self, dest_dir: Path) -> None:
+        if self._sealed is not None:
+            dest_dir = assert_sealed_output_safe(dest_dir)
+            if dest_dir.exists() and any(dest_dir.iterdir()):
+                raise ValueError("Sealed snapshots require an empty destination.")
+            self.stop_container()
         super().snapshot_outputs(dest_dir)
         if self._lab is not None:
             dest_dir.mkdir(parents=True, exist_ok=True)
