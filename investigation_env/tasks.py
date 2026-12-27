@@ -51,7 +51,7 @@ from .worlds import (
 )
 
 HorizonTier = Literal["short", "medium", "long"]
-CapabilityTier = Literal["prerequisite", "skill", "job", "real_eval"]
+CapabilityTier = Literal["prerequisite", "skill", "job", "real_eval", "sealed_eval"]
 
 
 @dataclass(frozen=True)
@@ -67,7 +67,7 @@ class TaskSpec:
     def __post_init__(self) -> None:
         if self.tier not in ("short", "medium", "long"):
             raise ValueError(f"TaskSpec {self.slug!r} invalid tier: {self.tier!r}")
-        if self.capability_tier not in ("prerequisite", "skill", "job", "real_eval"):
+        if self.capability_tier not in ("prerequisite", "skill", "job", "real_eval", "sealed_eval"):
             raise ValueError(f"TaskSpec {self.slug!r} invalid capability_tier: {self.capability_tier!r}")
         if self.turn_cap <= 0:
             raise ValueError(f"TaskSpec {self.slug!r} turn_cap must be positive.")
