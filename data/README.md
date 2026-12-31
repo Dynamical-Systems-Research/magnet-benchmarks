@@ -34,5 +34,22 @@ Image binaries stay outside Git. The 155 campaign images (154 SEM + 1 optical) a
 
 ## Attribution
 
-- **Historical compacts (`HIST-A` through `HIST-E`, including `DG11-3`).** Rensselaer Polytechnic Institute (Jie Lian's group); cite *"Microstructure Optimization of Sintered NdFeB Permanent Magnets by Spark Plasma Sintering"* (*JMMM*, under review).
-- **Compacts `#1` through `#9` and blind magnetometry.** Collected jointly with Rensselaer Polytechnic Institute (Ziyi Wu, Nicolas Fox, Saurabh Sharma, and Jie Lian), with independent MPMS-3 magnetometry on `#7` and `#8` at the Cornell Center for Materials Research.
+- **Compacts `#1` through `#9` and blind magnetometry.** Sintering, annealing, density, and microscopy were collected jointly with Rensselaer Polytechnic Institute (Ziyi Wu, Nicolas Fox, Saurabh Sharma, and Jie Lian). Independent blind MPMS-3 magnetometry on `#7` and `#8` was performed at the Cornell Center for Materials Research (Steve Kriske, specimen sectioning by John Grazul).
+- **Historical compacts (`HIST-A` through `HIST-E`, including `DG11-3`).** Originate from Rensselaer Polytechnic Institute (Jie Lian's group). Please cite *"Microstructure Optimization of Sintered NdFeB Permanent Magnets by Spark Plasma Sintering"* (under review, *Journal of Magnetism and Magnetic Materials*).
+
+## Citation and licenses
+
+```bibtex
+@misc{barnes2026reasoning,
+  author       = {Barnes, Jarrod and Wu, Ziyi and Fox, Nicolas and Sharma, Saurabh and Lian, Jie},
+  title        = {Reasoning Under Variation in Closed-Loop Materials Qualification With Physics-Grounded Digital Twins},
+  year         = {2026},
+  month        = dec,
+  howpublished = {alphaXiv preprint 2612.closed-loop-materials-qualification},
+  url          = {https://www.alphaxiv.org/abs/2612.closed-loop-materials-qualification}
+}
+```
+
+### Licenses
+
+Apache License 2.0 ([`LICENSE`](../LICENSE)) covers code, models, and docs. CC BY 4.0 covers data in `data/` and `validation/`, `sem_env/real_metadata.json`, and the released SEM dataset.
