@@ -7,12 +7,12 @@
 
 At [Dynamical Systems](https://dynamicalsystems.ai/), we design materials and manufacturing processes together, starting with what a machine needs to do.
 
-Our benchmarks test how well AI agents interpret laboratory measurements, design virtual experiments and predict the effects of manufacturing changes.
+Use our data, models and virtual lab to test how well AI agents design experiments, interpret measurements and predict the effects of manufacturing changes.
 
 | Research task | Start here |
 |---|---|
 | Set up the code | [Installation and tests](magnet_benchmarks/README.md#installation-and-tests) · [Agent sandbox](rollout_core/) |
-| Reanalyze NdFeB data | [Specimen history](data/README.md) · [Cornell magnetometry](data/raw/mpms3/) · [Frozen forecasts and scoring](validation/README.md) |
+| Explore experimental data | [NdFeB specimen records](data/README.md) · [Raw magnetometry](data/raw/mpms3/) · [Forecasts vs. measurements](validation/README.md#blind-magnetometry-mpms3) |
 | Characterize microstructure | [SEM dataset](releases/sem/README.md) · [Grain mapping](skills/sem-grain-mapping/SKILL.md) · [28 microscopy tasks](sem_env/README.md) |
 | Model magnets and motors | [Curve model](magnet_benchmarks/README.md#example-calculation) · [3D viewer](viewer/README.md) · [Finite elements](viewer_pipeline/) · [Halbach solver](notebook_002/halbach/README.md) |
 | Evaluate scientific reasoning | [3 simulations and 3 historical replays](investigation_env/README.md#tasks) · [Task results](investigation_env/README.md#baselines) |
