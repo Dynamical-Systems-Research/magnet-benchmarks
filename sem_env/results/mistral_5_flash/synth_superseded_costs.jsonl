@@ -1,0 +1,13 @@
+{"model":"mistralai/mistral-5-flash","style":"A","task":"repair/apply-critique","seed":5500,"rollout_idx":0,"cost_usd":0.045392}
+{"model":"mistralai/mistral-5-flash","style":"A","task":"mapping/fracture-clean","seed":5100,"rollout_idx":0,"cost_usd":0.056957}
+{"model":"mistralai/mistral-5-flash","style":"A","task":"mapping/fracture-clean","seed":5101,"rollout_idx":1,"cost_usd":0.061753}
+{"model":"mistralai/mistral-5-flash","style":"A","task":"repair/apply-critique","seed":5500,"rollout_idx":1,"cost_usd":0.06273}
+{"model":"mistralai/mistral-5-flash","style":"A","task":"repair/apply-critique","seed":5501,"rollout_idx":1,"cost_usd":0.044}
+{"model":"mistralai/mistral-5-flash","style":"A","task":"repair/apply-critique","seed":5501,"rollout_idx":0,"cost_usd":0.049267}
+{"model":"mistralai/mistral-5-flash","style":"A","task":"mapping/fracture-clean","seed":5100,"rollout_idx":1,"cost_usd":0.103395}
+{"model":"mistralai/mistral-5-flash","style":"A","task":"mapping/fracture-clean","seed":5101,"rollout_idx":0,"cost_usd":0.087833}
+{"model":"mistralai/mistral-5-flash","style":"A","task":"repair/fix-exclusions","seed":5600,"rollout_idx":0,"cost_usd":0.035947}
+{"model":"mistralai/mistral-5-flash","style":"A","task":"repair/fix-exclusions","seed":5601,"rollout_idx":0,"cost_usd":0.031712}
+{"model":"mistralai/mistral-5-flash","style":"A","task":"repair/fix-exclusions","seed":5600,"rollout_idx":1,"cost_usd":0.050013}
+{"model":"mistralai/mistral-5-flash","style":"A","task":"repair/fix-exclusions","seed":5601,"rollout_idx":1,"cost_usd":0.030929}
+{"model":"mistralai/mistral-5-flash","style":"A","task":"critique/full-review","seed":4901,"rollout_idx":0,"cost_usd":0.107777}

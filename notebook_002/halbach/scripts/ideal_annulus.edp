@@ -1,0 +1,33 @@
+// Full annulus with uniform permeability. Lengths in metres.
+// Unlike the original sector solve, solve only the unloaded PM field.
+// Integrate the reaction to the sinusoidal axial winding directly.
+verbosity=0;
+cout.precision(13);
+real inner=0.0002,outer=0.100,c0=0.002,c1=0.014,m0=0.020,m1=0.040;
+real g0=0.015,g1=0.019,len=0.010,current=2e7,alpha=0.25;
+border inn(t=0,2*pi){x=inner*cos(t);y=inner*sin(t);label=1;}
+border coila(t=0,2*pi){x=c0*cos(t);y=c0*sin(t);label=2;}
+border coilb(t=0,2*pi){x=c1*cos(t);y=c1*sin(t);label=3;}
+border ga(t=0,2*pi){x=g0*cos(t);y=g0*sin(t);label=4;}
+border gb(t=0,2*pi){x=g1*cos(t);y=g1*sin(t);label=5;}
+border pma(t=0,2*pi){x=m0*cos(t);y=m0*sin(t);label=6;}
+border pmb(t=0,2*pi){x=m1*cos(t);y=m1*sin(t);label=7;}
+border ext(t=0,2*pi){x=outer*cos(t);y=outer*sin(t);label=8;}
+real amp=log(m1/m0)/(1-(inner/outer)^2);
+real exactB=amp*(1-2*inner^2*log(g1/g0)/(g1^2-g0^2));
+real exactT=-len*pi*current*sin(alpha)*amp*((c1^3-c0^3)/3-inner^2*(c1-c0));
+cout << "exact " << exactB << " " << exactT << endl;
+for (int n=60;n<=240;n*=2){
+    mesh Th=buildmesh(inn(-16)+coila(n/4)+coilb(n)+ga(n)+gb(n)+pma(n)+pmb(2*n)+ext(n));
+    int pm=Th(0.03,0).region, winding=Th(0.010,0).region, gap=Th(0.017,0).region;
+    fespace Vh(Th,P2);
+    Vh Az,v;
+    func theta=atan2(y,x);
+    solve field(Az,v,solver=sparsesolver)=int2d(Th)(dx(Az)*dx(v)+dy(Az)*dy(v))
+        -int2d(Th,pm)(cos(2*theta-alpha)*dy(v)-sin(2*theta-alpha)*dx(v))
+        +on(1,8,Az=0);
+    real B=2*int2d(Th,gap)(cos(theta-alpha)*(x*dy(Az)-y*dx(Az))/sqrt(x*x+y*y))/int2d(Th,gap)(1.);
+    real torque=-len*current*int2d(Th,winding)(sin(theta)*(x*dy(Az)-y*dx(Az)));
+    cout << n << " " << Th.nt << " " << B << " " << torque << " " << abs(B/exactB-1) << " " << abs(torque/exactT-1) << endl;
+    if (n==240) {assert(abs(B/exactB-1)<0.03);assert(abs(torque/exactT-1)<0.02);}
+}

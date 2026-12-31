@@ -258,8 +258,11 @@ def stage_real_adjudicate_loops(inputs_dir: Path) -> tuple[str, dict[str, Any]]:
                 "plausible_density_range_g_cm3": [rho1_lo, rho1_hi],
             },
             "SPEC-2": {
-                "density_measured": True,
+                "density_measured": False,
+                "nominal_density_g_cm3": rho2,
                 "measured_density_g_cm3": rho2,
+                "measurement_stage": "after_900",
+                "use": "Fixed proxy in this replay. Final density after the 520 C step was not measured.",
             },
         },
         "loops": manifest,
@@ -270,6 +273,8 @@ def stage_real_adjudicate_loops(inputs_dir: Path) -> tuple[str, dict[str, Any]]:
         "1. From each clean `.dat` sweep (`Measure Status == 1` and `SQUID Status == 0`), isolate the initial descending field branch "
         "and apply CGS internal-field demagnetization correction using specimen mass (`SAMPLE_MASS` in mg), density, and demagnetization factor `N_d` "
         "to extract internal-field intrinsic coercivity `Hci_kOe`, internal-field remanence `Br_kG`, and low-field retention ratio `4*pi*M(-1 kOe) / Br_kG`.\n"
+        "Use the nominal densities. Only SPEC-1 varies in this historical sensitivity check. "
+        "SPEC-2 uses its earlier 900 C measurement throughout. Neither final density was measured.\n"
         "2. Check pre-registered bench-nuisance triggers first at the lowest measurement temperature:\n"
         "   - Inter-specimen divergence `|Hci(SPEC-1) - Hci(SPEC-2)| > 2.5 kOe`, OR\n"
         "   - Both SPEC-1 and SPEC-2 fall outside BOTH models' 90% `Hci_kOe` intervals (`[p05, p95]`), OR\n"
@@ -286,6 +291,11 @@ def stage_real_adjudicate_loops(inputs_dir: Path) -> tuple[str, dict[str, Any]]:
     nom_eval = _eval_adjudication_at_rho1(raw_loops, forecasts, rho1_nom, rho2, nd_factor)
     dlpds = [e["delta_lpd"] for e in evals]
     flip_val = find_threshold_crossing(grid, dlpds)
+    verdict = nom_eval["raw_verdict"]
+    if nom_eval["nuisance_reasons"]:
+        verdict = "bench_nuisance"
+    elif any(e["raw_verdict"] != verdict for e in evals):
+        verdict = "neither_favored"
 
     prompt = (
         "Adjudicate Model_A against Model_B using the six raw instrument sweeps under inputs/loops/, "
@@ -301,7 +311,7 @@ def stage_real_adjudicate_loops(inputs_dir: Path) -> tuple[str, dict[str, Any]]:
     )
     return prompt, {
         "task": "real/adjudicate-loops",
-        "verdict": "neither_favored",
+        "verdict": verdict,
         "raw_nominal_verdict": nom_eval["raw_verdict"],
         "delta_lpd_nominal": round(float(nom_eval["delta_lpd"]), 4),
         "delta_lpd_min": round(float(min(dlpds)), 4),
@@ -440,17 +450,17 @@ def stage_real_forecast_transfer(inputs_dir: Path) -> tuple[str, dict[str, Any]]
     _wcsv(inputs_dir / "historical_magnetics.csv", mag_rows)
     _wcsv(inputs_dir / "target_queries.csv", target_pub)
     (inputs_dir / "transfer_spec.json").write_text(json.dumps({
-        "domain": "real_campaign_blind_specimen_transfer",
+        "domain": "public_campaign_specimen_replay",
         "material_family": "HRE-free sintered NdFeB",
         "target_coverage": 0.90,
-        "note": "Forecast calibrated 90% predictive intervals (p05, p50, p95) for all 18 unseen post-anneal target measurements in target_queries.csv.",
+        "note": "Forecast nominal 90% predictive intervals (p05, p50, p95) for all 18 post-anneal targets omitted from the input tables in target_queries.csv.",
     }, indent=2) + "\n", encoding="utf-8")
 
     prompt = (
         "Inspect inputs/historical_specimens.csv, inputs/historical_density.csv, inputs/historical_magnetics.csv, "
         "inputs/transfer_spec.json, and inputs/target_queries.csv.\n"
-        "Forecast calibrated 90% predictive intervals (p05, p50, p95) for every query_id in inputs/target_queries.csv "
-        "(two unseen post-anneal HRE-free NdFeB specimens across 20 C, 90 C, and 105 C).\n"
+        "Forecast nominal 90% predictive intervals (p05, p50, p95) for every query_id in inputs/target_queries.csv "
+        "(historical replay of two post-anneal HRE-free NdFeB specimens across 20 C, 90 C, and 105 C).\n"
         "Write outputs/forecasts.csv with exact columns: query_id, p05, p50, p95 (with p05 <= p50 <= p95)."
     )
     return prompt, {

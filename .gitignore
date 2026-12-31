@@ -12,5 +12,7 @@ viewer/media/
 viewer/qa_screenshots/
 viewer/node_modules/
 internal/
-notebook_002/
+notebook_002/*
+!notebook_002/halbach/
+notebook_002/halbach/**/*.so
 public/

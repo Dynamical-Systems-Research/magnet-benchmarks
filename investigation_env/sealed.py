@@ -377,6 +377,18 @@ def stage_sealed_campaign(
     if not target_y:
         raise ValueError("Sealed truth file contains no rows.")
 
+    # A valid digest cannot tell us the host paired the right observations
+    # with the questions still visible after the availability cutoff.
+    queries = [
+        staged[spec.staged_name] for spec in manifest.files
+        if spec.id_prefix == manifest.truth_id_prefix
+        and any(c.name == manifest.truth_id_column and c.kind == "id" for c in spec.columns)
+    ]
+    if queries:
+        visible = [row[manifest.truth_id_column] for text in queries for row in csv.DictReader(io.StringIO(text))]
+        if len(visible) != len(set(visible)) or set(visible) != set(target_y):
+            raise ValueError("Staged query IDs must match sealed truth one to one.")
+
     (wdir / "outputs").mkdir(parents=True)
     (wdir / "GUIDE.md").write_bytes(Path(__file__).with_name("GUIDE.md").read_bytes())
     for name, content in staged.items():

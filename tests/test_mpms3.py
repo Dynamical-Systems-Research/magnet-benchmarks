@@ -6,6 +6,11 @@ import csv
 import hashlib
 import json
 import pathlib
+import shutil
+import subprocess
+import sys
+
+import pytest
 
 from magnet_benchmarks.curves import compute_curve_metrics
 
@@ -59,6 +64,23 @@ def test_mpms3_raw_checksums_and_scorecard_parity() -> None:
         assert abs(metrics["bhmax_MGOe"] - lp["bhmax_MGOe_int"]) < 0.03
 
 
+def _reduce(script, output, predictions=None):
+    args = [sys.executable, str(script), "--out-dir", str(output)]
+    if predictions is not None:
+        args.extend(["--predictions", str(predictions)])
+    for n, specimen in [(7, "S-850-01"), (8, "S-850-02")]:
+        for kelvin, celsius in [(293, 20), (363, 90), (378, 105)]:
+            raw, = RAW_DIR.glob(f"Sample{n}_MvH_{kelvin}K*.dat")
+            args.extend(["--dat", str(raw), "--specimen", specimen, "--temp-c", str(celsius)])
+    subprocess.run(args, check=True)
+
+
+def test_full_reduction_matches_published_scorecard(tmp_path: pathlib.Path) -> None:
+    """Run the maintained CLI from the instrument files, including the density sweep."""
+    _reduce(VAL_MPMS3 / "ingest.py", tmp_path)
+    assert json.loads((tmp_path / "scorecard.json").read_text()) == json.loads((VAL_MPMS3 / "scorecard.json").read_text())
+
+
 def test_frozen_protocol_and_december_tables_present() -> None:
     tpl = VAL_MPMS3 / "PRE_REGISTERED_VERDICT_TEMPLATES.md"
     assert hashlib.sha256(tpl.read_bytes()).hexdigest() == "41dce313a423f1358a7a64824d6b72fdc05375cfb9091cc74278a7b79945dee3"
@@ -80,3 +102,36 @@ def test_frozen_protocol_and_december_tables_present() -> None:
     with (VAL_DEC / "postfreeze_crossed_matrix_20261205.csv").open("r", encoding="utf-8", newline="") as fh:
         rows = list(csv.DictReader(fh))
     assert len(rows) == 472
+
+def test_portable_pre_and_post_patch(tmp_path):
+    """Recover both historical reductions from the public portable source."""
+    if not (REPO_ROOT / ".git").exists() or not all(map(shutil.which, ("git", "patch"))):
+        pytest.skip("requires Git checkout with historical tags and patch")
+
+    def tagged(ref, name, digest):
+        git = ["git", "-C", str(REPO_ROOT)]
+        if subprocess.run([*git, "rev-parse", "--verify", "--quiet", ref.split(":")[0]], stdout=subprocess.DEVNULL).returncode:
+            pytest.skip(f"missing historical tag for {ref}")
+        path = tmp_path / name
+        path.write_bytes(subprocess.check_output([*git, "show", ref]))
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == digest
+        return path
+
+    predictions = tagged("pre-cornell-freeze-20261128:data/predictions.csv", "predictions.csv",
+                         "9225e85c05a981e2542ff6c31d89996b62473325f4a050d46174894ad4cea7af")
+    after = tagged("v1.0.0:validation/cornell/ingest_cornell_mpms3.py", "after.py",
+                   "bae3c9fd2d2d52c76d88f2ccb56d8f59f4934d47848a81170c89b9ec67f84170")
+    before = tmp_path / "before.py"
+    subprocess.run(["patch", "--batch", "--fuzz=0", "-R", "-o", str(before), str(after)],
+                   input=(VAL_MPMS3 / "ingest_parser_patch_dec10.diff").read_bytes(), check=True)
+    assert hashlib.sha256(before.read_bytes()).hexdigest() == "0c21c4927158a7b55b5a4d3328c67fcb8655ac44db5a18904c328ba248a470cd"
+    for script in (before, after):
+        _reduce(script, tmp_path / script.stem, predictions)
+    old = json.loads((tmp_path / "before/cornell_scorecard.json").read_text())
+    new = (tmp_path / "after/cornell_scorecard.json").read_bytes()
+    assert new == (VAL_MPMS3 / "scorecard.json").read_bytes()
+    assert old["summary"]["final_verdict"] == "bench_nuisance"
+    old_h = [row["hci_kOe_int"] for row in old["loops"]]
+    new_h = [row["hci_kOe_int"] for row in json.loads(new)["loops"]]
+    assert (old_h[0], new_h[0]) == (48.63, 8.813)
+    assert old_h[1:] == new_h[1:]

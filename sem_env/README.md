@@ -8,9 +8,13 @@ Multi-turn multimodal evaluation and RL environment for scanning electron micros
 
 `sem_env` turns our open [characterization workflow](https://dynamicalsystems.ai/blog/scientist-steered-characterization-skills) ([`SKILL.md`](../skills/sem-grain-mapping/SKILL.md) and [`RUBRIC.md`](../skills/sem-grain-mapping/RUBRIC.md)) into 28 deterministically graded multi-turn tasks, backed by a 2.5D faceted synthetic simulator and 154 real CC BY 4.0 micrographs from [`Dynamical-Systems/magnet-benchmarks-sem`](https://huggingface.co/datasets/Dynamical-Systems/magnet-benchmarks-sem).
 
+[Material qualification](../investigation_env/factory/QUALIFICATION.md) uses the same image generator to test what a grain measurement changes.
+
 ![Score vs token budget](results/baseline_overview.png)
 
-Zero-shot baselines on synthetic Style A (`base_seed=3000`, `0` infra errors) and two-field real-micrograph transfer (`real_eval`, `base_seed=6000`). Frontier CLI runs (`0.91` to `0.94`) verify spec and grader solvability, while open-weight and Flash four-tool runs expose a wide RL headroom gap between single-step skills (`0.70` to `0.74`), multi-step jobs (`0.41` to `0.53`), and real two-field transfer (`0.00` to `0.18` on pair 2). Turns, output tokens, and wallclock are reported natively by each harness; `p@1` is the Core 20 episode pass rate (`score >= 0.80`). Real-micrograph pairs carry no pixel masks and are scored by physical consistency checks. Full scorecards and serving settings live in [`results/`](results/).
+Each row describes a recorded model and harness. The synthetic score uses Style A (`base_seed=3000`). Core 20 `p@1` counts episodes scoring at least 0.80. On real images (`base_seed=6000`), the grader checks physical consistency and abstention. No dense reference masks exist. Pair 2 varies by run, and the two tables use different tools and repetition counts. Compare only matched conditions.
+
+The [episode logs](results/) contain the retained attempts. Two synthetic scorecards also include superseded attempts in gross spend. The [reconstruction below](#rebuild-historical-spend) accounts for those attempts without scoring them twice.
 
 ### Native CLI (`n=2` per core task, `high` reasoning)
 
@@ -34,7 +38,7 @@ Zero-shot baselines on synthetic Style A (`base_seed=3000`, `0` infra errors) an
 
 - **Isolated long-horizon sandbox.** Episodes run in `--network none` Docker containers at `/work` with four tools (`bash`, `read`, `write`, `edit`) and [`GUIDE.md`](GUIDE.md), spanning 30 to 180 turns and 0 to 80+ images. The reference four-tool loop handles message assembly, image pruning, and a 230k context compaction ceiling; custom trainers wrap `SemEnv` directly.
 - **Deterministic grading.** Pure Python checks grade calibration, exclusions, grain boundaries, porous Hilliard line-intercept consistency, cross-scale agreement, and flat-control abstention while keeping ground truth outside `/work`.
-- **Synthetic-to-real split.** Train and iterate on synthetic `Styles A` and `B`, hold out sealed `Style C`, and use the 154 real micrographs for plumbing and `real_eval` transfer evaluation ([`REAL_DATA_BOUNDARY.md`](REAL_DATA_BOUNDARY.md)).
+- **Synthetic-to-real split.** Use synthetic styles A and B for development. A separate Style C requires an external source. The 154 released micrographs split by specimen into 60 plumbing and 94 evaluation frames ([`REAL_DATA_BOUNDARY.md`](REAL_DATA_BOUNDARY.md)).
 
 ## Task Layout
 
@@ -50,9 +54,33 @@ Use **Core 20** (`--tasks core`, `8` `job` plus `12` `skill` tasks) for capabili
 
 ```bash
 pip install -e ".[dev,sem-env]"
-pytest sem_env/tests/test_sem_env.py
 docker build -t sem-env:latest -f sem_env/Dockerfile sem_env
+python -m pytest -q sem_env/tests
+```
 
+### Rebuild historical spend
+
+DeepSeek had five superseded attempts (0.239621 USD) and Mistral had thirteen (0.767705 USD). The original gross totals of 2.6315 and 4.8248 USD include those attempts. The 112 retained episodes per model cost 2.391859 and 4.057131 USD respectively. These are recorded run costs, without independent billing verification.
+
+Each `synth_superseded_costs.jsonl` contains only the attempt keys and costs recovered from the original run log. Prepend it **once** to the matching retained file. The existing scorer sums all costs and selects the last successful record per key. Keep these rows out of any measurement of scientific performance. With the retained file alone, the cost is for the retained episodes only.
+
+```bash
+set -eu
+out=$(mktemp -d)
+for model in deepseek_v41_flash mistral_5_flash; do
+  base="sem_env/results/$model/synth"
+  cat "${base}_superseded_costs.jsonl" "${base}_episodes.jsonl" > "$out/$model.jsonl"
+  python -m sem_env.scorecard "$out/$model.jsonl" --out-json "$out/$model.json" --out-csv "$out/$model.csv"
+  cmp "$out/$model.csv" "${base}_scorecard.csv"
+  cmp "$out/$model.json" "${base}_scorecard.json"
+done
+```
+
+### Optional live inference
+
+The following examples send requests to a model provider and may incur charges.
+
+```bash
 # Run Core 20 synthetic sweep against OpenRouter, SGLang, or vLLM (--base-url)
 python -m sem_env.env_runner --model qwen/qwen4-35b-a3b --tasks core --seeds-per-task 2 --rollouts 2 --base-seed 3000 --out-jsonl runs/episodes.jsonl
 python -m sem_env.scorecard runs/episodes.jsonl --out-json runs/scorecard.json --out-csv runs/scorecard.csv

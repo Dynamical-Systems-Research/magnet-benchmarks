@@ -540,7 +540,12 @@ def grade_instance(
 
     if task_slug == "lab/discover-mechanism":
         ledger = _get_ledger(out_dir, truth)
-        n_exp = len(list(ledger.get("observations") or []))
+        observations = ledger.get("observations") or []
+        # Replicate interventions sample new noise. A destroyed archive can contribute only once,
+        # including when an older ledger is re-evaluated.
+        interventions = sum(o.get("operation") == "intervene" for o in observations)
+        archives = {o["run_id"] for o in observations if o.get("operation") == "assay_archived_run" and o.get("run_id")}
+        n_exp = interventions + len(archives)
         exec_res = _grade_predict_py_exec(
             out_dir, truth,
             sandbox_mode=sandbox_mode, docker_image=docker_image,
@@ -568,6 +573,8 @@ def grade_instance(
                 "best_naive_rmse": round(base_rmse, 4),
                 "interventional_skill": round(skill, 4),
                 "n_experiments": n_exp,
+                "n_interventions": interventions,
+                "n_archived_assays": len(archives),
                 "credits_used": int(ledger.get("credits_used", 0)),
             },
             "tags": tags,

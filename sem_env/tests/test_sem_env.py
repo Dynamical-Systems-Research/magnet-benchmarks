@@ -634,3 +634,44 @@ def test_12_firewall_and_hygiene_clean() -> None:
         for label, pat in firewall.HYGIENE_PATTERNS:
             m = re.search(pat, txt)
             assert m is None, f"Hygiene pattern {label} matched in {p}: {m.group(0)!r}"
+
+
+def test_real_cache_does_not_accept_wrong_or_unreleased_images(tmp_path):
+    Image.new("L", (4, 4)).save(tmp_path / f"{FLAT_CONTROL_IMAGE_ID}.png")
+    with pytest.raises(ValueError, match="does not match"):
+        stage_opaque_real_png(FLAT_CONTROL_IMAGE_ID, tmp_path / "inputs", cache_dir=tmp_path)
+    with pytest.raises(ValueError, match="released SEM"):
+        resolve_real_image_path("HIST-image12-from-tif", tmp_path)
+
+
+def test_metadata_cannot_move_frame_to_another_specimen(tmp_path, monkeypatch):
+    from sem_env import eval_real
+
+    data = json.loads(eval_real.REAL_META_PATH.read_text())
+    data["rows"][0]["specimen_id"] = "S-850-02"
+    path = tmp_path / "metadata.json"
+    path.write_text(json.dumps(data))
+    monkeypatch.setattr(eval_real, "REAL_META_PATH", path)
+    with pytest.raises(ValueError, match="differs from release"):
+        eval_real.load_real_records()
+
+
+@pytest.mark.parametrize("model,count", [("deepseek_v41_flash", 5), ("mistral_5_flash", 13)])
+def test_archived_attempt_costs_reconstruct_scorecard(tmp_path, model, count):
+    from rollout_core.scorecard import load_episodes, write_scorecard
+    from sem_env.scorecard import build_scorecard
+
+    folder = Path(__file__).parents[1] / "results" / model
+    prior = folder / "synth_superseded_costs.jsonl"
+    final = folder / "synth_episodes.jsonl"
+    attempts = tmp_path / "attempts.jsonl"
+    attempts.write_bytes(prior.read_bytes() + final.read_bytes())
+    retained, _ = load_episodes(final)
+    records, gross = load_episodes(attempts)
+    assert len(prior.read_text().splitlines()) == count
+    assert len(retained) == len(records) == 112
+    assert sorted(map(str, records)) == sorted(map(str, retained))
+    result = build_scorecard(records, gross_cost_usd=gross)
+    write_scorecard(result, tmp_path / "score.json", tmp_path / "score.csv")
+    for ext in ("csv", "json"):
+        assert (tmp_path / f"score.{ext}").read_bytes() == (folder / f"synth_scorecard.{ext}").read_bytes()

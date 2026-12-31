@@ -53,14 +53,26 @@ def load_excluded_denylist() -> tuple[set[str], set[str]]:
     return bad_ids, bad_hashes
 
 
+def _release_index():
+    manifest = sr.load_manifest(REPO_ROOT / "releases" / "sem" / "manifest.json")
+    return {r["image_id"]: r for r in manifest["images"]
+            if r["availability"] == "released" and r["modality"] == "sem"}
+
+
 def load_real_records() -> list[dict[str, Any]]:
     """Load the 154 public SEM metadata records, asserting zero excluded rows and clean splits."""
     payload = json.loads(REAL_META_PATH.read_text(encoding="utf-8"))
     rows = payload["rows"]
+    released = _release_index()
     bad_ids, bad_hashes = load_excluded_denylist()
+    if len(rows) != len(released) or {r["image_id"] for r in rows} != released.keys():
+        raise ValueError("SEM metadata must cover each released frame once")
     for r in rows:
-        if r["image_id"] in bad_ids or r.get("sha256") in bad_hashes:
+        if r["image_id"] in bad_ids or r["sha256"] in bad_hashes:
             raise ValueError(f"Denied image leaked into real metadata: {r['image_id']}")
+        source = released[r["image_id"]]
+        if any(source[k] != r[k] for k in ("sha256", "specimen_id", "stage")):
+            raise ValueError(f"SEM metadata differs from release for {r['image_id']}")
         spec = r["specimen_id"]
         if spec in PLUMBING_SPECIMENS:
             r["split"] = "real_plumbing"
@@ -75,6 +87,12 @@ def verify_real_splits(records: list[dict[str, Any]] | None = None) -> dict[str,
     """Assert exact counts, zero overlap-group split leakage, and zero registered-pair split leakage."""
     rows = records if records is not None else load_real_records()
     bad_ids, bad_hashes = load_excluded_denylist()
+    if len({r["image_id"] for r in rows}) != len(rows) or len({r["sha256"] for r in rows}) != len(rows):
+        raise ValueError("Repeated SEM image")
+    for r in rows:
+        allowed = PLUMBING_SPECIMENS if r["split"] == "real_plumbing" else EVAL_SPECIMENS
+        if r["specimen_id"] not in allowed or r["image_id"] in bad_ids or r["sha256"] in bad_hashes:
+            raise ValueError("Unexpected specimen or excluded SEM image")
     assert len(rows) == 154, f"Expected 154 public SEM rows, got {len(rows)}"
 
     plumbing = [r for r in rows if r["split"] == "real_plumbing"]
@@ -110,11 +128,18 @@ def verify_real_splits(records: list[dict[str, Any]] | None = None) -> dict[str,
 
 def resolve_real_image_path(image_id: str, cache_dir: Path | None = None) -> Path:
     """Locate a cached public PNG/TIFF extracted via magnet_benchmarks.sem_release."""
+    item = _release_index().get(image_id)
+    if not item:
+        raise ValueError("Expected a released SEM image ID")
     base = Path(os.environ.get("MAGNET_SEM_CACHE_DIR", "")) if not cache_dir and os.environ.get("MAGNET_SEM_CACHE_DIR") else (cache_dir or DEFAULT_CACHE_DIR)
     for sub in ("images/images", "images", "tiff/native-tiff", "native-tiff", "."):
         for ext in (".png", ".tif", ".tiff", ".jpg"):
             cand = base / sub / f"{image_id}{ext}"
             if cand.is_file():
+                expected = (item["native_tiff"]["distributed_sha256"] if ext in (".tif", ".tiff")
+                            else item["distributed"]["sha256"])
+                if hashlib.sha256(cand.read_bytes()).hexdigest() != expected:
+                    raise ValueError(f"Cached SEM image does not match the release for {image_id}")
                 return cand
     raise FileNotFoundError(
         f"Cached image for {image_id} not found under {base}. "
@@ -134,7 +159,7 @@ def stage_opaque_real_png(image_id: str, dest_dir: Path, *, salt: str = "sem_env
     with Image.open(src) as im:
         gray = im.convert("L")
         arr = np.asarray(gray, dtype=np.uint8)
-    Image.fromarray(arr, mode="L").save(dst, format="PNG")
+    Image.fromarray(arr).save(dst, format="PNG")
     return dst
 
 

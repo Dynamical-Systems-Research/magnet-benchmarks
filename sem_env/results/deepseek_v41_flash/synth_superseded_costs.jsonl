@@ -1,0 +1,5 @@
+{"model":"deepseek/deepseek-v4.1-flash-1214","style":"A","task":"repair/second-pass-unprompted","seed":5701,"rollout_idx":1,"cost_usd":0.036628}
+{"model":"deepseek/deepseek-v4.1-flash-1214","style":"A","task":"mapping/fracture-mixed","seed":5200,"rollout_idx":0,"cost_usd":0.081669}
+{"model":"deepseek/deepseek-v4.1-flash-1214","style":"A","task":"repair/second-pass-unprompted","seed":5700,"rollout_idx":0,"cost_usd":0.044045}
+{"model":"deepseek/deepseek-v4.1-flash-1214","style":"A","task":"repair/second-pass-unprompted","seed":5700,"rollout_idx":1,"cost_usd":0.033421}
+{"model":"deepseek/deepseek-v4.1-flash-1214","style":"A","task":"repair/second-pass-unprompted","seed":5701,"rollout_idx":0,"cost_usd":0.043858}

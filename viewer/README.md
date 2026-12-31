@@ -16,6 +16,23 @@ npm run typecheck
 npm run build      # portable static build in dist/
 ```
 
+## Optional solver checks
+
+Three Python tests exercise the GL80 and thin arc finite-element solves. They require DOLFINx, PyVista and build123d. From the repository root, use the [Halbach solver image](../notebook_002/halbach/README.md#reproduce-with-public-dependencies) as a base. The build downloads packages. The tests run offline with the checkout mounted read-only. They check selected frames and field consistency. They do not rebuild every viewer bundle.
+
+```bash
+docker build -t halbach-reproduction:local - < notebook_002/halbach/Dockerfile
+docker build -t magnet-viewer-check:local - <<'DOCKER'
+FROM halbach-reproduction:local
+RUN python -m pip install --only-binary=:all: --break-system-packages --no-cache-dir pytest==9.2.0 pyvista==0.49.3 vtk==9.7.3
+RUN python -m pip install --ignore-installed --no-deps --break-system-packages typing-extensions==4.16.0
+RUN python -m pip install --only-binary=:all: --break-system-packages --no-cache-dir build123d==0.15.0
+DOCKER
+docker run --rm --network none --user "$(id -u):$(id -g)" \
+  -e HOME=/tmp -e PYTHONDONTWRITEBYTECODE=1 -v "$PWD:/repo:ro" -w /repo \
+  magnet-viewer-check:local python -m pytest -p no:cacheprovider -q tests/test_viewer_pipeline.py -k on_fem_image
+```
+
 ## Project Layout
 
 | Path | Role |

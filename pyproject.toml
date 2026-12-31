@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "magnet-benchmarks"
 version = "0.1.0"
-description = "Open magnet records, blind MPMS-3 validation, SEM and scientific investigation RL environments, demagnetization model, and 3D viewer"
+description = "Magnet measurements, demagnetization models, microscopy diagnostics and scientific investigation environments"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "Apache-2.0"
@@ -41,7 +41,7 @@ sem_env = ["GUIDE.md", "real_metadata.json"]
 investigation_env = ["GUIDE.md"]
 
 [tool.setuptools.packages.find]
-include = ["magnet_benchmarks*", "viewer_pipeline", "rollout_core*", "sem_env*", "investigation_env*"]
+include = ["magnet_benchmarks*", "viewer_pipeline", "rollout_core*", "sem_env*", "investigation_env*", "factory_lab*"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

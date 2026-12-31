@@ -159,6 +159,10 @@ def test_real_plumbing_and_standalone_real_eval_slugs(tmp_path: Path) -> None:
     all_a_txt = "\n".join(p.read_text(encoding="utf-8") for p in (wa / "inputs").rglob("*") if p.is_file())
     for forbidden in ("Sample7", "Sample8", "S-850-01", "S-850-02", "outcome_status", "prediction_id", "Cornell", "SAMPLE_COMMENT"):
         assert forbidden not in all_a_txt
+    metadata = json.loads((wa / "inputs/specimen_metadata.json").read_text())["specimens"]
+    assert not any(r["density_measured"] for r in metadata.values())
+    assert metadata["SPEC-2"]["measurement_stage"] == "after_900"
+    assert metadata["SPEC-2"]["nominal_density_g_cm3"] == 7.58
     run_oracle("real/adjudicate-loops", wa, tr_a)
     assert grade_instance("real/adjudicate-loops", wa / "outputs", tr_a, sandbox_mode="local")["passed"] is True
     run_naive_baseline("real/adjudicate-loops", wa, tr_a)
@@ -346,6 +350,36 @@ def test_admission_gate3_presentation_invariance(task_slug: str, tmp_path: Path)
 # ---------------------------------------------------------------------------
 # Security, Lab Resilience, Docker Exec, Determinism, Firewall
 # ---------------------------------------------------------------------------
+
+
+def test_destructive_assay_cannot_count_as_repeated_evidence(tmp_path, monkeypatch):
+    task = "lab/discover-mechanism"
+    _, truth = build_instance(task, 5100, tmp_path)
+    lab = truth["_lab"]
+    requests = tmp_path / "lab/requests"
+    assay = {"operation": "assay_archived_run", "run_id": "RUN-001"}
+    for k in range(3):
+        (requests / f"a{k}.json").write_text(json.dumps(assay))
+    assert lab.process_pending().count("rejected") == 2
+    ledger = lab.export_authoritative_state()
+    assert ledger["credits_used"] == 60 and len(ledger["observations"]) == 1
+    assert sum(r.get("reason") == "archived_sample_consumed" for r in lab.responses_cache.values()) == 2
+
+    # Give the evaluator a perfect prediction and an older ledger with three copies.
+    monkeypatch.setattr("investigation_env.tasks._grade_predict_py_exec",
+                        lambda *args, **kwargs: {"ok": True, "preds": truth["test_y"]})
+    ledger["observations"] *= 3
+    monkeypatch.setattr(lab, "export_authoritative_state", lambda: ledger)
+    grade = grade_instance(task, tmp_path / "outputs", truth)
+    assert not grade["passed"] and grade["parts"]["n_experiments"] == 1
+    assert grade["parts"]["n_archived_assays"] == 1 and grade["parts"]["n_interventions"] == 0
+
+    # Replicates at fixed settings are real new experiments in this simulator.
+    for k in range(2):
+        (requests / f"p{k}.json").write_text(json.dumps(dict(operation="intervene", x1=0, x2=0, x3=0)))
+    lab.process_pending()
+    assert lab.state["credits_used"] == 160
+    assert len(lab.state["observations"]) == 3
 
 
 def test_qualification_lab_resilience_and_symlink_safety(tmp_path: Path) -> None:

@@ -5,8 +5,11 @@ import json
 import os
 import re
 
+# The signed Halbach scripts reject the quoted bare Unix home prefix.
+# Keep that literal distinct from a path, including paths inside quotes.
+_HOME = r"/h" + r"ome/"
 HYGIENE_PATTERNS = (
-    ("local_path", r"(?:/h" + r"ome/|/U" + r"sers/|/w" + r"orkspace/|C:\\U" + r"sers\\)"),
+    ("local_path", rf'(?!(?<="){_HOME}")(?:{_HOME}|' + r"/U" + r"sers/|/w" + r"orkspace/|C:\\U" + r"sers\\)"),
     ("gmail_hex_id", r"\b1[6-9a-fA-F][0-9a-fA-F]{14}\b"),
     ("email", r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"),
     ("currency", r"\$\d"),

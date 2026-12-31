@@ -189,24 +189,31 @@ def parse_forecast_table(outputs_dir: Path, target_y: Mapping[str, float]) -> Fo
     txt = safe_read_output_text(outputs_dir, "forecasts.csv")
     if txt is None:
         raise DeliverableError("missing_forecasts_csv")
+    # Preserve column and row order invariance without silently taking the
+    # last of several predictions for one target.
+    by_qid = {}
     try:
-        reader = csv.DictReader(io.StringIO(txt))
-        if not reader.fieldnames:
-            raise DeliverableError("missing_forecasts_csv")
-        rows: list[dict[str, str]] = []
-        for raw in reader:
-            cleaned = {str(k).strip(): (str(v).strip() if v is not None else "") for k, v in raw.items() if k is not None}
-            if any(cleaned.values()):
-                rows.append(cleaned)
-    except DeliverableError:
-        raise
-    except Exception as exc:
-        raise DeliverableError("missing_forecasts_csv") from exc
+        rows = csv.reader(io.StringIO(txt), strict=True, skipinitialspace=True)
+        header = [name.strip() for name in next(rows, [])]
+        if sorted(header) != ["p05", "p50", "p95", "query_id"]:
+            raise DeliverableError("invalid_forecast_header")
+        for values in rows:
+            if not values:
+                continue
+            if len(values) != len(header):
+                raise DeliverableError("invalid_forecast_row")
+            row = dict(zip(header, (v.strip() for v in values)))
+            qid = row["query_id"]
+            if qid not in target_y:
+                raise DeliverableError("unexpected_query_ids")
+            if qid in by_qid:
+                raise DeliverableError("duplicate_query_ids")
+            if contains_non_finite(row):
+                raise DeliverableError("non_finite_value")
+            by_qid[qid] = row
+    except csv.Error as exc:
+        raise DeliverableError("invalid_forecast_row") from exc
 
-    if any(contains_non_finite(r) for r in rows):
-        raise DeliverableError("non_finite_value")
-
-    by_qid = {r.get("query_id", "").strip(): r for r in rows if r.get("query_id")}
     y_true, p05_l, p50_l, p95_l = [], [], [], []
     for qid, yt_val in target_y.items():
         pr = by_qid.get(qid)

@@ -165,3 +165,10 @@ def test_sealed_interval_and_scalar_grading_plus_packager_block(tmp_path: Path) 
     fake_report = {"contrast_pairs": [{"task": "sealed/bench_int", "style": "A", "seed": 0, "pass_example": {"outputs_snapshot": str(w_int / "outputs")}, "fail_example": {"outputs_snapshot": str(w_int / "outputs")}}]}
     pkg = package_regression_cases(fake_report, tmp_path / "pkg_out", visibility="sealed", sandbox_mode="local")
     assert pkg["n_admitted"] == 0 and pkg["rejected"][0]["reason"] == "sealed_eval_blocked"
+
+
+@pytest.mark.parametrize("bad_row", ["x,2,2,2", "foreign,0,0,0", ",0,0,0", "x,0,0,0,extra"])
+def test_conflicting_forecasts_are_not_silently_overwritten(tmp_path, bad_row):
+    (tmp_path / "forecasts.csv").write_text(f"query_id,p05,p50,p95\n{bad_row}\nx,1,1,1\n")
+    grade = grade_sealed_campaign(tmp_path, {"grader_kind": "interval_forecast", "target_y": {"x": 1}})
+    assert not grade["passed"] and grade["hard_fails"]

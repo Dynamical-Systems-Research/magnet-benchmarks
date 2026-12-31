@@ -896,6 +896,8 @@ def generate_response_mechanism_world(seed: int, style: str = "A", work_dir: Pat
                 rid = str(req.get("run_id") or "").strip()
                 if rid not in z_by_run:
                     return {"status": "rejected", "reason": "unknown_run_id"}
+                if any(obs.get("run_id") == rid for obs in state["observations"]):
+                    return {"status": "rejected", "reason": "archived_sample_consumed"}
                 if state["credits_used"] + 60 > credit_cap:
                     return {"status": "rejected", "reason": "budget_exceeded"}
                 state["credits_used"] += 60

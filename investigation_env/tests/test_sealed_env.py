@@ -406,6 +406,15 @@ def test_cutoff_does_not_round_up(campaign, tmp_path, precision, cutoff):
     work = tmp_path / "decision"
     with localcontext() as ctx:
         ctx.prec = precision
+        # A question issued at 20 s is not yet available. It cannot be scored.
+        with pytest.raises(ValueError, match="query IDs"):
+            stage_sealed_campaign(campaign, work)
+        assert not work.exists()
+        # Issue just the question earlier and check the data cutoff separately.
+        request = campaign / "request.csv"
+        request.write_text(request.read_text().replace("1700000020.000", "1700000019.000"))
+        manifest["split_sha256"][request.name] = hashlib.sha256(request.read_bytes()).hexdigest()
+        path.write_text(json.dumps(manifest))
         stage_sealed_campaign(campaign, work)
     assert [row["bed_c"] for row in _rows(work / "inputs/bed.csv")] == ["26.5"]
 
@@ -434,3 +443,49 @@ def test_sealed_snapshot_preserves_previous_run(campaign, tmp_path):
         assert (dest / "evidence").read_bytes() == b"prior"
         env.snapshot_outputs(tmp_path / "fresh")
         assert (tmp_path / "fresh/predictions.json").read_text() == "{}"
+
+
+def test_rehashed_wrong_query_fails_before_exposure(campaign, tmp_path):
+    _replace_truth(campaign, f"query_id,y_true\nother-machine,{ANSWER}\n")
+    with pytest.raises(ValueError, match="query IDs"):
+        stage_sealed_campaign(campaign, tmp_path / "trial")
+    assert not (tmp_path / "trial").exists()
+
+
+@pytest.mark.parametrize("guess,passed", [(41.6, True), (37.0, False)])
+def test_independent_release(campaign, tmp_path, guess, passed):
+    """A trusted scripted participant. Only the evidence holder sees the campaign."""
+    from investigation_env.sealed import grade_sealed_campaign
+
+    frozen = tmp_path / "frozen"
+    with InvestigationEnv("sealed/qidi", 0, sandbox_mode="local") as env:
+        env.reset()
+        _submit(env, json.dumps({"predictions": {_query_id(env): guess}}))
+        _call(env, "write", path="outputs/analysis.md",
+              content="Sensor delay or slow heating. Compare a separate probe at the same time.")
+        env.snapshot_outputs(frozen)
+        assert env.step({"name": "read", "arguments": {"path": "inputs/query.csv"}})["done"]
+
+    def receipt():
+        return {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+                for p in (campaign / "manifest.json", frozen / "predictions.json", frozen / "analysis.md")}
+
+    # Simulate the independent holder retaining the commitment before release.
+    committed = receipt()
+    (tmp_path / "receipt.json").write_text(json.dumps(committed))
+    _, truth = stage_sealed_campaign(campaign, tmp_path / "verification")
+    assert list(truth["target_y"].values()) == [float(_target((campaign / "temperature_raw.csv").read_text()))]
+    assert receipt() == committed
+    result = grade_sealed_campaign(frozen, truth)
+    # Only the holder adds the signed residual after release.
+    forecast, = json.loads((frozen / "predictions.json").read_bytes())["predictions"].values()
+    observation, = truth["target_y"].values()
+    result["forecast_minus_observed_C"] = forecast - observation
+    (tmp_path / "score.json").write_text(json.dumps(result))
+    assert result["forecast_minus_observed_C"] == pytest.approx(-.15 if passed else -4.75)
+    assert result["passed"] is passed
+    assert receipt() == committed
+    copy = tmp_path / "edited"
+    shutil.copytree(frozen, copy)
+    (copy / "predictions.json").write_text("{}")
+    assert hashlib.sha256((copy / "predictions.json").read_bytes()).hexdigest() != committed["predictions.json"]

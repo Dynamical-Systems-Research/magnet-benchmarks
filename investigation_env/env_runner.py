@@ -52,6 +52,7 @@ class InvestigationEnv(BaseFourToolEnv):
     DEFAULT_DOCKER_IMAGE = "sem-env:latest"
     WORK_PREFIX = "inv_work_"
     SYSTEM_PROMPT = SYSTEM_PROMPT
+    TASK_SPECS = TASK_SPECS
 
     def __init__(
         self,
@@ -69,7 +70,7 @@ class InvestigationEnv(BaseFourToolEnv):
         self._lab: InteractiveLab | None = None
         self._sealed = None
         self._stopped = self._graded = False
-        specs = TASK_SPECS
+        specs = self.TASK_SPECS
         if task.startswith("sealed/"):
             # Resolve only on explicit request. Never add external tasks to the public catalog.
             loaded = load_sealed_campaigns()

@@ -1,40 +1,39 @@
 ![Dynamical Systems](assets/banner.webp)
 
-# magnet-benchmarks
+# Electromagnetic Benchmarks
 
-Open experimental records, blind multi-temperature MPMS-3 validation, SEM micrographs, multi-turn scientific and microscopy agent environments, a Python demagnetization model, and a 3D motor-magnet viewer for heavy-rare-earth-free permanent magnets.
+Can an investigator discover a physical relationship, test it experimentally and predict when it will carry over to a new manufacturing lot?
 
-[Preprint](https://www.alphaxiv.org/abs/2612.closed-loop-materials-qualification) |
-[Article](https://dynamicalsystems.ai/research/reasoning-under-variation) |
-[SEM Dataset](https://huggingface.co/datasets/Dynamical-Systems/magnet-benchmarks-sem) |
-[Characterization Skills](https://dynamicalsystems.ai/blog/scientist-steered-characterization-skills) |
-[SDL-2 (closed-loop companion)](https://github.com/Dynamical-Systems-Research/sdl2) |
-[Lab Notebook 001](https://dynamicalsystems.ai/lab-notebook/001)
+[Reconstruct the Cornell comparison](validation/README.md) from six magnetometry loops on two isotropic NdFeB magnets. Forecasts were frozen before measurement. This single campaign left the choice between the Direct and Linked models inconclusive. Reanalyzing the public data tests reproducibility. Transfer across physical lots remains open.
 
-## Repository Map
+## Choose a benchmark
 
-| Path | Role | Start Here |
-|---|---|---|
-| `data/` | Experimental CSV tables and raw MPMS-3 `.dat` loops (`data/raw/mpms3/`) | [`data/README.md`](data/README.md) |
-| `validation/` | Pre-registered blind MPMS-3 protocol, scorecard (`validation/mpms3/`), and simulation tables | [`validation/README.md`](validation/README.md) |
-| `releases/sem/` | Public manifest (`v1.1.0`, CC BY 4.0) and CLI fetcher for 155 campaign images and 154 metadata-sanitized TIFFs | [`releases/sem/README.md`](releases/sem/README.md) |
-| `skills/sem-grain-mapping/` | Open SEM grain-mapping skill and blinded judge rubric | [`SKILL.md`](skills/sem-grain-mapping/SKILL.md) / [`RUBRIC.md`](skills/sem-grain-mapping/RUBRIC.md) |
-| `sem_env/` | 28-task multimodal SEM agent benchmark, RL environment, and 8-model baselines | [`sem_env/README.md`](sem_env/README.md) |
-| `investigation_env/` | Multi-turn scientific investigation RL jobs, real MPMS-3 transfer checks, trace diagnostics, and swarm adapter | [`investigation_env/README.md`](investigation_env/README.md) |
-| `rollout_core/` | `--network none` four-tool Docker sandbox, rollout loop, and scorecard library shared by `sem_env/` and `investigation_env/` | [`sem_env/TRAINER_CONTRACT.md`](sem_env/TRAINER_CONTRACT.md) / [`investigation_env/TRAINER_CONTRACT.md`](investigation_env/TRAINER_CONTRACT.md) |
-| `magnet_benchmarks/` | `numpy`-only aligned NdFeB demagnetization model (temperature, oblique fields, surface damage) | [`magnet_benchmarks/curves.py`](magnet_benchmarks/curves.py) |
-| `viewer/` | Interactive Three.js 3D motor-magnet viewer and public benchmark bundles | [`viewer/README.md`](viewer/README.md) |
-| `viewer_pipeline/` | 3D nonlinear DOLFINx Maxwell FEM pipeline and bundle builder | [`viewer_pipeline/build_bundles.py`](viewer_pipeline/build_bundles.py) |
-| `tests/` | Automated tests for curve physics, CSV schemas, MPMS-3 validation, SEM release archives, and FEM bundle validation | `pytest` |
+- [Microscopy](sem_env/README.md). 28 tasks test how investigators read, measure and critique micrographs. Synthetic images have known grain boundaries. Public micrographs support consistency checks.
+- [Scientific investigation](investigation_env/README.md). Three simulations test data cleaning, process qualification and mechanism discovery. Three historical tasks reuse the Cornell measurements.
+- [Factory Zero](investigation_env/factory/README.md). Six additional simulations test magnetic qualification, decision costs, lot variation, electrical faults, sparse temperature measurements and whether a new investigator can reuse a thermal fixture built by a predecessor.
 
-## Quick Start
+For a first virtual experiment, [run magnetic qualification and verify the replay](investigation_env/factory/README.md#run-a-control-and-verify-it). A scripted investigator uses microscopy, press records and measurements to decide whether to ship, heat treat or hold two magnet blanks. The evaluator scores forecasts and decisions separately. The [lot controls](investigation_env/factory/LOTS.md#does-the-history-improve-predictions) test a fitted rule on later lots at the same simulated plant.
 
-Requires Python 3.11 or newer. `pytest` runs `tests/` without Docker, DOLFINx, or downloaded SEM images (`sem_env/` and `investigation_env/` test suites use optional extras `.[dev,sem-env]` and `.[dev,investigation-env]`).
+## Evidence and models
+
+[Specimen records](data/README.md) link measurements to manufacturing history. The [curve model](magnet_benchmarks/curves.py), [3D viewer](viewer/README.md) and [Halbach study](notebook_002/halbach/README.md) assume aligned material. The Cornell magnets leave transfer to aligned finished parts unverified.
+
+For a [prospective physical test](investigation_env/REAL_DATA_BOUNDARY.md#independent-prediction-and-release), an independent evaluator records the forecast before acquisition and controls release of the new measurements.
+
+## Reproduce a result
+
+Use a full clone with tags and Python 3.11 or newer. Run from the repository root. The data and verification scripts live in the checkout. Use a separate environment to keep the bundled simulation independent of any other installation of `factory_lab`.
 
 ```bash
-pip install -e ".[dev]"
-pytest
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -e ".[dev]"
+python -m pytest -q tests
 ```
+
+Then [rebuild the Cornell scorecard](validation/README.md#blind-magnetometry-mpms3) and compare it byte for byte. The default tests skip optional solver and archive checks when dependencies are absent. For agent environments install `.[dev,sem-env,investigation-env]` and follow [run a control and verify it](investigation_env/factory/README.md#run-a-control-and-verify-it). These checks need no model account.
+
+## Example calculation
 
 Evaluate a `2.0 mm` machined magnet across a `105 C` oblique excursion (`-400 kA/m` axial, `+150 kA/m` transverse).
 
@@ -66,19 +65,17 @@ loss_pct = 100.0 * (1.0 - j_ret / part.J_descending(0.0, 20.0))
 print(round(c20.metrics["jr_T"], 4), round(c105.metrics["hk90_kOe"], 2), round(loss_pct, 3))
 ```
 
-Load the companion SEM dataset from Hugging Face (requires `pip install datasets`).
+Expected output is `1.3632 8.41 3.314` for remanent polarization in T, knee field in kOe and return loss in percent. These are model outputs.
 
-```python
-from datasets import load_dataset
+## Research
 
-ds = load_dataset("Dynamical-Systems/magnet-benchmarks-sem", revision="v1.1.0", split="train")
-```
-
-## Boundaries
-
-- **Coupons vs motor grades.** Specimens in `data/` are isotropic laboratory coupons (`Br <= 0.81 T` at `293` to `300 K`), including failed runs, pre-measurement forecasts frozen at git tag `pre-cornell-freeze-20261128`, and blind multi-temperature MPMS-3 loops (`293`, `363`, `378 K`). The Python and FEM models simulate aligned motor-grade magnets (`1.3` to `1.45 T`).
-- **Paired oblique fields and surfaces.** The Python and FEM models evaluate thin hot parts (`1.5` to `3.0 mm`, `90` to `150 C`) at paired internal `(H_parallel, H_perp)` points with explicit machining-skin damage and coating volume rather than 1D axial bulk curves.
-- **Held micrographs.** 155 campaign images (154 SEM + 1 optical) and 154 metadata-sanitized TIFFs are released under CC BY 4.0. Fifteen micrographs from historical compacts `HIST-A` through `HIST-E` remain withheld pending partner publication.
+[Preprint](https://www.alphaxiv.org/abs/2612.closed-loop-materials-qualification) |
+[Article](https://dynamicalsystems.ai/research/reasoning-under-variation) |
+[SEM Dataset](https://huggingface.co/datasets/Dynamical-Systems/magnet-benchmarks-sem) |
+[Characterization Skills](https://dynamicalsystems.ai/blog/scientist-steered-characterization-skills) |
+[SDL-2 (closed-loop companion)](https://github.com/Dynamical-Systems-Research/sdl2) |
+[Lab Notebook 001](https://dynamicalsystems.ai/lab-notebook/001) |
+[Lab Notebook 002](https://dynamicalsystems.ai/lab-notebook/002)
 
 ## Attribution and Citation
 

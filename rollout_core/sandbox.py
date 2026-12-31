@@ -669,6 +669,10 @@ class BaseFourToolEnv:
             "turn_cap": self.turn_cap,
         }
 
+    def _readonly_mounts(self, work: Path):
+        """Additional public inputs or protected response directories for a task."""
+        return ()
+
     def _start_container(self) -> None:
         assert self.work_dir is not None
         cname = f"{self.CONTAINER_PREFIX}{uuid.uuid4().hex[:12]}"
@@ -692,6 +696,8 @@ class BaseFourToolEnv:
         inputs_dir = self.work_dir / "inputs"
         if inputs_dir.is_dir() and not inputs_dir.is_symlink():
             cmd.extend(["-v", f"{inputs_dir.resolve()}:/work/inputs:ro"])
+        for source, target in self._readonly_mounts(self.work_dir):
+            cmd.extend(["-v", f"{source.resolve()}:{target}:ro"])
         if self.cpuset_cpus:
             cmd.extend(["--cpuset-cpus", self.cpuset_cpus])
         cmd.extend([self.docker_image, "sleep", "infinity"])
